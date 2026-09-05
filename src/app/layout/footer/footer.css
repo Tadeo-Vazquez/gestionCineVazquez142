@@ -1,0 +1,21 @@
+.site-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.25rem clamp(1rem, 4vw, 4rem);
+	background: #dfe5df;
+	color: #536268;
+	font-size: 0.78rem;
+}
+
+.site-footer span:first-child {
+	color: #18252b;
+	font-weight: 700;
+}
+
+@media (max-width: 650px) {
+	.site-footer {
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+}

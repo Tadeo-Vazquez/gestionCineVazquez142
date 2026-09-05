@@ -1,0 +1,21 @@
+<header class="site-header">
+	<a class="brand" routerLink="/peliculas" aria-label="Ir al inicio de Cine Aurora">
+		<span class="brand-mark">CA</span>
+		<span>
+			<strong>Cine Aurora</strong>
+			<small>Historias que se viven</small>
+		</span>
+	</a>
+
+	<nav class="main-nav" aria-label="Navegación principal">
+		<a routerLink="/peliculas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Películas</a>
+		<a routerLink="/cartelera" routerLinkActive="active">Cartelera</a>
+		<a routerLink="/proximamente" routerLinkActive="active">Próximamente</a>
+		<a routerLink="/candy-bar/productos" routerLinkActive="active">Candy Bar</a>
+	</nav>
+
+	<div class="header-actions">
+		<a class="account-link" routerLink="/perfil">Mi cuenta</a>
+		<a class="login-link" routerLink="/login">Ingresar</a>
+	</div>
+</header>

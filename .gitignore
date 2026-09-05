@@ -10,6 +10,9 @@
 /node_modules
 npm-debug.log
 yarn-error.log
+.env
+.env.*
+!.env.example
 
 # IDEs and editors
 .idea/
@@ -34,6 +37,7 @@ yarn-error.log
 .sass-cache/
 /connect.lock
 /coverage
+/src/environments/environment.local.ts
 /libpeerconnection.log
 testem.log
 /typings
