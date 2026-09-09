@@ -1,1 +1,18 @@
-<p>cartelera works!</p>
+<app-confirm-modal [visible]="cargando()" message="Cargando películas..." />
+
+<section class="page-heading">
+	<h1>Cartelera</h1>
+	<p class="intro">Las historias que puedes disfrutar ahora en nuestras salas.</p>
+</section>
+
+@if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else if (!peliculas().length) {
+	<p class="status">No hay películas disponibles en cartelera por el momento.</p>
+} @else {
+	<div class="movie-grid">
+		@for (pelicula of peliculas(); track pelicula.id) {
+			<app-pelicula-card [pelicula]="pelicula" />
+		}
+	</div>
+}

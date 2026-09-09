@@ -1,1 +1,14 @@
-<p>pelicula-card works!</p>
+<article class="movie-card">
+	<a class="poster-link" [routerLink]="['/peliculas', pelicula().id]" [attr.aria-label]="'Ver detalles de ' + pelicula().titulo">
+		<img [src]="pelicula().poster_url" [alt]="'Póster de ' + pelicula().titulo"  />
+	</a>
+	<div class="movie-card-body">
+		<div class="movie-card-meta">
+			<span>{{ pelicula().restriccion_edad }}</span>
+			<span>{{ pelicula().duracion_minutos }} min</span>
+		</div>
+		<h3>{{ pelicula().titulo }}</h3>
+		<p>{{ pelicula().sinopsis }}</p>
+		<a class="details-link" [routerLink]="['/peliculas', pelicula().id]">Ver detalles <span aria-hidden="true">→</span></a>
+	</div>
+</article>

@@ -1,21 +1,29 @@
 <header class="site-header">
-	<a class="brand" routerLink="/peliculas" aria-label="Ir al inicio de Cine Aurora">
-		<span class="brand-mark">CA</span>
+		<a class="brand" routerLink="/peliculas" aria-label="Ir al inicio de CineVerse">
+		<img src="icon-cineverse.png" class="logo-header"alt="" srcset="">
 		<span>
-			<strong>Cine Aurora</strong>
-			<small>Historias que se viven</small>
+			<strong>CineVerse</strong>
+			<small>Tu universo cinematográfico</small>
 		</span>
 	</a>
 
 	<nav class="main-nav" aria-label="Navegación principal">
-		<a routerLink="/peliculas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Películas</a>
+		<a routerLink="/peliculas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
 		<a routerLink="/cartelera" routerLinkActive="active">Cartelera</a>
 		<a routerLink="/proximamente" routerLinkActive="active">Próximamente</a>
 		<a routerLink="/candy-bar/productos" routerLinkActive="active">Candy Bar</a>
 	</nav>
 
 	<div class="header-actions">
-		<a class="account-link" routerLink="/perfil">Mi cuenta</a>
-		<a class="login-link" routerLink="/login">Ingresar</a>
+		@if (authService.currentUser()) {
+		<a class="account-link" routerLink="/perfil">
+			<ion-icon name="person-outline"></ion-icon>		
+		</a>
+		}
+		@if (authService.currentUser()) {
+			<a class="logout-link" (click)="logout()">Cerrar sesión</a>
+		}@else {
+			<a class="login-link" routerLink="/login">Ingresar</a>
+		}
 	</div>
 </header>

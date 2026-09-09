@@ -12,4 +12,8 @@ export class Supabase {
 			environment.supabaseAnonKey,
 		);
 	}
+
+	getClient(): SupabaseClient {
+		return this.client;
+	}
 }

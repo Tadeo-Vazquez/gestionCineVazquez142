@@ -1,0 +1,45 @@
+.page-heading {
+	margin: 1rem 2rem;
+}
+
+h1 {
+	font-family: "Rubik Glitch", system-ui;
+	font-weight: 400;
+	font-style: normal;
+	max-width: 34rem;
+	margin: 0;
+	font-size: clamp(2.2rem, 5vw, 4rem);
+	color: #cbd4d4 ;
+
+}
+
+.intro {
+	font-family: "Rubik Glitch", system-ui;
+	font-weight: 300;
+	font-style: normal;
+	max-width: 34rem;
+	margin: 0.75rem 0 0;
+	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+	-webkit-text-fill-color: transparent;
+	background-clip: text;	font-size: 1.05rem;
+	line-height: 1.5;
+}
+
+.movie-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 1.25rem;
+}
+
+.status {
+	padding: 2rem;
+	background: #fffdf8;
+	border: 1px dashed #b8c1bd;
+	color: #536268;
+}
+
+.status-error {
+	border-color: #b86b5e;
+	color: #8b3e32;
+}

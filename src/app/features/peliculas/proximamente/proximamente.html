@@ -1,1 +1,18 @@
-<p>proximamente works!</p>
+<section class="page-heading">
+	<h1>Próximamente</h1>
+	<p class="intro">Conoce los títulos que llegarán pronto a nuestras salas.</p>
+</section>
+
+@if (cargando()) {
+	<p class="status">Cargando próximos estrenos...</p>
+} @else if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else if (!peliculas().length) {
+	<p class="status">Todavía no hay próximos estrenos publicados.</p>
+} @else {
+	<div class="movie-grid">
+		@for (pelicula of peliculas(); track pelicula.id) {
+			<app-pelicula-card [pelicula]="pelicula" />
+		}
+	</div>
+}

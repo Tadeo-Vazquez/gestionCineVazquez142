@@ -1,1 +1,72 @@
-<p>peliculas-home works!</p>
+<app-confirm-modal [visible]="cargando()" message="Cargando películas..." />
+
+@if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else {
+	@if (carrusel.peliculaActual(); as pelicula) {
+		<section class="hero" [style.background-image]="'linear-gradient(to bottom, rgba(24, 37, 43, 1) 0%, rgba(24, 37, 43, 0) 30%),linear-gradient(90deg, rgba(24, 37, 43, .96) 0%, rgba(24, 37, 43, .72) 48%, rgba(24, 37, 43, .2) 100%),url(' + pelicula.poster_url + ')'">			
+  				<div class="hero-copy">
+				<p class="eyebrow">Ahora en cartelera</p>
+				<h1>{{ pelicula.titulo }}</h1>
+				<p>{{ pelicula.sinopsis }}</p>
+				<div class="hero-actions">
+					<a class="hero-link" [routerLink]="['/peliculas', pelicula.id]">Ver detalles</a>
+					<a class="hero-secondary-link" routerLink="/cartelera">Ver cartelera</a>
+				</div>
+			</div>
+
+			@if (carrusel.peliculas().length > 1) {
+				<div class="carousel-controls" aria-label="Controles del carrusel">
+					<button type="button" class="carousel-arrow" aria-label="Película anterior" (click)="carrusel.anterior()">←</button>
+					<div class="carousel-dots">
+						@for (item of carrusel.peliculas(); track item.id; let indice = $index) {
+							<button type="button" [class.active]="indice === carrusel.indice()" [attr.aria-label]="'Ver ' + item.titulo" [attr.aria-current]="indice === carrusel.indice() ? 'true' : null" (click)="carrusel.irA(indice)"></button>
+						}
+					</div>
+					<button type="button" class="carousel-arrow" aria-label="Película siguiente" (click)="carrusel.siguiente()">→</button>
+				</div>
+				<div class="carousel-progress" role="progressbar" aria-label="Tiempo para la siguiente película" [attr.aria-valuenow]="carrusel.progreso()" aria-valuemin="0" aria-valuemax="100">
+					<div class="carousel-progress-fill" [style.width.%]="carrusel.progreso()"></div>
+				</div>
+			}
+		</section>
+	}
+
+	<section class="movie-section">
+		<div class="section-heading">
+			<div>
+				<p class="eyebrow">En pantalla</p>
+				<h2>Ahora en cartelera</h2>
+			</div>
+			<a href="/cartelera">Ver todas <span aria-hidden="true">→</span></a>
+		</div>
+		@if (enCartelera().length) {
+			<div class="movie-grid">
+				@for (pelicula of enCartelera(); track pelicula.id) {
+					<app-pelicula-card [pelicula]="pelicula" />
+				}
+			</div>
+		} @else {
+			<p class="status">No hay películas en cartelera.</p>
+		}
+	</section>
+
+	<section class="coming-section">
+		<div class="section-heading">
+			<div>
+				<p class="eyebrow">Muy pronto</p>
+				<h2>Próximos estrenos</h2>
+			</div>
+			<a href="/proximamente">Explorar <span aria-hidden="true">→</span></a>
+		</div>
+		@if (proximamente().length) {
+			<div class="movie-grid compact-grid">
+				@for (pelicula of proximamente(); track pelicula.id) {
+					<app-pelicula-card [pelicula]="pelicula" />
+				}
+			</div>
+		} @else {
+			<p class="status">No hay próximos estrenos publicados.</p>
+		}
+	</section>
+}

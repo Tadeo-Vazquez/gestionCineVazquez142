@@ -1,1 +1,30 @@
-<p>peliculas-detalle works!</p>
+<app-confirm-modal [visible]="cargando()" message="Cargando detalles..." />
+
+@if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else if (pelicula(); as detalle) {
+	<article class="detail">
+		<img class="detail-poster" [src]="detalle.poster_url" [alt]="'Póster de ' + detalle.titulo" />
+		<div class="detail-copy">
+			<p class="eyebrow">{{ detalle.estado === 'proximamente' ? 'Próximamente' : 'En cartelera' }}</p>
+			<h1>{{ detalle.titulo }}</h1>
+			<div class="facts">
+				<span>{{ detalle.restriccion_edad }}</span>
+				<span>{{ detalle.duracion_minutos }} minutos</span>
+				<span>Estreno {{ detalle.fecha_estreno | date: 'dd/MM/yyyy' }}</span>
+			</div>
+			@if (detalle.generos?.length) {
+				<div class="genres" aria-label="Géneros de la película">
+					@for (genero of detalle.generos; track genero.id) {
+						<span>{{ genero.nombre }}</span>
+					}
+				</div>
+			} @else {
+				<p class="no-genres">Géneros no asignados</p>
+			}
+			<p class="synopsis">{{ detalle.sinopsis }}</p>
+			<p class="price">Entrada desde <strong>${{ detalle.precio_regular }}</strong></p>
+			<a class="back-link" routerLink="/cartelera">← Volver a cartelera</a>
+		</div>
+	</article>
+}

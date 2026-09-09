@@ -1,16 +1,21 @@
  :host {
 	display: block;
 	min-height: 100dvh;
-	background: #f5f2eb;
+	/* background: linear-gradient(180deg, rgba(0, 19, 67, 1) 25%, rgba(0, 63, 147, 1) 50%, rgba(0, 19, 67, 1) 75%, rgba(0, 63, 147, 1) 100%);	 */
+	background:
+	linear-gradient(to bottom,
+		#003F93 0%,
+		#001343 25%,
+		#001343 100%
+	);
 	color: #18252b;
 }
 
 .app-shell {
 	min-height: calc(100dvh - 140px);
-	padding: 2rem clamp(1rem, 4vw, 4rem);
 }
 
 .route-view {
-	width: min(1180px, 100%);
+	width: 100%;
 	margin: 0 auto;
 }

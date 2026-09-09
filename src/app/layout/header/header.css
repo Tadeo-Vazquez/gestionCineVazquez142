@@ -5,8 +5,18 @@
 	gap: 2rem;
 	min-height: 78px;
 	padding: 0.75rem clamp(1rem, 4vw, 4rem);
-	background: #18252b;
-	color: #f5f2eb;
+	background: #001343 ;
+	background: linear-gradient(180deg, rgba(0, 19, 67, 1) 53%, rgba(0, 63, 147, 1) 100%);
+	color: #37cdfb ;
+}
+
+#icon-cuenta {
+	width: 25px;
+	height: 25px;
+	margin-bottom: -4px;
+	background: #e9b44c;
+	border-radius: 30%;
+	padding: 6px;
 }
 
 .brand,
@@ -20,17 +30,23 @@
 .brand {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: 0.7rem;
 	min-width: max-content;
 }
 
+.logo-header {
+	width: 48px;
+	height: 48px;
+}
+
 .brand-mark {
-	display: grid;
-	place-items: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	width: 38px;
 	height: 38px;
 	border-radius: 50%;
-	background: #e9b44c;
 	color: #18252b;
 	font-size: 0.75rem;
 	font-weight: 800;
@@ -41,16 +57,26 @@
 	display: block;
 }
 
+.brand strong{
+	font-family: "Rubik Glitch", system-ui;
+	font-weight: 400;
+	font-style: normal;
+	font-size: 1.75rem;
+	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
 .brand small {
-	margin-top: 0.15rem;
-	color: #aebabe;
-	font-size: 0.7rem;
+	color: #cbd4d4 ;
+	font-size: 0.75rem;
+	text-transform: uppercase;
 }
 
 .main-nav {
 	display: flex;
 	gap: clamp(0.75rem, 2vw, 1.75rem);
-	font-size: 0.9rem;
+	font-size: 1.15rem;
 }
 
 .main-nav a,
@@ -58,10 +84,26 @@
 	color: #cbd4d4;
 }
 
+.account-link-disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.account-link {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	color: #37cdfb;
+}
+.account-link ion-icon {
+	font-size: 33px;
+}
+
 .main-nav a:hover,
 .main-nav a.active,
 .account-link:hover {
-	color: #e9b44c;
+	border-bottom: 2px solid #37cdfb ;
 }
 
 .header-actions {
@@ -74,9 +116,23 @@
 
 .login-link {
 	padding: 0.55rem 0.9rem;
-	border: 1px solid #e9b44c;
+	border: 1px solid #37cdfb;
 	border-radius: 4px;
-	color: #e9b44c;
+	color: #37cdfb;
+}
+
+.logout-link {
+	padding: 0.55rem 0.9rem;
+	border: 1px solid #e94c4c;
+	border-radius: 4px;
+	color: #cbd4d4;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.logout-link:hover {
+	background: #e94c4c;
+	color: #18252b;
 }
 
 @media (max-width: 800px) {

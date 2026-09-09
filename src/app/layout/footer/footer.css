@@ -1,20 +1,86 @@
 .site-footer {
+	margin-top: 4rem;
+	padding: 30px 50px;
+	background: #001343;
+	color: #d8dfda;
+	border-top: 4px solid #37cdfb;
+}
+
+.footer-content {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin: 0 auto;
+}
+
+.footer-kicker {
+	font-family: "Rubik Glitch", system-ui;
+	font-weight: 400;
+	font-style: normal;
+	margin: 0;
+	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	font-size: 2.8rem;
+	letter-spacing: 0.02em;
+}
+
+.footer-tagline {
+	margin: 0.35rem 0 1.5rem;
+	color: #b8c8cc;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.footer-copy,
+.footer-info p {
+	margin: 0.45rem 0;
+	color: #b8c8cc;
+	font-size: 0.85rem;
+	line-height: 1.6;
+}
+
+.footer-info h2 {
+	margin: 0 0 1rem;
+	color: #fffdf8;
+	font-size: 0.85rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.footer-map iframe {
+	display: block;
+	width: 100%;
+	height: 170px;
+	border: 0;
+	border-radius: 4px;
+	filter: saturate(0.75);
+}
+
+.footer-bottom {
 	display: flex;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 1.25rem clamp(1rem, 4vw, 4rem);
-	background: #dfe5df;
-	color: #536268;
-	font-size: 0.78rem;
-}
-
-.site-footer span:first-child {
-	color: #18252b;
-	font-weight: 700;
+	margin: 2.5rem auto 0;
+	padding-top: 1rem;
+	border-top: 1px solid rgba(216, 223, 218, 0.2);
+	color: #8fa5ac;
+	font-size: 0.72rem;
 }
 
 @media (max-width: 650px) {
-	.site-footer {
+	.footer-content {
+		grid-template-columns: 1fr;
+		gap: 1.75rem;
+	}
+
+	.footer-map iframe {
+		height: 210px;
+	}
+
+	.footer-bottom {
 		flex-direction: column;
 		gap: 0.4rem;
 	}

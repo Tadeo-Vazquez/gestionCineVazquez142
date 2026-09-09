@@ -1,1 +1,10 @@
-<p>confirm-modal works!</p>
+@if (displayed()) {
+	<div class="loading-modal" role="dialog" aria-modal="true" aria-labelledby="loading-message">
+		<div class="spinner-frame" aria-hidden="true">
+			<video autoplay loop muted playsinline preload="auto" [playbackRate]="3" (loadeddata)="startSpinner($event)">
+				<source src="spinnerIcon%20(2).mp4" type="video/mp4" />
+			</video>
+		</div>
+		<p id="loading-message" aria-live="polite">{{ message() }}</p>
+	</div>
+}
