@@ -4,7 +4,7 @@
 	<p class="status status-error">{{ error() }}</p>
 } @else {
 	@if (carrusel.peliculaActual(); as pelicula) {
-		<section class="hero" [style.background-image]="'linear-gradient(to bottom, rgba(24, 37, 43, 1) 0%, rgba(24, 37, 43, 0) 30%),linear-gradient(90deg, rgba(24, 37, 43, .96) 0%, rgba(24, 37, 43, .72) 48%, rgba(24, 37, 43, .2) 100%),url(' + pelicula.poster_url + ')'">			
+		<section class="hero" id="peliculasCarrusel" [style.background-image]="'linear-gradient(to bottom, rgba(24, 37, 43, 1) 0%, rgba(24, 37, 43, 0) 30%),linear-gradient(90deg, rgba(24, 37, 43, .96) 0%, rgba(24, 37, 43, .72) 48%, rgba(24, 37, 43, .2) 100%),url(' + pelicula.poster_url + ')'">			
   				<div class="hero-copy">
 				<p class="eyebrow">Ahora en cartelera</p>
 				<h1>{{ pelicula.titulo }}</h1>
@@ -32,7 +32,7 @@
 		</section>
 	}
 
-	<section class="movie-section">
+	<section class="movie-section" id="peliculasListado">
 		<div class="section-heading">
 			<div>
 				<p class="eyebrow">En pantalla</p>
@@ -47,7 +47,7 @@
 				}
 			</div>
 		} @else {
-			<p class="status">No hay películas en cartelera.</p>
+			<p class="status">No se encontraron películas en cartelera.</p>
 		}
 	</section>
 
@@ -66,7 +66,7 @@
 				}
 			</div>
 		} @else {
-			<p class="status">No hay próximos estrenos publicados.</p>
+			<p class="status">No se encontraron próximos estrenos publicados.</p>
 		}
 	</section>
 }

@@ -10,7 +10,26 @@ export class Supabase {
 		this.client = createClient(
 			environment.supabaseUrl,
 			environment.supabaseAnonKey,
+			{
+				auth: {
+					persistSession: true,
+					storage: sessionStorage,
+					storageKey: `gestion-cine-auth-${this.obtenerIdDePestana()}`,
+					autoRefreshToken: true,
+					detectSessionInUrl: true,
+				},
+			},
 		);
+	}
+
+	private obtenerIdDePestana(): string {
+		const clave = 'gestion-cine-tab-id';
+		const existente = sessionStorage.getItem(clave);
+		if (existente) return existente;
+
+		const nuevo = crypto.randomUUID();
+		sessionStorage.setItem(clave, nuevo);
+		return nuevo;
 	}
 
 	getClient(): SupabaseClient {

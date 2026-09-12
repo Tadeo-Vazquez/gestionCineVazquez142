@@ -1,0 +1,57 @@
+<app-confirm-modal [visible]="cargando()" message="Cargando funciones..." />
+
+@if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else if (pelicula(); as detalle) {
+	<main class="schedule-page">
+		<a class="back-link" [routerLink]="['/peliculas', detalle.id]">← Volver a la película</a>
+		<header class="page-header">
+			<p class="eyebrow">Elegí tu función</p>
+			<h1>{{ detalle.titulo }}</h1>
+			<p>Seleccioná el formato, el audio y el horario que preferís.</p>
+		</header>
+
+		<section class="filters" aria-label="Filtros de funciones">
+			<label>
+				<span>Formato</span>
+				<select [value]="filtroFormato()" (change)="filtroFormato.set($any($event.target).value)">
+					<option value="">Todos</option>
+					<option value="2D">2D</option>
+					<option value="3D">3D</option>
+					<option value="4D">4D</option>
+					<option value="5D">5D</option>
+				</select>
+			</label>
+			<label>
+				<span>Audio</span>
+				<select [value]="filtroAudio()" (change)="filtroAudio.set($any($event.target).value)">
+					<option value="">Todos</option>
+					<option value="Castellano">Castellano</option>
+					<option value="Subtitulada">Subtitulada</option>
+				</select>
+			</label>
+		</section>
+
+		@if (funcionesFiltradas().length) {
+			<section class="showtimes" aria-label="Funciones disponibles">
+				@for (funcion of funcionesFiltradas(); track funcion.id) {
+					<button type="button" class="showtime" [class.selected]="funcionSeleccionada()?.id === funcion.id" (click)="seleccionar(funcion)">
+						<strong>{{ traducirFecha(funcion.fecha_hora_inicio, true) }}</strong>
+						<span class="time">{{ funcion.fecha_hora_inicio | date: 'HH:mm' }}</span>
+						<span>{{ funcion.formato }} | {{ funcion.audio }}</span>
+						<span>{{ funcion.precio_base | number: '1.0-2' }} $</span>
+						@if (funcion.sala_id !== null) {
+							<small>Sala {{ funcion.sala_id }}</small>
+						}
+					</button>
+				}
+			</section>
+		} @else {
+			<p class="status">No hay funciones disponibles con esos filtros.</p>
+		}
+
+		<button class="continue-button" type="button" [disabled]="!funcionSeleccionada()" (click)="continuar()">
+			Continuar con esta función
+		</button>
+	</main>
+}

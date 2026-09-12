@@ -25,6 +25,7 @@ import { GestionCupones } from './features/admin/gestion-cupones/gestion-cupones
 import { Reportes } from './features/admin/reportes/reportes';
 import { Auditoria } from './features/admin/auditoria/auditoria';
 import { ValidarQr } from './features/empleado/validar-qr/validar-qr';
+import { SeleccionHorario } from './features/compras/seleccion-horario/seleccion-horario';
 
 export const routes: Routes = [
 	{ path: '', pathMatch: 'full', redirectTo: 'peliculas' },
@@ -35,7 +36,8 @@ export const routes: Routes = [
 	{ path: 'login', component : Login  },
 	{ path: 'registro', component : Register },
 	{
-		path: 'compras', canActivate: [authGuard], children: [
+		path: 'compras/:id', children: [
+			{ path: 'seleccion-horario', component : SeleccionHorario },
 			{ path: 'butacas', component : SeleccionButacas },
 			{ path: 'checkout', component : Checkout },
 			{ path: 'confirmada', component : CompraConfirmada },

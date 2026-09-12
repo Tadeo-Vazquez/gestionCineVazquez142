@@ -1,13 +1,17 @@
 .site-header {
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 2rem;
-	min-height: 78px;
+	height: 78px;
 	padding: 0.75rem clamp(1rem, 4vw, 4rem);
 	background: #001343 ;
 	background: linear-gradient(180deg, rgba(0, 19, 67, 1) 53%, rgba(0, 63, 147, 1) 100%);
 	color: #37cdfb ;
+	font-family: "Arvo", serif;
+    font-weight: 400;
+    font-style: normal;
 }
 
 #icon-cuenta {
@@ -75,8 +79,8 @@
 
 .main-nav {
 	display: flex;
-	gap: clamp(0.75rem, 2vw, 1.75rem);
-	font-size: 1.15rem;
+	gap: 20px;
+	font-size: 1.1rem;
 }
 
 .main-nav a,
@@ -114,6 +118,102 @@
 	font-size: 0.85rem;
 }
 
+.notifications {
+	position: relative;
+}
+
+.notification-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	border: 0;
+	background: transparent;
+	color: #37cdfb;
+	cursor: pointer;
+	font-size: 1.7rem;
+}
+.notification-button ion-icon {
+	width: 33px;
+	height: 33px;
+}
+
+.notification-count {
+	position: absolute;
+	top: -0.25rem;
+	right: -0.35rem;
+	min-width: 1.1rem;
+	padding: 0.1rem 0.25rem;
+	border-radius: 999px;
+	background: #e94c4c;
+	color: #fff;
+	font-size: 0.7rem;
+}
+
+.notification-panel {
+	position: absolute;
+	top: calc(100% + 0.75rem);
+	right: 0;
+	z-index: 10;
+	display: grid;
+	gap: 0.6rem;
+	width: min(22rem, 82vw);
+	padding: 1rem;
+	border: 1px solid #37cdfb;
+	border-radius: 0.35rem;
+	background: #071b35;
+	box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.3);
+}
+
+.notification-panel p {
+	margin: 0;
+	color: #cbd4d4;
+}
+
+.notification-item {
+	position: relative;
+	display: grid;
+	gap: 0.25rem;
+	padding: 0.65rem;
+	padding-right: 2.3rem;
+	border-left: 3px solid transparent;
+	background: transparent;
+	color: #cbd4d4;
+	text-align: left;
+	cursor: pointer;
+}
+
+.notification-item.unread {
+	border-left-color: #37cdfb;
+	background: rgba(55, 205, 251, 0.1);
+}
+
+.notification-item span {
+	font-size: 0.85rem;
+}
+
+.notification-delete {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.45rem;
+	display: grid;
+	place-items: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #cbd4d4;
+	cursor: pointer;
+	font-size: 1.35rem;
+	line-height: 1;
+}
+
+.notification-delete:hover {
+	background: #e94c4c;
+	color: #fff;
+}
+
 .login-link {
 	padding: 0.55rem 0.9rem;
 	border: 1px solid #37cdfb;
@@ -128,6 +228,7 @@
 	color: #cbd4d4;
 	cursor: pointer;
 	transition: all 0.2s ease;
+	margin-left: 0.7rem;
 }
 
 .logout-link:hover {
@@ -137,6 +238,7 @@
 
 @media (max-width: 800px) {
 	.site-header {
+		height: auto;
 		flex-wrap: wrap;
 		gap: 0.75rem 1rem;
 	}

@@ -1,8 +1,9 @@
 .hero {
+	box-sizing: border-box;
 	position: relative;
 	display: flex;
 	align-items: center;
-	min-height: clamp(390px, 58vw, 570px);
+	min-height: calc(100dvh - 78px);
 	padding: clamp(2rem, 6vw, 5rem);
 	background-color: #18252b;
 	background-position: center;
@@ -195,7 +196,7 @@ h2 {
 
 @media (max-width: 550px) {
 	.hero {
-		min-height: 500px;
+		min-height: calc(100dvh - 125px);
 		padding: 2rem 1.25rem 5rem;
 	}
 

@@ -1,1 +1,59 @@
-<p>seleccion-butacas works!</p>
+@if (cargando()) {
+	<p class="status">Cargando mapa de butacas...</p>
+} @else if (error()) {
+	<p class="status status-error">{{ error() }}</p>
+} @else if (funcion(); as funcionActual) {
+	<main class="seat-page">
+		<a class="back-link" [routerLink]="['/compras', peliculaId(), 'seleccion-horario']">← Cambiar horario</a>
+		<header class="page-header">
+			<h1>Selecciona tus butacas</h1>
+			<p>Los reservamos durante {{ 5 }} minutos mientras completás la compra.</p>
+		</header>
+
+		<section class="legend" aria-label="Referencias del mapa">
+			<span><i class="seat-swatch standard"></i> Estándar</span>
+			<span><i class="seat-swatch vip"></i> VIP</span>
+			<span><i class="seat-swatch accessible"></i> Adaptada</span>
+			<span><i class="seat-swatch occupied"></i> Reservada</span>
+		</section>
+
+		@if (aviso()) { <p class="status status-warning" role="alert">{{ aviso() }}</p> }
+
+		<section class="cinema-layout" aria-label="Mapa de butacas">
+			<div class="screen">PANTALLA</div>
+			<div class="seat-map">
+				@for (fila of filas(); track fila.clave) {
+					<div class="seat-row" [class.row-vip]="fila.tipo === 'vip'" [class.row-accessible]="fila.tipo === 'adaptada'">
+						<strong class="row-label">{{ fila.etiqueta }}</strong>
+						<div class="seat-columns">
+							@for (columna of [1, 2, 3]; track columna) {
+								<div class="seat-column">
+									@for (butaca of fila.columnas[columna - 1]; track butaca.id) {
+										<button type="button" class="seat" [class.vip]="esVip(butaca)" [class.accessible]="esAdaptada(butaca)" [class.selected]="estadoDe(butaca) === 'seleccionada'" [class.occupied]="estadoDe(butaca) === 'bloqueada'" [disabled]="estadoDe(butaca) === 'bloqueada' || guardando()" [attr.aria-label]="'Fila ' + butaca.fila + ', asiento ' + butaca.numero_asiento + ': ' + (estadoDe(butaca) === 'bloqueada' ? 'reservada' : estadoDe(butaca) === 'seleccionada' ? 'seleccionada' : 'disponible')" [attr.title]="estadoDe(butaca) === 'bloqueada' ? 'Reservada por otro usuario' : estadoDe(butaca) === 'seleccionada' ? 'Quitar selección' : 'Seleccionar butaca'" (click)="alternar(butaca)">
+											{{ butaca.numero_asiento }}
+										</button>
+									}
+								</div>
+							}
+						</div>
+					</div>
+				} @empty {
+					<p class="status">Esta sala todavía no tiene butacas configuradas.</p>
+				}
+			</div>
+		</section>
+
+		<aside class="selection-summary" aria-live="polite">
+			<div>
+				<p class="summary-label">Tu selección</p>
+				<strong>{{ butacasSeleccionadas().length }} {{ butacasSeleccionadas().length === 1 ? 'butaca' : 'butacas' }}</strong>
+				<p>{{ butacasSeleccionadas().map((butaca) => butaca.fila + butaca.numero_asiento).join(', ') || 'Todavía no elegiste lugares' }}</p>
+			</div>
+			<div class="summary-total">
+				<span>Total</span>
+				<strong>{{ total() | number: '1.0-2' }} $</strong>
+			</div>
+			<button type="button" class="continue-button" [disabled]="!seleccionadas().length || guardando()" (click)="continuar()">Continuar</button>
+		</aside>
+	</main>
+}

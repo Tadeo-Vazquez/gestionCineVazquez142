@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../core/services/auth';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
+import { convertirFechaNacimiento, formatearFechaNacimiento } from '../../../shared/utils/fecha-format';
 
 @Component({
   imports: [ConfirmModal, ReactiveFormsModule, RouterLink],
@@ -18,12 +19,27 @@ export class Register {
 
   registerForm = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    nombre: ['', [Validators.required, Validators.maxLength(30)]],
+    apellido: ['', [Validators.required, Validators.maxLength(30)]],
+    // La expresión valida únicamente el formato visual: DD / MM / AAAA.
+    fecha_nacimiento: ['', [Validators.required, Validators.pattern(/^\d{2} \/ \d{2} \/ \d{4}$/)]],
+    tipo_sangre: ['', Validators.maxLength(3)],
+    color_ojos: ['', Validators.maxLength(50)],
+    dias_vacaciones: [0, [Validators.required, Validators.min(0), Validators.max(365)]]
   })
 
   isLoading = signal(false) 
   errorMessage = signal<string | null>(null)
   successMessage = signal<string | null>(null)
+
+  formatearFechaNacimiento(event: Event) {
+    const input = event.target as HTMLInputElement
+    const formattedValue = formatearFechaNacimiento(input.value)
+
+    input.value = formattedValue
+    this.registerForm.controls.fecha_nacimiento.setValue(formattedValue, { emitEvent: false })
+  }
 
   async onSubmit() {
     if (this.registerForm.invalid) {
@@ -31,9 +47,25 @@ export class Register {
     }
     this.isLoading.set(true)
     this.errorMessage.set(null)
-    const { email, password } = this.registerForm.value
+    const { email, password, nombre, apellido, fecha_nacimiento, tipo_sangre, color_ojos, dias_vacaciones } = this.registerForm.value
+    // Convierte la fecha escrita por el usuario y comprueba que sea real.
+    const fechaNacimiento = convertirFechaNacimiento(fecha_nacimiento)
+
+    if (!fechaNacimiento) {
+      this.errorMessage.set('Ingresá una fecha de nacimiento válida.')
+      this.isLoading.set(false)
+      return
+    }
+
     try {
-      const {data , error} = await this.auth.signUp(email!, password!)
+      const { data, error } = await this.auth.signUp(email!, password!, {
+        nombre: nombre!,
+        apellido: apellido!,
+        fecha_nacimiento: fechaNacimiento,
+        tipo_sangre: tipo_sangre || '',
+        color_ojos: color_ojos || '',
+        dias_vacaciones: dias_vacaciones ?? 0,
+      })
       if (error) throw error
       if (data.user?.identities?.length === 0) {
         this.errorMessage.set('Este correo ya esta registrado, intenta iniciar sesion')
@@ -48,6 +80,7 @@ export class Register {
       this.isLoading.set(false)
     }
   }
+
 
 
 }

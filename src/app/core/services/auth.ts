@@ -2,6 +2,15 @@ import { inject, Service, signal } from '@angular/core';
 import { Supabase } from './supabase';
 import { Session, User } from '@supabase/supabase-js';
 
+export interface DatosPerfil {
+    nombre: string;
+    apellido: string;
+    fecha_nacimiento: string;
+    tipo_sangre: string;
+    color_ojos: string;
+    dias_vacaciones: number;
+}
+
 @Service()
 export class Auth {
     private supabase = inject(Supabase).client;
@@ -27,14 +36,20 @@ export class Auth {
          
     }
 
-    async signUp(email: string, password: string) {
-        return this.supabase.auth.signUp({ email, password });
+    async signUp(email: string, password: string, perfil: DatosPerfil) {
+        const response = await this.supabase.auth.signUp({ email, password , options: { data: { perfil } } });
+        return response;
     }
 
     async signOut() {
         return this.supabase.auth.signOut();
     }
 
+    async getUser() {
+        const { data, error } = await this.supabase.auth.getUser();
+        if (error) return null;
+        return data.user;
+    }
 
 
 }

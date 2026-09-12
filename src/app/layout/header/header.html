@@ -16,6 +16,41 @@
 
 	<div class="header-actions">
 		@if (authService.currentUser()) {
+		<div class="notifications">
+			<button
+				class="notification-button"
+				type="button"
+				aria-label="Abrir notificaciones"
+				[attr.aria-expanded]="mostrarNotificaciones()"
+				(click)="mostrarNotificaciones.update((visible) => !visible)">
+				<ion-icon name="notifications-outline"></ion-icon>
+				@if (noLeidas) {
+					<span class="notification-count">{{ noLeidas }}</span>
+				}
+			</button>
+			@if (mostrarNotificaciones()) {
+				<div class="notification-panel">
+					<strong>Notificaciones</strong>
+					@if (!notificaciones().length) {
+						<p>No tenés notificaciones nuevas.</p>
+					} @else {
+						@for (notificacion of notificaciones(); track notificacion.id) {
+							<div class="notification-item" [class.unread]="!notificacion.leida" (click)="marcarComoLeida(notificacion)">
+								<strong>{{ notificacion.titulo }}</strong>
+								<span>{{ notificacion.mensaje }}</span>
+								<button
+									class="notification-delete"
+									type="button"
+									aria-label="Eliminar notificación"
+									(click)="eliminarNotificacion(notificacion, $event)">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+						}
+					}
+				</div>
+			}
+		</div>
 		<a class="account-link" routerLink="/perfil">
 			<ion-icon name="person-outline"></ion-icon>		
 		</a>

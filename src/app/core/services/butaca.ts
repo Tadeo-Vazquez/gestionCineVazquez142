@@ -1,0 +1,113 @@
+import { Injectable, inject } from '@angular/core';
+import { RealtimeChannel } from '@supabase/supabase-js';
+import { Butaca, ButacaOcupada } from '../models/butaca.interface';
+import { Supabase } from './supabase';
+
+const DURACION_BLOQUEO_MINUTOS = 5;
+
+@Injectable({ providedIn: 'root' })
+export class ButacaService {
+	private readonly supabase = inject(Supabase).client;
+	private readonly sessionId = this.obtenerSessionId();
+	private canal: RealtimeChannel | null = null;
+
+	async listarPorSala(salaId: number): Promise<Butaca[]> {
+		const { data, error } = await this.supabase
+			.from('butacas')
+			.select('id, sala_id, fila, columna, numero_asiento, tipo')
+			.eq('sala_id', salaId)
+			.order('fila')
+			.order('columna')
+			.order('numero_asiento');
+
+		if (error) throw new Error(error.message);
+		return (data ?? []) as Butaca[];
+	}
+
+	async listarBloqueosVigentes(funcionId: string): Promise<ButacaOcupada[]> {
+		const { data, error } = await this.supabase
+			.from('butacas_ocupadas')
+			.select('*')
+			.eq('funcion_id', funcionId)
+			.gt('expires_at', new Date().toISOString());
+
+		if (error) throw new Error(error.message);
+		return (data ?? []) as ButacaOcupada[];
+	}
+
+	async bloquear(funcionId: string, butacaId: number, userId: string | null): Promise<ButacaOcupada> {
+		const expiresAt = new Date(Date.now() + DURACION_BLOQUEO_MINUTOS * 60_000).toISOString();
+		await this.supabase
+			.from('butacas_ocupadas')
+			.delete()
+			.eq('funcion_id', funcionId)
+			.eq('butaca_id', butacaId)
+			.lte('expires_at', new Date().toISOString());
+		const { data, error } = await this.supabase
+			.from('butacas_ocupadas')
+			.insert({
+				funcion_id: funcionId,
+				butaca_id: butacaId,
+				user_id: userId,
+				session_id: this.sessionId,
+				expires_at: expiresAt,
+			})
+			.select()
+			.single();
+
+		if (error) throw new Error(error.message);
+		return data as ButacaOcupada;
+	}
+
+	async liberar(bloqueoId: string): Promise<void> {
+		const { data, error } = await this.supabase
+			.from('butacas_ocupadas')
+			.delete()
+			.eq('id', bloqueoId)
+			.select('id');
+
+		if (error) throw new Error(error.message);
+		if (!data?.length) {
+			throw new Error('No se pudo liberar la butaca. Revisá la política DELETE de butacas_ocupadas.');
+		}
+	}
+
+	suscribir(funcionId: string, alCambiar: (cambio: ButacaOcupada, evento: string) => void): RealtimeChannel {
+		this.canal = this.supabase
+			.channel(`butacas-${funcionId}`)
+			.on('postgres_changes', {
+				event: '*',
+				schema: 'public',
+				table: 'butacas_ocupadas',
+				filter: `funcion_id=eq.${funcionId}`,
+			}, (payload) => {
+				const registro = payload.eventType === 'DELETE' ? payload.old : payload.new;
+				const cambio = registro as ButacaOcupada;
+				if (cambio?.butaca_id !== null && cambio?.butaca_id !== undefined) {
+					alCambiar(cambio, payload.eventType);
+				}
+			})
+			.subscribe();
+
+		return this.canal;
+	}
+
+	destruirSuscripcion(): void {
+		if (this.canal) void this.supabase.removeChannel(this.canal);
+		this.canal = null;
+	}
+
+	obtenerSessionId(): string {
+		const clave = 'gestion-cine-seat-session';
+		const existente = sessionStorage.getItem(clave);
+		if (existente) return existente;
+
+		const nueva = crypto.randomUUID();
+		sessionStorage.setItem(clave, nueva);
+		return nueva;
+	}
+
+	esMiBloqueo(bloqueo: ButacaOcupada): boolean {
+		return bloqueo.session_id === this.sessionId;
+	}
+}

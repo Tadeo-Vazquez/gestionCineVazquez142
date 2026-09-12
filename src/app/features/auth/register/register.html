@@ -17,6 +17,39 @@
                 <label for="password">Contraseña</label>
                 <input id="password" type="password" formControlName="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
             </div>
+            <div class="field-group">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" formControlName="nombre" autocomplete="given-name" />
+            </div>
+            <div class="field-group">
+                <label for="apellido">Apellido</label>
+                <input id="apellido" type="text" formControlName="apellido" autocomplete="family-name" />
+            </div>
+            <div class="field-group">
+                <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                <input id="fecha_nacimiento" type="text" formControlName="fecha_nacimiento" autocomplete="bday" inputmode="numeric" maxlength="14" placeholder="DD / MM / AAAA" (input)="formatearFechaNacimiento($event)" />
+            </div>
+            <div class="field-group">
+                <label for="tipo_sangre">Tipo de sangre</label>
+                <select id="tipo_sangre" formControlName="tipo_sangre">
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="color_ojos">Color de ojos</label>
+                <input id="color_ojos" type="text" formControlName="color_ojos" />
+            </div>
+            <div class="field-group">
+                <label for="dias_vacaciones">Días de vacaciones por año</label>
+                <input id="dias_vacaciones" type="number" formControlName="dias_vacaciones" min="0" max="365" />
+            </div>
             <button type="submit" [disabled]="registerForm.invalid || isLoading()">
                 {{ isLoading() ? 'Cargando...' : 'Registrarme' }}
             </button>

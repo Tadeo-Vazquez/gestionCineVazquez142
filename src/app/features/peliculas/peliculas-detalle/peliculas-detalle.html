@@ -23,8 +23,10 @@
 				<p class="no-genres">Géneros no asignados</p>
 			}
 			<p class="synopsis">{{ detalle.sinopsis }}</p>
-			<p class="price">Entrada desde <strong>${{ detalle.precio_regular }}</strong></p>
-			<a class="back-link" routerLink="/cartelera">← Volver a cartelera</a>
+			<div class="links-container">
+				<a class="buy-link" [routerLink]="['/compras', detalle.id, 'seleccion-horario']">VER FUNCIONES</a>
+				<a class="back-link" routerLink="/cartelera">← Volver a cartelera</a>
+			</div>
 		</div>
 	</article>
 }

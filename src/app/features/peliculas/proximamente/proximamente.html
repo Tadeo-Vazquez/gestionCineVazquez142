@@ -1,18 +1,38 @@
+<app-confirm-modal [visible]="cargando()" message="Cargando próximos estrenos..." />
+
 <section class="page-heading">
 	<h1>Próximamente</h1>
 	<p class="intro">Conoce los títulos que llegarán pronto a nuestras salas.</p>
 </section>
 
-@if (cargando()) {
-	<p class="status">Cargando próximos estrenos...</p>
-} @else if (error()) {
+<app-search-bar [(palabra)]="filtroBusqueda" [(genero)]="filtroGenero" [generos]="generosDisponibles()" />
+
+@if (mensajeAlerta()) {
+	<p class="alert-message" role="status">{{ mensajeAlerta() }}</p>
+}
+
+@if (error()) {
 	<p class="status status-error">{{ error() }}</p>
-} @else if (!peliculas().length) {
+}@else if (!peliculasFiltradas().length && !peliculas().length) {
 	<p class="status">Todavía no hay próximos estrenos publicados.</p>
+}@else if (!peliculasFiltradas().length ) {
+	<p class="status">No se encontraron peliculas que coincidan con tu busqueda.</p>
 } @else {
 	<div class="movie-grid">
-		@for (pelicula of peliculas(); track pelicula.id) {
-			<app-pelicula-card [pelicula]="pelicula" />
+		@for (pelicula of peliculasFiltradas(); track pelicula.id) {
+			<div class="movie-card-wrapper">
+				<app-pelicula-card [pelicula]="pelicula" />
+				<button
+					class="alert-button"
+					type="button"
+					[disabled]="alertaEnCurso() === pelicula.id || pelicula.preventa_habilitada"
+					[attr.aria-pressed]="tieneAlerta(pelicula.id)"
+					[attr.aria-label]="pelicula.preventa_habilitada ? 'Preventa habilitada para ' + pelicula.titulo : tieneAlerta(pelicula.id) ? 'Desactivar alerta para ' + pelicula.titulo : 'Avisarme cuando haya preventa de ' + pelicula.titulo"
+					(click)="alternarAlerta(pelicula.id)">
+					<span aria-hidden="true">&#128276;</span>
+					{{ pelicula.preventa_habilitada ? 'Preventa habilitada' : tieneAlerta(pelicula.id) ? 'Alerta activada' : 'Notificarme' }}
+				</button>
+			</div>
 		}
 	</div>
 }

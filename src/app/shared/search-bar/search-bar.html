@@ -1,0 +1,20 @@
+<div class="search-bar">
+    <input
+        id="movie-search"
+        type="search"
+        [value]="palabra()"
+        (input)="palabra.set($any($event.target).value)"
+        placeholder="Buscar por título..."
+        autocomplete="off"
+    />
+    <select
+        id="movie-search-genre"
+        [value]="genero()"
+        (change)="genero.set($any($event.target).value)"
+    >
+        <option value="">Todos los géneros</option>
+        @for (opcion of generos(); track opcion.id) {
+            <option [value]="opcion.id">{{ opcion.nombre }}</option>
+        }
+    </select>
+</div>

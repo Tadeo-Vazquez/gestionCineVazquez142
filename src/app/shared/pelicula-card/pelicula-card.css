@@ -92,9 +92,9 @@
 .movie-card h3 {
 	margin: 0.75rem 0 0.45rem;
 	color: var(--card-ink);
-	font-family: "Rubik Glitch", system-ui;
-	font-size: 1.15rem;
+	font-family: "Arvo", serif;
 	font-weight: 400;
+	font-style: normal;
 	line-height: 1.1;
 }
 
@@ -106,6 +106,7 @@
 	line-height: 1.5;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
+	line-clamp: 3;
 	overflow: hidden;
 }
 

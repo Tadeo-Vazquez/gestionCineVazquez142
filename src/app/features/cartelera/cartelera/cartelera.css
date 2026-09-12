@@ -30,6 +30,7 @@ h1 {
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 1.25rem;
+	margin-top: 20px;
 }
 
 .status {

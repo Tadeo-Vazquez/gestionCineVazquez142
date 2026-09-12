@@ -1,0 +1,132 @@
+.schedule-page {
+	max-width: 70rem;
+	margin: 0 auto;
+	padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 4rem;
+	color: #f5f2eb;
+}
+
+.back-link {
+	color: #b8eefa;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.page-header {
+	margin: 3rem 0 2rem;
+}
+
+.eyebrow {
+	margin: 0 0 0.5rem;
+	color: #37cdfb;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+h1 {
+	margin: 0;
+	font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.page-header p:last-child {
+	color: #cbd4d4;
+}
+
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.filters label {
+	display: grid;
+	gap: 0.4rem;
+	min-width: 12rem;
+	font-weight: 700;
+}
+
+select {
+	padding: 0.7rem 0.8rem;
+	border: 1px solid #718992;
+	border-radius: 0.25rem;
+	background: #10252d;
+	color: #f5f2eb;
+	font: inherit;
+}
+
+.showtimes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: 1rem;
+}
+
+.showtime {
+	display: grid;
+	gap: 0.55rem;
+	min-height: 9rem;
+	padding: 1rem;
+	border: 1px solid #59717a;
+	border-radius: 0.35rem;
+	background: #10252d;
+	color: #f5f2eb;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.showtime:hover,
+.showtime.selected {
+	border-color: #37cdfb;
+	background: #173b47;
+	box-shadow: 0 0 0 2px rgba(55, 205, 251, 0.2);
+}
+
+.showtime .time {
+	color: #37cdfb;
+	font-size: 1.8rem;
+	font-weight: 800;
+}
+
+.showtime small {
+	color: #b8c1bd;
+}
+
+.continue-button {
+	margin-top: 2rem;
+	padding: 0.85rem 1.2rem;
+	border: 0;
+	border-radius: 0.3rem;
+	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+	color: #001343;
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.continue-button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.status {
+	margin: 2rem auto;
+	max-width: 70rem;
+	padding: 2rem;
+	color: #cbd4d4;
+}
+
+.status-error {
+	color: #ffb3a7;
+}
+
+@media (max-width: 550px) {
+	.schedule-page {
+		padding-top: 1.5rem;
+	}
+
+	.filters label {
+		width: 100%;
+	}
+}

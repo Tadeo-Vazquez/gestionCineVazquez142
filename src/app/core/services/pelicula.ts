@@ -21,7 +21,40 @@ export class Pelicula {
 
 		const { data, error } = await query;
 		if (error) throw new Error(error.message);
-		return (data ?? []) as PeliculaModel[];
+
+		const peliculas = (data ?? []) as PeliculaModel[];
+		return this.agregarGeneros(peliculas);
+	}
+
+	private async agregarGeneros(peliculas: PeliculaModel[]): Promise<PeliculaModel[]> {
+		if (!peliculas.length) return peliculas;
+
+		// Primero obtenemos qué géneros tiene cada película.
+		const { data: relaciones, error: relacionesError } = await this.supabase.client
+			.from('pelicula_generos')
+			.select('pelicula_id, genero_id')
+			.in('pelicula_id', peliculas.map((pelicula) => pelicula.id));
+
+		if (relacionesError) throw new Error(relacionesError.message);
+
+		const generoIds = [...new Set((relaciones ?? []).map((relacion) => relacion.genero_id))];
+		if (!generoIds.length) return peliculas;
+
+		// Luego buscamos los nombres de esos géneros en una sola consulta.
+		const { data: generos, error: generosError } = await this.supabase.client
+			.from('generos')
+			.select('id, nombre')
+			.in('id', generoIds);
+
+		if (generosError) throw new Error(generosError.message);
+
+		return peliculas.map((pelicula) => ({
+			...pelicula,
+			generos: (relaciones ?? [])
+				.filter((relacion) => relacion.pelicula_id === pelicula.id)
+				.map((relacion) => generos?.find((genero) => genero.id === relacion.genero_id))
+				.filter((genero): genero is Genero => Boolean(genero)),
+		}));
 	}
 
 	async obtenerPorId(id: string): Promise<PeliculaModel> {
@@ -78,6 +111,20 @@ export class Pelicula {
 
 		if (error) throw new Error(error.message);
 		return data as PeliculaModel;
+	}
+
+	async obtenerGeneros(): Promise<Genero[]> {
+		const { data, error } = await this.supabase.client
+			.from('generos')
+			.select('id, nombre')
+			.order('nombre', { ascending: true });
+
+		if (error) {
+			console.error('Error al obtener géneros:', error);
+			return [];
+		}
+
+		return (data ?? []) as Genero[];
 	}
 }
 

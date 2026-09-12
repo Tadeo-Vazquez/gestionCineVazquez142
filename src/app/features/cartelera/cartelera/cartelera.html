@@ -5,13 +5,17 @@
 	<p class="intro">Las historias que puedes disfrutar ahora en nuestras salas.</p>
 </section>
 
+<app-search-bar [(palabra)]="filtroBusqueda" [(genero)]="filtroGenero" [generos]="generosDisponibles()" />
+
 @if (error()) {
 	<p class="status status-error">{{ error() }}</p>
-} @else if (!peliculas().length) {
-	<p class="status">No hay películas disponibles en cartelera por el momento.</p>
+} @else if (!peliculasFiltradas().length && !peliculas().length) {
+	<p class="status">Todavía no hay próximos estrenos publicados.</p>
+}@else if (!peliculasFiltradas().length ) {
+	<p class="status">No se encontraron peliculas que coincidan con tu busqueda.</p>
 } @else {
 	<div class="movie-grid">
-		@for (pelicula of peliculas(); track pelicula.id) {
+		@for (pelicula of peliculasFiltradas(); track pelicula.id) {
 			<app-pelicula-card [pelicula]="pelicula" />
 		}
 	</div>

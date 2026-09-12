@@ -13,7 +13,7 @@
 .spinner-frame {
 	display: grid;
 	place-items: center;
-	width: 100px;
+	width: 135px;
 	aspect-ratio: 1;
 	overflow: hidden;
 	background: #000;
