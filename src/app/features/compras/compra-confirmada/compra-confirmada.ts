@@ -1,9 +1,75 @@
-import { Component } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { jsPDF } from 'jspdf';
+import * as QRCode from 'qrcode';
+import { Compra as CompraModel } from '../../../core/models/compra.interface';
+import { CompraService } from '../../../core/services/compra';
 
 @Component({
-  imports: [],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   selector: 'app-compra-confirmada',
   styleUrl: './compra-confirmada.css',
   templateUrl: './compra-confirmada.html',
 })
-export class CompraConfirmada {}
+export class CompraConfirmada implements OnInit {
+  readonly compra = signal<CompraModel | null>(null);
+  readonly qrDataUrl = signal('');
+  readonly error = signal('');
+
+  constructor(private readonly compraService: CompraService) {}
+
+  async ngOnInit(): Promise<void> {
+    const compra = this.compraService.obtener();
+    if (!compra) {
+      this.error.set('No encontramos una compra confirmada en esta sesión.');
+      return;
+    }
+    this.compra.set(compra);
+    this.qrDataUrl.set(await QRCode.toDataURL(this.contenidoQr(compra), { width: 240, margin: 2, errorCorrectionLevel: 'M' }));
+  }
+
+  private contenidoQr(compra: CompraModel): string {
+    return [
+      `ORDEN: ${compra.id}`,
+      `TOKEN: ${compra.qr}`,
+      `PELICULA: ${compra.peliculaTitulo}`,
+      `FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`,
+      `BUTACAS: ${compra.butacas.join(', ')}`,
+      `TOTAL: ${compra.total} $`,
+    ].join('\n');
+  }
+
+  descargarPdf(): void {
+    const compra = this.compra();
+    if (!compra) return;
+    const pdf = new jsPDF();
+    let y = 22;
+    pdf.setTextColor(18, 110, 112);
+    pdf.setFontSize(22);
+    pdf.text('Compra confirmada', 20, y);
+    pdf.setTextColor(23, 33, 43);
+    pdf.setFontSize(11);
+    y += 14;
+    pdf.text(`Código: ${compra.id}`, 20, y);
+    pdf.text(`Película: ${compra.peliculaTitulo}`, 20, y += 8);
+    pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`, 20, y += 8);
+    pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);
+    pdf.text(`Butacas: ${compra.butacas.join(', ')}`, 20, y += 8);
+    pdf.text(`Comprador: ${compra.comprador.nombre} ${compra.comprador.apellido}`, 20, y += 8);
+    pdf.text(`Email: ${compra.comprador.email}`, 20, y += 8);
+    y += 10;
+    pdf.setFontSize(14);
+    pdf.text('Candy-bar', 20, y);
+    pdf.setFontSize(11);
+    if (compra.productos.length) {
+      for (const producto of compra.productos) pdf.text(`${producto.cantidad} x ${producto.nombre} - ${producto.precio * producto.cantidad} $`, 24, y += 8);
+    } else {
+      pdf.text('Sin productos', 24, y += 8);
+    }
+    pdf.setFontSize(14);
+    pdf.text(`Total: ${compra.total} $`, 20, y += 14);
+    if (this.qrDataUrl()) pdf.addImage(this.qrDataUrl(), 'PNG', 130, 55, 55, 55);
+    pdf.save(`entrada-${compra.id.slice(0, 8)}.pdf`);
+  }
+}

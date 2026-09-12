@@ -1,0 +1,32 @@
+.checkout-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; color: #17212b; }
+.back-link { color: #126e70; text-decoration: none; }
+.page-header { margin: 2rem 0; color: #cbd4d4; }
+.page-header h1 { margin: 0; font-size: 40px; }
+.page-header p { font-family: "Arvo", serif; font-weight: 400; font-style: normal; }
+.eyebrow { color: #c15b3e; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr); gap: 1.5rem; align-items: start; }
+.checkout-panel, .summary-panel { background: #fffdf8; border: 1px solid #d9e0da; border-radius: 8px; padding: 1.5rem; box-shadow: 0 8px 24px #17212b0d; }
+h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+.checkout-panel h2:not(:first-child) { margin-top: 2rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+label { display: grid; gap: .4rem; font-weight: 600; }
+input { min-width: 0; border: 1px solid #b8c8c4; border-radius: 4px; padding: .7rem; font: inherit; }
+.payment-options { display: grid; gap: .7rem; }
+.payment-options label { display: flex; align-items: center; font-weight: 500; }
+.payment-options input { accent-color: #126e70; }
+h2 small, .product-row small { color: #60727a; font-weight: 400; }
+.products { display: grid; gap: .8rem; }
+.product-row { display: grid; grid-template-columns: 1fr auto 70px; gap: 1rem; align-items: center; padding: .8rem 0; border-top: 1px solid #e2e8e3; }
+.product-row div { display: grid; gap: .2rem; }
+.product-row input { padding: .45rem; }
+.summary-panel { position: sticky; top: 1rem; }
+.summary-panel p, .grand-total { display: flex; justify-content: space-between; gap: 1rem; margin: .8rem 0; }
+.summary-panel p span { color: #60727a; }
+.summary-panel p strong { text-align: right; }
+hr { border: 0; border-top: 1px solid #d9e0da; }
+.grand-total { margin: 1.5rem 0; font-size: 1.35rem; }
+.continue-button { width: 100%; border: 0; border-radius: 4px; background: #c15b3e; color: white; padding: .9rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.continue-button:disabled { opacity: .6; cursor: wait; }
+.status { padding: 1rem; }
+.status-error { color: #a52e2e; }
+@media (max-width: 760px) { .checkout-layout, .form-grid { grid-template-columns: 1fr; } .summary-panel { position: static; } }

@@ -72,6 +72,16 @@ export class ButacaService {
 		}
 	}
 
+	async confirmarCompra(funcionId: string, butacaIds: number[]): Promise<void> {
+		const { error } = await this.supabase.rpc('confirmar_butacas_compra', {
+			p_funcion_id: funcionId,
+			p_session_id: this.sessionId,
+			p_butaca_ids: butacaIds,
+		});
+
+		if (error) throw new Error(`No se pudieron confirmar permanentemente las butacas: ${error.message}`);
+	}
+
 	suscribir(funcionId: string, alCambiar: (cambio: ButacaOcupada, evento: string) => void): RealtimeChannel {
 		this.canal = this.supabase
 			.channel(`butacas-${funcionId}`)
@@ -108,6 +118,6 @@ export class ButacaService {
 	}
 
 	esMiBloqueo(bloqueo: ButacaOcupada): boolean {
-		return bloqueo.session_id === this.sessionId;
+		return bloqueo.session_id === this.sessionId && new Date(bloqueo.expires_at).getTime() < Date.parse('9999-12-31T00:00:00Z');
 	}
 }
