@@ -1,0 +1,17 @@
+.confirmation-page { max-width: 900px; margin: 0 auto; padding: 3rem 1.25rem 5rem; color: #17212b; }
+.confirmation-hero { margin-bottom: 2rem; }
+.eyebrow { color: #c15b3e; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.ticket-card { display: grid; grid-template-columns: 1fr 220px; gap: 2rem; background: #fffdf8; border: 1px solid #d9e0da; border-radius: 8px; padding: 2rem; box-shadow: 0 8px 24px #17212b0d; }
+.label { color: #60727a; margin-bottom: .3rem; }
+.code { display: block; color: #126e70; font-size: .85rem; overflow-wrap: anywhere; }
+h2 { margin-top: 2rem; }
+h3 { margin-top: 1.7rem; }
+.total { margin-top: 1.5rem; font-size: 1.25rem; color: #c15b3e; }
+.qr-block { display: grid; justify-items: center; align-content: center; gap: .75rem; border-left: 1px dashed #b8c8c4; padding-left: 2rem; }
+.qr-block img { width: 180px; height: 180px; image-rendering: pixelated; }
+.qr-block small { color: #60727a; }
+.actions { display: flex; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+.download-button { border: 0; border-radius: 4px; background: #126e70; color: white; padding: .9rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.back-link, .confirmation-page a { color: #126e70; text-decoration: none; }
+.status-error { color: #a52e2e; }
+@media (max-width: 680px) { .ticket-card { grid-template-columns: 1fr; } .qr-block { border-left: 0; border-top: 1px dashed #b8c8c4; padding: 1.5rem 0 0; } .actions { align-items: stretch; flex-direction: column; } }

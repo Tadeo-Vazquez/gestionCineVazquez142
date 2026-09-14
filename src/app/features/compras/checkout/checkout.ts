@@ -1,11 +1,129 @@
-import { Component } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Butaca } from '../../../core/models/butaca.interface';
+import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
+import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
+import { Auth } from '../../../core/services/auth';
+import { ButacaService } from '../../../core/services/butaca';
+import { CompraService } from '../../../core/services/compra';
+import { Funcion } from '../../../core/services/funcion';
+import { OrdenService } from '../../../core/services/orden';
+import { PeliculaService } from '../../../core/services/pelicula';
 
 @Component({
-  imports: [],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
   selector: 'app-checkout',
   styleUrl: './checkout.css',
   templateUrl: './checkout.html',
 })
-// Pantalla reservada para confirmar datos y finalizar la compra.
-// Actualmente no contiene lógica de pago ni persistencia de la orden.
-export class Checkout {}
+export class Checkout implements OnInit {
+  readonly funcion = signal<FuncionModel | null>(null);
+  readonly peliculaTitulo = signal('');
+  readonly peliculaId = signal('');
+  readonly butacas = signal<Butaca[]>([]);
+  readonly productos = signal<ProductoCompra[]>([
+    { id: 'pochoclos', nombre: 'Pochoclos grandes', descripcion: 'Pochoclos salados para compartir', precio: 4500, cantidad: 0 },
+    { id: 'gaseosa', nombre: 'Gaseosa grande', descripcion: 'Gaseosa de 750 ml', precio: 2800, cantidad: 0 },
+  ]);
+  readonly comprador = signal<DatosComprador>({ nombre: '', apellido: '', email: '', telefono: '' });
+  readonly metodoPago = signal<'tarjeta' | 'transferencia'>('tarjeta');
+  readonly cargando = signal(true);
+  readonly confirmando = signal(false);
+  readonly error = signal('');
+  readonly ordenId = signal('');
+  readonly qrToken = signal('');
+  readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
+  readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
+  readonly total = computed(() => this.totalEntradas() + this.totalCandy());
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly funcionService = inject(Funcion);
+  private readonly butacaService = inject(ButacaService);
+  private readonly peliculaService = inject(PeliculaService);
+  private readonly compraService = inject(CompraService);
+  private readonly ordenService = inject(OrdenService);
+  private readonly auth = inject(Auth);
+
+  async ngOnInit(): Promise<void> {
+    this.peliculaId.set(this.route.snapshot.paramMap.get('id') ?? '');
+    const funcionId = this.route.snapshot.queryParamMap.get('funcionId') ?? '';
+    const ids = (this.route.snapshot.queryParamMap.get('butacas') ?? '').split(',').filter(Boolean).map(Number);
+    if (!funcionId || !ids.length) {
+      this.error.set('La selección de la función o las butacas no es válida.');
+      this.cargando.set(false);
+      return;
+    }
+
+    try {
+      const funcion = await this.funcionService.obtenerPorId(funcionId);
+      if (funcion.sala_id === null) throw new Error('La función no tiene sala.');
+      const [butacas, pelicula] = await Promise.all([
+        this.butacaService.listarPorSala(funcion.sala_id),
+        this.peliculaService.obtenerPorId(funcion.pelicula_id),
+      ]);
+      this.funcion.set(funcion);
+      this.butacas.set(butacas.filter((butaca) => ids.includes(butaca.id)));
+      this.peliculaTitulo.set(pelicula.titulo);
+      const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
+      const orden = await this.ordenService.obtenerOCrearPendiente(funcion.id, this.totalEntradas(), userId);
+      this.ordenId.set(orden.id);
+      this.qrToken.set(orden.codigo_qr_token);
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No pudimos cargar el resumen de tu compra.');
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+
+  actualizarComprador(campo: keyof DatosComprador, valor: string): void {
+    this.comprador.update((datos) => ({ ...datos, [campo]: valor }));
+  }
+
+  actualizarCantidad(producto: ProductoCompra, cantidad: number): void {
+    this.productos.update((productos) => productos.map((item) => item.id === producto.id
+      ? { ...item, cantidad: Math.max(0, Math.min(10, cantidad)) } : item));
+  }
+
+  precioDe(butaca: Butaca): number {
+    const esVip = butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
+    return (this.funcion()?.precio_base ?? 0) * (esVip ? 1.5 : 1);
+  }
+
+  async confirmar(): Promise<void> {
+    const funcion = this.funcion();
+    const comprador = this.comprador();
+    if (!funcion || !this.ordenId() || !this.butacas().length || !comprador.nombre || !comprador.apellido || !comprador.email || !comprador.telefono) {
+      this.error.set('Completá todos los datos del comprador para continuar.');
+      return;
+    }
+
+    this.confirmando.set(true);
+    this.error.set('');
+    try {
+      await this.butacaService.confirmarCompra(funcion.id, this.butacas().map((butaca) => butaca.id));
+      await this.ordenService.confirmar(this.ordenId(), this.total());
+      const compra: CompraModel = {
+        id: this.ordenId(),
+        qr: this.qrToken(),
+        funcion,
+        peliculaTitulo: this.peliculaTitulo(),
+        butacas: this.butacas().map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
+        productos: this.productos().filter((producto) => producto.cantidad > 0),
+        comprador,
+        metodoPago: this.metodoPago(),
+        total: this.total(),
+        fechaCompra: new Date().toISOString(),
+      };
+      this.compraService.guardar(compra);
+      await this.router.navigate(['/compras', this.peliculaId(), 'confirmada']);
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'Error desconocido al confirmar la compra.';
+      console.error('Error al confirmar la compra:', error);
+      this.error.set(mensaje);
+      this.confirmando.set(false);
+    }
+  }
+}

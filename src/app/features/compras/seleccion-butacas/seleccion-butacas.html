@@ -44,16 +44,18 @@
 		</section>
 
 		<aside class="selection-summary" aria-live="polite">
-			<div>
-				<p class="summary-label">Tu selección</p>
-				<strong>{{ butacasSeleccionadas().length }} {{ butacasSeleccionadas().length === 1 ? 'butaca' : 'butacas' }}</strong>
-				<p>{{ butacasSeleccionadas().map((butaca) => butaca.fila + butaca.numero_asiento).join(', ') || 'Todavía no elegiste lugares' }}</p>
+			<button type="button" class="continue-button" [disabled]="!seleccionadas().length || guardando()" (click)="continuar()">Continuar con tu compra</button>
+			<div class="selection-details">
+				<div>
+					<p class="summary-label">Detalles de tu compra</p>
+					<strong>{{ butacasSeleccionadas().length }} {{ butacasSeleccionadas().length === 1 ? 'butaca' : 'butacas' }}</strong>
+					<p>{{ butacasSeleccionadas().map((butaca) => butaca.fila + butaca.numero_asiento).join(', ') || 'Todavía no elegiste lugares' }}</p>
+				</div>
+				<div class="summary-total">
+					<span>Total</span>
+					<strong>{{ total() | number: '1.0-2' }} $</strong>
+				</div>
 			</div>
-			<div class="summary-total">
-				<span>Total</span>
-				<strong>{{ total() | number: '1.0-2' }} $</strong>
-			</div>
-			<button type="button" class="continue-button" [disabled]="!seleccionadas().length || guardando()" (click)="continuar()">Continuar</button>
 		</aside>
 	</main>
 }

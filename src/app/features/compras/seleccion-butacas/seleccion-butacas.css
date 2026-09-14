@@ -16,7 +16,7 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); }
 .seat-swatch.vip { background: #d58a41; border-color: #f5c078; }
 .seat-swatch.accessible { background: #46b9a2; border-color: #91f1dc; }
 .seat-swatch.occupied { background: #536067; border-color: #6e797d; }
-.cinema-layout { padding: 1.5rem clamp(.25rem, 3vw, 2rem); border: 1px solid #294c5a; border-radius: .5rem; background: rgba(0, 19, 67, .42); overflow-x: auto; }
+.cinema-layout { padding: 1.5rem 5px; border: 1px solid #294c5a; border-radius: .5rem; background: rgba(0, 19, 67, .42); overflow-x: auto; }
 .screen { width: min(40rem, 80%); margin: 0 auto 2.5rem; padding: .5rem; border-bottom: 3px solid #b8eefa; color: #b8eefa; font-size: .7rem; font-weight: 800; letter-spacing: .25em; text-align: center; }
 .seat-map { display: grid; gap: .55rem; min-width: 38rem; }
 .seat-row { display: grid; grid-template-columns: 2rem 1fr; align-items: center; gap: .75rem; }
@@ -29,15 +29,16 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); }
 .seat:hover:not(:disabled) { border-color: #b8eefa; transform: translateY(-2px); }
 .seat.vip { border-color: #d58a41; background: #815329; }
 .seat.accessible { border-color: #46b9a2; background: #23665d; }
-/* El estado tiene prioridad sobre la categoría visual de la butaca. */
 .seat.selected { border-color: #ffffff; background: #37cdfb; color: #001343; box-shadow: 0 0 0 2px #37cdfb; }
 .seat.occupied, .seat.vip.occupied, .seat.accessible.occupied { border-color: #59676c; background: #3a464b; color: #aeb9ba; cursor: not-allowed; opacity: .75; }
-.selection-summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 1.5rem; padding: 1.25rem; border-top: 1px solid #426574; background: #10252d; }
+.selection-summary { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding: 1.25rem; border-top: 1px solid #426574; background: #10252d; }
 .selection-summary p { margin: .25rem 0 0; color: #bdcfce; }
+.selection-details { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; border-top: 1px solid #294c5a; }
 .summary-total { margin-left: auto; text-align: right; }
 .summary-total span { display: block; color: #bdcfce; font-size: .85rem; }
 .summary-total strong { color: #b8eefa; font-size: 1.5rem; }
-.continue-button { padding: .8rem 1.2rem; border: 0; border-radius: .3rem; background: #37cdfb; color: #001343; font: inherit; font-weight: 800; cursor: pointer; }
+.continue-button { width: 100%; padding: .95rem 1.2rem; border: 0; border-radius: .3rem; background: #37cdfb; color: #001343; font: inherit; font-weight: 800; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.continue-button:hover:not(:disabled) { background: #b8eefa; transform: translateY(-1px); }
 .continue-button:disabled { opacity: .45; cursor: not-allowed; }
 .status { max-width: 78rem; margin: 2rem auto; padding: 2rem; color: #cbd4d4; }
 .status-error { color: #ffb3a7; }.status-warning { margin: 1rem 0; padding: .75rem 1rem; color: #ffd69f; }
