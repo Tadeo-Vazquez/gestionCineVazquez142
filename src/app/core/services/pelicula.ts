@@ -6,6 +6,7 @@ import { Supabase } from './supabase';
 export class Pelicula {
 	private readonly supabase = inject(Supabase);
 
+	// Consulta películas visibles y permite filtrar por estado para reutilizar la misma operación.
 	async listar(estado?: EstadoPelicula, soloVisibles = true): Promise<PeliculaModel[]> {
 		let query = this.supabase.client
 			.from('peliculas')
@@ -58,6 +59,7 @@ export class Pelicula {
 	}
 
 	async obtenerPorId(id: string): Promise<PeliculaModel> {
+		// Primero se obtiene la película y luego sus géneros relacionados.
 		const { data, error } = await this.supabase.client
 			.from('peliculas')
 			.select('*')
@@ -91,6 +93,7 @@ export class Pelicula {
 	}
 
 	async crear(datos: PeliculaDraft): Promise<PeliculaModel> {
+		// Inserta una película y devuelve el registro creado para actualizar la pantalla.
 		const { data, error } = await this.supabase.client
 			.from('peliculas')
 			.insert(datos)
@@ -102,6 +105,7 @@ export class Pelicula {
 	}
 
 	async actualizar(id: string, datos: PeliculaDraft): Promise<PeliculaModel> {
+		// Actualiza solo la película indicada y devuelve su nuevo estado.
 		const { data, error } = await this.supabase.client
 			.from('peliculas')
 			.update(datos)

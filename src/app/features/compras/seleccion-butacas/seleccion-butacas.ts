@@ -22,6 +22,7 @@ interface FilaMapa {
   templateUrl: './seleccion-butacas.html',
 })
 export class SeleccionButacas implements OnInit, OnDestroy {
+	// Los computed recalculan mapa, selección y total cuando cambian los signals base.
   readonly funcion = signal<FuncionModel | null>(null);
   readonly butacas = signal<Butaca[]>([]);
   readonly bloqueos = signal<ButacaOcupada[]>([]);
@@ -47,6 +48,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   private funcionId = '';
 
   async ngOnInit(): Promise<void> {
+	// La película viene como parámetro de ruta y la función como query param.
     this.peliculaId.set(this.route.snapshot.paramMap.get('id') ?? '');
     this.funcionId = this.route.snapshot.queryParamMap.get('funcionId') ?? '';
     if (!this.funcionId) {
@@ -59,6 +61,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
       const funcion = await this.funcionService.obtenerPorId(this.funcionId);
       if (funcion.sala_id === null) throw new Error('La función no tiene una sala asignada.');
       const [butacas, bloqueos] = await Promise.all([
+		// Se cargan en paralelo el mapa físico y las reservas temporales actuales.
         this.butacaService.listarPorSala(funcion.sala_id),
         this.butacaService.listarBloqueosVigentes(this.funcionId),
       ]);
@@ -82,6 +85,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+	// Siempre se libera la suscripción realtime al salir de la pantalla.
     if (this.canal) this.butacaService.destruirSuscripcion();
   }
 
@@ -100,6 +104,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
     this.guardando.set(true);
     this.aviso.set('');
     try {
+		// Una butaca seleccionada se libera; una disponible se bloquea por cinco minutos.
       const bloqueo = this.bloqueoDe(butaca.id);
       if (estado === 'seleccionada') {
         if (!bloqueo) throw new Error('No encontramos el bloqueo de la butaca seleccionada.');
@@ -121,12 +126,14 @@ export class SeleccionButacas implements OnInit, OnDestroy {
 
   continuar(): void {
     if (!this.seleccionadas().length) return;
+    // Los ids seleccionados se pasan al checkout separados por comas.
     this.router.navigate(['/compras', this.route.snapshot.paramMap.get('id'), 'checkout'], {
       queryParams: { funcionId: this.funcionId, butacas: this.seleccionadas().join(',') },
     });
   }
 
   precioDe(butaca: Butaca): number {
+    // Las filas R, S y T representan butacas VIP con recargo del 50%.
     const esVip = butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
     return (this.funcion()?.precio_base ?? 0) * (esVip ? 1.5 : 1);
   }
@@ -144,6 +151,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   }
 
   private actualizarBloqueo(cambio: ButacaOcupada, evento: string): void {
+	// Replica en memoria el cambio recibido desde Supabase Realtime.
     if (evento === 'DELETE') {
       this.bloqueos.update((bloqueos) => bloqueos.filter((bloqueo) => bloqueo.id !== cambio.id));
       if (this.butacaService.esMiBloqueo(cambio) && cambio.butaca_id !== null) {
@@ -165,6 +173,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   }
 
   private construirMapa(butacas: Butaca[]): FilaMapa[] {
+	// Agrupa las butacas por fila y las separa en las tres columnas visuales.
     const filas = new Map<string, Butaca[]>();
     for (const butaca of butacas) {
       const clave = ['J', 'K'].includes(butaca.fila) ? 'JK' : butaca.fila;

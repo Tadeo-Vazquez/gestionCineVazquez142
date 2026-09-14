@@ -12,6 +12,7 @@ export class ButacaService {
 	private canal: RealtimeChannel | null = null;
 
 	async listarPorSala(salaId: number): Promise<Butaca[]> {
+		// El mapa se construye con las butacas de la sala de la función elegida.
 		const { data, error } = await this.supabase
 			.from('butacas')
 			.select('id, sala_id, fila, columna, numero_asiento, tipo')
@@ -25,6 +26,7 @@ export class ButacaService {
 	}
 
 	async listarBloqueosVigentes(funcionId: string): Promise<ButacaOcupada[]> {
+		// Solo se consideran bloqueos cuyo vencimiento todavía no pasó.
 		const { data, error } = await this.supabase
 			.from('butacas_ocupadas')
 			.select('*')
@@ -36,6 +38,7 @@ export class ButacaService {
 	}
 
 	async bloquear(funcionId: string, butacaId: number, userId: string | null): Promise<ButacaOcupada> {
+		// El bloqueo temporal evita que dos usuarios compren la misma butaca al mismo tiempo.
 		const expiresAt = new Date(Date.now() + DURACION_BLOQUEO_MINUTOS * 60_000).toISOString();
 		await this.supabase
 			.from('butacas_ocupadas')
@@ -60,6 +63,7 @@ export class ButacaService {
 	}
 
 	async liberar(bloqueoId: string): Promise<void> {
+		// Al quitar el registro, la butaca vuelve a estar disponible para otros usuarios.
 		const { data, error } = await this.supabase
 			.from('butacas_ocupadas')
 			.delete()
@@ -68,11 +72,12 @@ export class ButacaService {
 
 		if (error) throw new Error(error.message);
 		if (!data?.length) {
-			throw new Error('No se pudo liberar la butaca. Revisá la política DELETE de butacas_ocupadas.');
+			throw new Error('No se pudo liberar la butaca.');
 		}
 	}
 
 	suscribir(funcionId: string, alCambiar: (cambio: ButacaOcupada, evento: string) => void): RealtimeChannel {
+		// Realtime informa altas, cambios y bajas de bloqueos hechos desde otras pestañas.
 		this.canal = this.supabase
 			.channel(`butacas-${funcionId}`)
 			.on('postgres_changes', {
@@ -93,6 +98,7 @@ export class ButacaService {
 	}
 
 	destruirSuscripcion(): void {
+		// Se cierra el canal al abandonar la pantalla para evitar listeners innecesarios.
 		if (this.canal) void this.supabase.removeChannel(this.canal);
 		this.canal = null;
 	}
@@ -102,6 +108,7 @@ export class ButacaService {
 		const existente = sessionStorage.getItem(clave);
 		if (existente) return existente;
 
+		// Permite reconocer los bloqueos creados por esta pestaña aunque no haya usuario logueado.
 		const nueva = crypto.randomUUID();
 		sessionStorage.setItem(clave, nueva);
 		return nueva;

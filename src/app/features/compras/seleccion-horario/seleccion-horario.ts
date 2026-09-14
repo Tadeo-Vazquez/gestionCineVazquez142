@@ -32,6 +32,7 @@ export class SeleccionHorario implements OnInit {
   ) {}
 
   ngOnInit(): void {
+	// Se obtiene el id de la película desde el segmento dinámico de la ruta.
     this.peliculaId = this.route.snapshot.paramMap.get('id') ?? '';
     if (!this.peliculaId) {
       this.error.set('No encontramos la película seleccionada.');
@@ -39,6 +40,7 @@ export class SeleccionHorario implements OnInit {
       return;
     }
 
+    // Película y funciones son independientes, por eso se solicitan en paralelo.
     Promise.all([
       this.peliculaService.obtenerPorId(this.peliculaId),
       this.funcionService.listarPorPelicula(this.peliculaId),
@@ -50,6 +52,7 @@ export class SeleccionHorario implements OnInit {
   }
 
   funcionesFiltradas(): FuncionModel[] {
+	// El filtro combina preferencias del usuario y descarta funciones ya iniciadas.
     return this.funciones().filter((funcion) =>
       (!this.filtroFormato() || funcion.formato === this.filtroFormato()) &&
       (!this.filtroAudio() || funcion.audio === this.filtroAudio()) &&
@@ -69,6 +72,7 @@ export class SeleccionHorario implements OnInit {
     const funcion = this.funcionSeleccionada();
     if (!funcion) return;
 
+	// El id de la función viaja como query param hasta la pantalla de butacas.
     this.router.navigate(['/compras', this.peliculaId, 'butacas'], {
       queryParams: { funcionId: funcion.id },
     });

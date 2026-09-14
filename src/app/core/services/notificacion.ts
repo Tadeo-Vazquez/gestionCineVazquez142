@@ -17,11 +17,13 @@ export class NotificacionService {
   private readonly supabase = inject(Supabase).client;
 
   async sincronizarPreventas(): Promise<void> {
+    // Una función RPC en Supabase crea las notificaciones que correspondan a preventas.
     const { error } = await this.supabase.rpc('generar_notificaciones_preventa');
     if (error) throw new Error(error.message);
   }
 
   async listar(usuarioId: string): Promise<Notificacion[]> {
+    // Se filtra por usuario para que cada persona vea solo sus avisos.
     const { data, error } = await this.supabase
       .from('notificaciones')
       .select('*')
@@ -33,6 +35,7 @@ export class NotificacionService {
   }
 
   async marcarComoLeida(usuarioId: string, notificacionId: string): Promise<void> {
+    // Se incluyen ambos ids para evitar modificar una notificación ajena.
     const { error } = await this.supabase
       .from('notificaciones')
       .update({ leida: true })

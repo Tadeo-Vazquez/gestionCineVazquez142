@@ -16,6 +16,7 @@ export class Login {
   private auth = inject(Auth)
   private router = inject(Router)
 
+  // Formulario reactivo: centraliza los valores y sus reglas de validación.
   loginForm = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]]
@@ -25,6 +26,7 @@ export class Login {
   errorMessage = signal<string | null>(null)
 
   async onSubmit() {
+    // No se consulta Supabase hasta que los datos mínimos son válidos.
     if (this.loginForm.invalid) {
       return
     }
@@ -32,6 +34,7 @@ export class Login {
     this.errorMessage.set(null)
     const { email, password } = this.loginForm.value
     try {
+      // El servicio mantiene la lógica de autenticación fuera del componente visual.
       const {error} = await this.auth.signIn(email!, password!)
       if (error) throw error
       this.router.navigate(['peliculas'])

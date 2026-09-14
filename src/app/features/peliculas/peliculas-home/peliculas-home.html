@@ -5,15 +5,18 @@
 } @else {
 	@if (carrusel.peliculaActual(); as pelicula) {
 		<section class="hero" id="peliculasCarrusel" [style.background-image]="'linear-gradient(to bottom, rgba(24, 37, 43, 1) 0%, rgba(24, 37, 43, 0) 30%),linear-gradient(90deg, rgba(24, 37, 43, .96) 0%, rgba(24, 37, 43, .72) 48%, rgba(24, 37, 43, .2) 100%),url(' + pelicula.poster_url + ')'">			
-  				<div class="hero-copy">
+  			<div class="hero-copy">
 				<p class="eyebrow">Ahora en cartelera</p>
 				<h1>{{ pelicula.titulo }}</h1>
 				<p>{{ pelicula.sinopsis }}</p>
 				<div class="hero-actions">
 					<a class="hero-link" [routerLink]="['/peliculas', pelicula.id]">Ver detalles</a>
-					<a class="hero-secondary-link" routerLink="/cartelera">Ver cartelera</a>
 				</div>
 			</div>
+			<div>
+				<a class="hero-secondary-link" routerLink="/cartelera">VER CARTELERA</a>
+			</div>
+
 
 			@if (carrusel.peliculas().length > 1) {
 				<div class="carousel-controls" aria-label="Controles del carrusel">

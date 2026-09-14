@@ -11,6 +11,7 @@ import { Notificacion, NotificacionService } from '../../core/services/notificac
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Header {
+  // El header observa la sesión global para adaptar navegación y notificaciones.
   authService = inject(Auth);
   readonly notificaciones = signal<Notificacion[]>([]);
   readonly mostrarNotificaciones = signal(false);
@@ -18,6 +19,7 @@ export class Header {
   private Router = inject(Router);
 
   constructor() {
+    // effect se ejecuta al iniciar y cada vez que cambia currentUser.
     effect(() => {
       const usuario = this.authService.currentUser();
       if (!usuario) {
@@ -31,11 +33,13 @@ export class Header {
   }
 
   get noLeidas(): number {
+    // El contador se calcula a partir del estado actual, sin duplicar información.
     return this.notificaciones().filter((notificacion) => !notificacion.leida).length;
   }
 
   private async cargarNotificaciones(usuarioId: string): Promise<void> {
     try {
+      // Primero se generan preventas pendientes y luego se consulta la bandeja del usuario.
       await this.notificacionService.sincronizarPreventas();
       this.notificaciones.set(await this.notificacionService.listar(usuarioId));
     } catch (error) {
@@ -47,6 +51,7 @@ export class Header {
     const usuario = this.authService.currentUser();
     if (!usuario || notificacion.leida) return;
 
+    // Se actualiza la base y después el signal para reflejar el cambio inmediatamente.
     await this.notificacionService.marcarComoLeida(usuario.id, notificacion.id);
     this.notificaciones.update((actuales) => actuales.map((actual) =>
       actual.id === notificacion.id ? { ...actual, leida: true } : actual,
@@ -69,6 +74,7 @@ export class Header {
   }
 
   logout() {
+    // Cierra la sesión en Supabase y lleva al usuario a la pantalla pública de login.
     this.authService.signOut();
     this.Router.navigate(['/login']);
   }

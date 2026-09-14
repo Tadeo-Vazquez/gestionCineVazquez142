@@ -18,25 +18,30 @@ export class Auth {
     currentSession = signal<Session | null>(null);
 
     constructor(){
+        // Al crear el servicio se recupera la sesión persistida y se escucha cualquier cambio.
         this.initAuthSession();
     }
     initAuthSession() {
+        // Primera lectura: permite reconstruir el estado después de recargar la página.
         this.supabase.auth.getSession().then(({ data : { session }}) => {
             this.currentSession.set(session);
             this.currentUser.set(session?.user ?? null);
         });
         this.supabase.auth.onAuthStateChange((_event, session) => {
+            // Mantiene los signals sincronizados al iniciar o cerrar sesión.
             this.currentSession.set(session);
             this.currentUser.set(session?.user ?? null);
         });
     }
 
     async signIn(email: string, password: string) {
+        // Supabase verifica las credenciales y devuelve la sesión o el error.
         return this.supabase.auth.signInWithPassword({ email, password });
          
     }
 
     async signUp(email: string, password: string, perfil: DatosPerfil) {
+        // El perfil viaja como metadata asociada al usuario recién creado.
         const response = await this.supabase.auth.signUp({ email, password , options: { data: { perfil } } });
         return response;
     }
@@ -46,6 +51,7 @@ export class Auth {
     }
 
     async getUser() {
+        // Consulta al proveedor para confirmar el usuario actual, sin confiar solo en el signal local.
         const { data, error } = await this.supabase.auth.getUser();
         if (error) return null;
         return data.user;

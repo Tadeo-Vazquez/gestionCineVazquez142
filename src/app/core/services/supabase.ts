@@ -7,6 +7,7 @@ export class Supabase {
 	readonly client: SupabaseClient;
 
 	constructor() {
+		// Un único cliente centraliza las consultas a la base y la autenticación.
 		this.client = createClient(
 			environment.supabaseUrl,
 			environment.supabaseAnonKey,
@@ -27,6 +28,7 @@ export class Supabase {
 		const existente = sessionStorage.getItem(clave);
 		if (existente) return existente;
 
+		// Cada pestaña obtiene una identidad propia para no mezclar sus sesiones.
 		const nuevo = crypto.randomUUID();
 		sessionStorage.setItem(clave, nuevo);
 		return nuevo;

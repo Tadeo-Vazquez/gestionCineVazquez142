@@ -17,6 +17,7 @@ export class Register {
   private auth = inject(Auth)
   private router = inject(Router)
 
+  // El formulario agrupa credenciales y datos del perfil con validaciones de entrada.
   registerForm = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
@@ -34,6 +35,7 @@ export class Register {
   successMessage = signal<string | null>(null)
 
   formatearFechaNacimiento(event: Event) {
+    // Normaliza la fecha mientras se escribe para mantener un formato único.
     const input = event.target as HTMLInputElement
     const formattedValue = formatearFechaNacimiento(input.value)
 
@@ -42,6 +44,7 @@ export class Register {
   }
 
   async onSubmit() {
+    // La validación del formulario evita enviar datos incompletos al backend.
     if (this.registerForm.invalid) {
       return
     }
@@ -58,6 +61,7 @@ export class Register {
     }
 
     try {
+      // Auth delega en Supabase la creación de credenciales y metadata del perfil.
       const { data, error } = await this.auth.signUp(email!, password!, {
         nombre: nombre!,
         apellido: apellido!,

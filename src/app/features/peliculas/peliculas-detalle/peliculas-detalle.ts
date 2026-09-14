@@ -22,6 +22,7 @@ export class PeliculasDetalle implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // El id dinámico de la URL indica qué película debe consultarse.
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.error.set('No encontramos esa película.');

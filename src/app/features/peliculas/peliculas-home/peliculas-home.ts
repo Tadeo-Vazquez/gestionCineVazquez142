@@ -14,6 +14,7 @@ import { SearchBar } from '../../../shared/search-bar/search-bar';
   templateUrl: './peliculas-home.html',
 })
 export class PeliculasHome implements OnDestroy, OnInit {
+  // Signals representan el estado que la plantilla muestra y actualizan la vista automáticamente.
   readonly peliculas = signal<Pelicula[]>([]);
   readonly cargando = signal(true);
   readonly error = signal('');
@@ -24,6 +25,7 @@ export class PeliculasHome implements OnDestroy, OnInit {
   public readonly carrusel = inject(CarruselService);
 
   ngOnInit(): void {
+    // La pantalla carga películas una sola vez al inicializarse.
     this.peliculaService.listar().then(
       (peliculas) => {
         this.peliculas.set(peliculas);
@@ -34,6 +36,7 @@ export class PeliculasHome implements OnDestroy, OnInit {
   }
 
   ngOnDestroy(): void {
+    // Detener el carrusel evita que siga ejecutándose cuando se cambia de ruta.
     this.carrusel.detener();
   }
 
@@ -46,6 +49,7 @@ export class PeliculasHome implements OnDestroy, OnInit {
   }
 
   private enCarteleraDe(peliculas: Pelicula[]): Pelicula[] {
+	// Mantiene la lógica de clasificación en un único lugar.
     return peliculas.filter((pelicula) => pelicula.estado === 'cartelera');
   }
 

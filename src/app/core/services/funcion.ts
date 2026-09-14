@@ -6,6 +6,7 @@ import { Supabase } from './supabase';
 export class Funcion {
 	private readonly supabase = inject(Supabase);
 
+	// Las funciones se ordenan cronológicamente para mostrarlas en la selección de horario.
 	async listarPorPelicula(peliculaId: string): Promise<FuncionModel[]> {
 		const { data, error } = await this.supabase.client
 			.from('funciones')
@@ -18,6 +19,7 @@ export class Funcion {
 	}
 
 	async obtenerPorId(funcionId: string): Promise<FuncionModel> {
+		// Se usa al pasar de horario a butacas para conocer sala y precio base.
 		const { data, error } = await this.supabase.client
 			.from('funciones')
 			.select('*')

@@ -28,7 +28,9 @@ import { ValidarQr } from './features/empleado/validar-qr/validar-qr';
 import { SeleccionHorario } from './features/compras/seleccion-horario/seleccion-horario';
 
 export const routes: Routes = [
+	// La pantalla inicial de la aplicación es la cartelera de películas.
 	{ path: '', pathMatch: 'full', redirectTo: 'peliculas' },
+	// Rutas públicas: cualquier visitante puede consultar películas y autenticarse.
 	{ path: 'peliculas', component: PeliculasHome },
 	{ path: 'peliculas/:id', component : PeliculasDetalle },
 	{ path: 'cartelera', component : Cartelera },
@@ -36,6 +38,7 @@ export const routes: Routes = [
 	{ path: 'login', component : Login  },
 	{ path: 'registro', component : Register },
 	{
+		// El id identifica la película durante todo el proceso de compra.
 		path: 'compras/:id', children: [
 			{ path: 'seleccion-horario', component : SeleccionHorario },
 			{ path: 'butacas', component : SeleccionButacas },
@@ -44,6 +47,7 @@ export const routes: Routes = [
 		],
 	},
 	{
+		// Todas las vistas de perfil requieren una sesión iniciada.
 		path: 'perfil', canActivate: [authGuard], children: [
 			{ path: '', component: PerfilHome },
 			{ path: 'mis-peliculas', component: MisPeliculas },
@@ -52,12 +56,14 @@ export const routes: Routes = [
 		],
 	},
 	{
+		// El candy bar se separa en productos individuales y combos.
 		path: 'candy-bar', children: [
 			{ path: 'productos', component: Productos },
 			{ path: 'combos', component: Combos },
 		],
 	},
 	{
+		// El área administrativa exige autenticación y el rol admin.
 		path: 'admin', canActivate: [authGuard, roleGuard], data: { roles: ['admin'] }, children: [
 			{ path: '', component: Dashboard },
 			{ path: 'peliculas', component: GestionPeliculas },
@@ -69,6 +75,8 @@ export const routes: Routes = [
 			{ path: 'auditoria', component: Auditoria },
 		],
 	},
+	// Admin y empleado pueden validar tickets mediante QR.
 	{ path: 'empleado/validar-qr', canActivate: [authGuard, roleGuard], data: { roles: ['admin', 'empleado'] }, component: ValidarQr },
+	// Cualquier URL desconocida vuelve a una pantalla válida.
 	{ path: '**', redirectTo: 'peliculas' },
 ];
