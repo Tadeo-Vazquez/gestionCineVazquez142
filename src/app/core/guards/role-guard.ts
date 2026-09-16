@@ -1,7 +1,15 @@
-import { CanActivateFn } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Auth } from '../services/auth';
 
-export const roleGuard: CanActivateFn = (route, state) => {
-  // La ruta entrega los roles permitidos mediante route.data.roles.
-  // La validación todavía no está implementada: por ahora el guard siempre permite continuar.
-  return true;
+export const roleGuard: CanActivateFn = async (route) => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  const roles = route.data['roles'] as string[] | undefined;
+
+  if (roles?.length && await auth.hasRole(roles)) {
+    return true;
+  }
+
+  return router.createUrlTree(['/peliculas']);
 };

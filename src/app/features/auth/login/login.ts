@@ -25,6 +25,39 @@ export class Login {
   isLoading = signal(false) 
   errorMessage = signal<string | null>(null)
 
+  // Estado para el modo Admin oculto
+  isAdminMode = signal(false);
+  private clickCount = 0;
+  private clickTimer: any;
+
+  // Método 1: Clics rápidos sobre un elemento (ej. el h1)
+  onAdminTrigger() {
+    console.log('click');
+    
+    this.clickCount++;
+    clearTimeout(this.clickTimer);
+
+    if (this.clickCount >= 5) {
+      this.activateAdminMode();
+      this.clickCount = 0;
+      return;
+    }
+
+    // Reinicia el contador si pasan más de 1.5s entre clics
+    this.clickTimer = setTimeout(() => {
+      this.clickCount = 0;
+    }, 1500);
+  }
+
+  private activateAdminMode() {
+    this.isAdminMode.set(!this.isAdminMode());
+    this.errorMessage.set(null);
+    this.loginForm.patchValue({
+      email: this.isAdminMode() ? 'tadeovazquez002@gmail.com' : '',
+      password: ''
+    });
+  }
+
   async onSubmit() {
     // No se consulta Supabase hasta que los datos mínimos son válidos.
     if (this.loginForm.invalid) {
@@ -33,13 +66,31 @@ export class Login {
     this.isLoading.set(true)
     this.errorMessage.set(null)
     const { email, password } = this.loginForm.value
+
     try {
       // El servicio mantiene la lógica de autenticación fuera del componente visual.
       const {error} = await this.auth.signIn(email!, password!)
-      if (error) throw error
-      this.router.navigate(['peliculas'])
+      if (error){
+        error.message = 'Credenciales incorrectas.'
+        throw error
+      } 
+      if (this.isAdminMode()) {
+        const isAdmin = await this.auth.hasRole(['admin']);
+        if (!isAdmin) {
+          await this.auth.signOut();
+          this.isAdminMode.set(false);
+          this.loginForm.reset();
+          throw new Error('Esta cuenta no tiene permisos de administrador.');
+        }
+        this.router.navigate(['admin']);
+      } else {
+        this.router.navigate(['peliculas']);
+      }
     } catch (error: any) {
       this.errorMessage.set(error.message || 'No pudimos iniciar sesión. Intenta nuevamente en unos segundos.')
+      if (this.isAdminMode()) {
+        this.loginForm.patchValue({ email: '' });
+      }
     } finally {
       this.isLoading.set(false)
     }

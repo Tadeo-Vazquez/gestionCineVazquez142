@@ -1,7 +1,17 @@
-import { CanActivateFn } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Auth } from '../services/auth';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  // Este guard está conectado a las rutas privadas. Actualmente es un placeholder
-  // y siempre permite el acceso; debería consultar Auth antes de devolver true.
-  return true;
+export const authGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  const user = await auth.getUser();
+
+  if (user) {
+    return true;
+  }
+
+  return router.createUrlTree(['/login'], {
+    queryParams: { returnUrl: state.url },
+  });
 };

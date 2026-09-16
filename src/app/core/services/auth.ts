@@ -57,5 +57,24 @@ export class Auth {
         return data.user;
     }
 
+    async hasRole(roles: string[]): Promise<boolean> {
+        const user = await this.getUser();
+        if (!user) return false;
+
+        const { data: perfil, error } = await this.supabase
+            .from('perfiles')
+            .select('rol')
+            .eq('id', user.id)
+            .maybeSingle();
+        if (error || !perfil) return false;
+
+        const rol = perfil.rol;
+
+        if (typeof rol !== 'string') return false;
+
+        const rolNormalizado = rol.trim().toLowerCase();
+        return roles.some((rolPermitido) => rolPermitido.trim().toLowerCase() === rolNormalizado);
+    }
+
 
 }

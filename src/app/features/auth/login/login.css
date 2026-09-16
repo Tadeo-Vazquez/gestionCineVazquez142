@@ -12,6 +12,17 @@
 	background: #fffdf8;
 	border: 1px solid rgba(216, 223, 218, 0.9);
 	box-shadow: 14px 14px 10px rgba(0, 63, 147, 1);
+	transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-mode .auth-card {
+	border-color: #8b1e3f;
+	box-shadow: 14px 14px 10px #8b1e3f;
+}
+
+.admin-mode .eyebrow,
+.admin-mode a {
+	color: #8b1e3f;
 }
 
 .auth-heading {
@@ -75,6 +86,10 @@ input:focus {
 	box-shadow: 0 0 0 3px rgba(165, 100, 34, 0.16);
 }
 
+.admin-mode input:focus {
+	border-color: #8b1e3f;
+}
+
 input::placeholder {
 	color: #9aa7a7;
 }
@@ -128,4 +143,13 @@ a {
 	background: #ffbdaeb0;
 	border-color: rgba(0, 63, 147, 1);
 	color: rgba(0, 63, 147, 1);
+}
+
+.admin-mode button,
+.admin-mode button:hover:not(:disabled) {
+	background: #8b1e3f;
+}
+
+.secret-button {
+	cursor: help;
 }
