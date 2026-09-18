@@ -10,11 +10,9 @@
 				<h1>{{ pelicula.titulo }}</h1>
 				<p>{{ pelicula.sinopsis }}</p>
 				<div class="hero-actions">
-					<a class="hero-link" [routerLink]="['/peliculas', pelicula.id]">Ver detalles</a>
+					<a class="hero-link" [routerLink]="['/peliculas', pelicula.id]">Ver Detalles</a>
+					<a class="hero-secondary-link showcase-btn" routerLink="/cartelera"><span>Ver Cartelera</span></a>
 				</div>
-			</div>
-			<div>
-				<a class="hero-secondary-link" routerLink="/cartelera">VER CARTELERA</a>
 			</div>
 
 

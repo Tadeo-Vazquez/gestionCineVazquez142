@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { DatosComprador, ProductoCompra } from '../models/compra.interface';
 import { Supabase } from './supabase';
 
 interface OrdenPendienteSesion {
@@ -10,6 +11,21 @@ interface OrdenPendienteSesion {
 interface OrdenRegistro {
 	id: string;
 	codigo_qr_token: string;
+}
+
+interface RegistroVenta {
+	ordenId: string;
+	userId: string | null;
+	funcionId: string;
+	peliculaId: string;
+	entradasVendidas: number;
+	butacas: string[];
+	productos: ProductoCompra[];
+	comprador: DatosComprador;
+	metodoPago: 'tarjeta' | 'transferencia';
+	montoEntradas: number;
+	montoCandy: number;
+	montoTotal: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -49,6 +65,27 @@ export class OrdenService {
 
 		if (error) throw new Error(`No se pudo confirmar la orden: ${error.message}`);
 		sessionStorage.removeItem(this.clave);
+	}
+
+	async registrarVenta(venta: RegistroVenta): Promise<void> {
+		const { error } = await this.supabase
+			.from('ventas')
+			.upsert({
+				orden_id: venta.ordenId,
+				user_id: venta.userId,
+				funcion_id: venta.funcionId,
+				pelicula_id: venta.peliculaId,
+				entradas_vendidas: venta.entradasVendidas,
+				butacas: venta.butacas,
+				productos: venta.productos,
+				comprador: venta.comprador,
+				metodo_pago: venta.metodoPago,
+				monto_entradas: venta.montoEntradas,
+				monto_candy: venta.montoCandy,
+				monto_total: venta.montoTotal,
+			}, { onConflict: 'orden_id' });
+
+		if (error) throw new Error(`No se pudo registrar la venta: ${error.message}`);
 	}
 
 	private obtenerDeSesion(): OrdenPendienteSesion | null {

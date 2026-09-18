@@ -11,6 +11,4 @@ import { Header } from './layout/header/header';
   templateUrl: './app.html',
 })
 export class App {
-  // Signal de ejemplo que puede ser consumida reactivamente por la plantilla.
-  protected readonly title = signal('CineVerse');
 }

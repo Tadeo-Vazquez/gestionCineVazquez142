@@ -34,6 +34,7 @@ export class Checkout implements OnInit {
   readonly error = signal('');
   readonly ordenId = signal('');
   readonly qrToken = signal('');
+  readonly userId = signal<string | null>(null);
   readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
   readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
   readonly total = computed(() => this.totalEntradas() + this.totalCandy());
@@ -68,6 +69,7 @@ export class Checkout implements OnInit {
       this.butacas.set(butacas.filter((butaca) => ids.includes(butaca.id)));
       this.peliculaTitulo.set(pelicula.titulo);
       const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
+      this.userId.set(userId);
       const orden = await this.ordenService.obtenerOCrearPendiente(funcion.id, this.totalEntradas(), userId);
       this.ordenId.set(orden.id);
       this.qrToken.set(orden.codigo_qr_token);
@@ -105,13 +107,28 @@ export class Checkout implements OnInit {
     try {
       await this.butacaService.confirmarCompra(funcion.id, this.butacas().map((butaca) => butaca.id));
       await this.ordenService.confirmar(this.ordenId(), this.total());
+      const productos = this.productos().filter((producto) => producto.cantidad > 0);
+      await this.ordenService.registrarVenta({
+        ordenId: this.ordenId(),
+        userId: this.userId(),
+        funcionId: funcion.id,
+        peliculaId: funcion.pelicula_id,
+        entradasVendidas: this.butacas().length,
+        butacas: this.butacas().map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
+        productos,
+        comprador,
+        metodoPago: this.metodoPago(),
+        montoEntradas: this.totalEntradas(),
+        montoCandy: this.totalCandy(),
+        montoTotal: this.total(),
+      });
       const compra: CompraModel = {
         id: this.ordenId(),
         qr: this.qrToken(),
         funcion,
         peliculaTitulo: this.peliculaTitulo(),
         butacas: this.butacas().map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
-        productos: this.productos().filter((producto) => producto.cantidad > 0),
+        productos,
         comprador,
         metodoPago: this.metodoPago(),
         total: this.total(),
