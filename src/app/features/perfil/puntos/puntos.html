@@ -1,1 +1,7 @@
-<p>puntos works!</p>
+<main class="profile-page">
+	<header class="profile-header"><div><p class="eyebrow">Fidelización CineVerse</p><h1>Mis puntos</h1><p>Convertí tus compras en tu próxima experiencia.</p></div><nav class="profile-nav"><a routerLink="/perfil">Perfil</a><a routerLink="/perfil/mis-peliculas">Mis películas</a><a class="active" routerLink="/perfil/puntos">Puntos</a><a routerLink="/perfil/credito">Crédito</a></nav></header>
+	@if (perfil.cargando()) { <p class="status">Cargando tus puntos...</p> } @else if (perfil.error()) { <p class="status status-error" role="alert">{{ perfil.error() }}</p> } @else {
+		<section class="points-hero"><div><span class="stat-label">Saldo disponible</span><strong>{{ perfil.puntos() }}</strong><span class="points-unit">puntos</span></div><p>Acumulás 1 punto por cada $1 gastado en entradas y Candy Bar.</p></section>
+		<section class="content-card"><div class="section-heading"><h2>Historial de canjes</h2><span>{{ perfil.canjes().length }} movimientos</span></div>@if (perfil.canjes().length) { <div class="movement-list">@for (canje of perfil.canjes(); track canje.id) { <div class="movement"><div><strong>{{ canje.descripcion }}</strong><small>{{ canje.fecha | date: 'dd/MM/yyyy HH:mm' }}</small></div><strong class="redeemed">-{{ canje.puntos }} puntos</strong></div> }</div> } @else { <div class="empty-state"><h3>Todavía no hay canjes</h3><p>Cuando canjees puntos por entradas o productos de Candy Bar, aparecerán acá.</p></div> }</section>
+	}
+</main>

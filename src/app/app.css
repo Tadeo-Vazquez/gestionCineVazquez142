@@ -15,7 +15,21 @@
 	min-height: calc(100dvh - 140px);
 }
 
+.app-frame {
+	min-height: 100dvh;
+}
+
+.app-frame.admin-frame {
+	background: #f5f2eb;
+}
+
 .route-view {
 	width: 100%;
 	margin: 0 auto;
+}
+
+.admin-frame .route-view {
+	background: #f5f2eb;
+	box-sizing: border-box;
+	padding: 0 clamp(1rem, 4vw, 4rem);
 }

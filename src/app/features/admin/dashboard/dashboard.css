@@ -1,0 +1,7 @@
+.dashboard-range {
+	align-items: center;
+}
+
+.dashboard-range button {
+	min-width: 120px;
+}

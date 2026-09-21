@@ -16,12 +16,14 @@ import { Puntos } from './features/perfil/puntos/puntos';
 import { Credito } from './features/perfil/credito/credito';
 import { Productos } from './features/candy-bar/productos/productos';
 import { Combos } from './features/candy-bar/combos/combos';
+import { CandyCheckout } from './features/candy-bar/checkout/checkout';
 import { Dashboard } from './features/admin/dashboard/dashboard';
 import { GestionPeliculas } from './features/admin/gestion-peliculas/gestion-peliculas';
 import { GestionFunciones } from './features/admin/gestion-funciones/gestion-funciones';
 import { GestionSalas } from './features/admin/gestion-salas/gestion-salas';
 import { GestionProductos } from './features/admin/gestion-productos/gestion-productos';
 import { GestionCupones } from './features/admin/gestion-cupones/gestion-cupones';
+import { GestionPuntos } from './features/admin/gestion-puntos/gestion-puntos';
 import { Reportes } from './features/admin/reportes/reportes';
 import { Auditoria } from './features/admin/auditoria/auditoria';
 import { ValidarQr } from './features/empleado/validar-qr/validar-qr';
@@ -60,6 +62,8 @@ export const routes: Routes = [
 		path: 'candy-bar', children: [
 			{ path: 'productos', component: Productos },
 			{ path: 'combos', component: Combos },
+			{ path: 'checkout', component: CandyCheckout },
+			{ path: 'confirmada', component: CompraConfirmada },
 		],
 	},
 	{
@@ -71,6 +75,7 @@ export const routes: Routes = [
 			{ path: 'salas', component: GestionSalas },
 			{ path: 'productos', component: GestionProductos },
 			{ path: 'cupones', component: GestionCupones },
+			{ path: 'puntos', component: GestionPuntos },
 			{ path: 'reportes', component: Reportes },
 			{ path: 'auditoria', component: Auditoria },
 		],

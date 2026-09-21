@@ -130,6 +130,76 @@ export class Pelicula {
 
 		return (data ?? []) as Genero[];
 	}
+
+	// Reemplaza por completo la relación pelicula_generos para el título indicado.
+	async asignarGeneros(peliculaId: string, generoIds: string[]): Promise<void> {
+		const { error: borrarError } = await this.supabase.client
+			.from('pelicula_generos')
+			.delete()
+			.eq('pelicula_id', peliculaId);
+		if (borrarError) throw new Error(borrarError.message);
+
+		if (!generoIds.length) return;
+
+		const { error } = await this.supabase.client
+			.from('pelicula_generos')
+			.insert(generoIds.map((generoId) => ({ pelicula_id: peliculaId, genero_id: generoId })));
+		if (error) throw new Error(error.message);
+	}
+
+	async eliminar(id: string): Promise<void> {
+		const { error } = await this.supabase.client.from('peliculas').delete().eq('id', id);
+		if (error) throw new Error(error.message);
+	}
+
+	// Actualiza la marca de "destacada" (usada en portada) para exactamente las películas indicadas.
+	async marcarDestacadas(idsDestacados: string[]): Promise<void> {
+		const { error: limpiarError } = await this.supabase.client
+			.from('peliculas')
+			.update({ destacada: false })
+			.neq('id', '00000000-0000-0000-0000-000000000000');
+		if (limpiarError) throw new Error(limpiarError.message);
+
+		if (!idsDestacados.length) return;
+
+		const { error } = await this.supabase.client
+			.from('peliculas')
+			.update({ destacada: true })
+			.in('id', idsDestacados);
+		if (error) throw new Error(error.message);
+	}
+
+	// Ranking de películas por entradas vendidas, usado en el dashboard y para sugerir destacadas.
+	async obtenerRankingVentas(desde?: string): Promise<{ pelicula_id: string; titulo: string; entradas: number }[]> {
+		let query = this.supabase.client.from('ventas').select('pelicula_id, entradas_vendidas, vendida_en');
+		if (desde) query = query.gte('vendida_en', desde);
+
+		const { data, error } = await query;
+		if (error) throw new Error(error.message);
+
+		const acumulado = new Map<string, number>();
+		for (const fila of (data ?? []) as { pelicula_id: string; entradas_vendidas: number | null }[]) {
+			if (!fila.pelicula_id) continue;
+			acumulado.set(fila.pelicula_id, (acumulado.get(fila.pelicula_id) ?? 0) + Number(fila.entradas_vendidas ?? 0));
+		}
+
+		const ids = [...acumulado.keys()];
+		if (!ids.length) return [];
+
+		const { data: peliculas, error: peliculasError } = await this.supabase.client
+			.from('peliculas')
+			.select('id, titulo')
+			.in('id', ids);
+		if (peliculasError) throw new Error(peliculasError.message);
+
+		return ids
+			.map((id) => ({
+				pelicula_id: id,
+				titulo: peliculas?.find((pelicula) => pelicula.id === id)?.titulo ?? 'Desconocida',
+				entradas: acumulado.get(id) ?? 0,
+			}))
+			.sort((a, b) => b.entradas - a.entradas);
+	}
 }
 
 export { Pelicula as PeliculaService };

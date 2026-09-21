@@ -33,9 +33,10 @@ export class CompraConfirmada implements OnInit {
     return [
       `ORDEN: ${compra.id}`,
       `TOKEN: ${compra.qr}`,
-      `PELICULA: ${compra.peliculaTitulo}`,
-      `FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`,
-      `BUTACAS: ${compra.butacas.join(', ')}`,
+      `COMPRA: ${compra.peliculaTitulo}`,
+      ...(compra.funcion ? [`FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`] : ['MODALIDAD: Candy Bar independiente']),
+      ...(compra.butacas.length ? [`BUTACAS: ${compra.butacas.join(', ')}`] : []),
+      `PRODUCTOS: ${compra.productos.map((producto) => `${producto.cantidad} x ${producto.nombre}`).join(', ')}`,
       `TOTAL: ${compra.total} $`,
     ].join('\n');
   }
@@ -52,10 +53,12 @@ export class CompraConfirmada implements OnInit {
     pdf.setFontSize(11);
     y += 14;
     pdf.text(`Código: ${compra.id}`, 20, y);
-    pdf.text(`Película: ${compra.peliculaTitulo}`, 20, y += 8);
-    pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`, 20, y += 8);
-    pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);
-    pdf.text(`Butacas: ${compra.butacas.join(', ')}`, 20, y += 8);
+    pdf.text(compra.funcion ? `Película: ${compra.peliculaTitulo}` : 'Compra independiente de Candy Bar', 20, y += 8);
+    if (compra.funcion) {
+      pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR')}`, 20, y += 8);
+      pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);
+      pdf.text(`Butacas: ${compra.butacas.join(', ')}`, 20, y += 8);
+    }
     pdf.text(`Comprador: ${compra.comprador.nombre} ${compra.comprador.apellido}`, 20, y += 8);
     pdf.text(`Email: ${compra.comprador.email}`, 20, y += 8);
     y += 10;

@@ -1,0 +1,10 @@
+.days {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.days .checkbox-label {
+	min-width: auto;
+	padding-top: 0;
+}

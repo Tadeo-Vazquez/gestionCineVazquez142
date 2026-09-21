@@ -1,1 +1,65 @@
-<p>dashboard works!</p>
+<section class="admin-heading">
+	<p class="eyebrow">Administración</p>
+	<h1>Dashboard</h1>
+	<p>Resumen de desempeño de películas, Candy Bar y accesos rápidos a reportes.</p>
+	<app-admin-nav />
+</section>
+
+<div class="kpi-grid">
+	<div class="kpi-card">
+		<p class="kpi-label">Entradas vendidas hoy</p>
+		<p class="kpi-value">{{ kpiHoy().entradas }}</p>
+	</div>
+	<div class="kpi-card">
+		<p class="kpi-label">Facturación de hoy</p>
+		<p class="kpi-value">${{ kpiHoy().facturacion | number: '1.0-0' }}</p>
+	</div>
+	<div class="kpi-card">
+		<p class="kpi-label">Acceso rápido</p>
+		<p class="kpi-sub"><a routerLink="/admin/reportes">Ver reportes de ventas →</a></p>
+	</div>
+</div>
+
+<div class="quick-time dashboard-range">
+	<button type="button" [class.activo]="rango() === 'semana'" (click)="cambiarRango('semana')">Última semana</button>
+	<button type="button" [class.activo]="rango() === 'mes'" (click)="cambiarRango('mes')">Último mes</button>
+</div>
+
+@if (cargando()) {
+	<p class="status">Cargando indicadores...</p>
+} @else {
+	<section class="catalogue">
+		<div class="section-heading"><h2>Películas más vistas</h2></div>
+		@if (rankingPeliculas().length) {
+			<div class="bar-chart">
+				@for (fila of rankingPeliculas(); track fila.pelicula_id) {
+					<div class="bar-col">
+						<span class="bar-value">{{ fila.entradas }}</span>
+						<div class="bar" [style.height.%]="(fila.entradas / maxEntradas()) * 100"></div>
+						<span class="bar-label">{{ fila.titulo }}</span>
+					</div>
+				}
+			</div>
+		} @else {
+			<p class="status">Sin ventas registradas en el período.</p>
+		}
+	</section>
+
+	<section class="catalogue">
+		<div class="section-heading"><h2>Candy Bar más vendido</h2></div>
+		@if (rankingCandy().length) {
+			<div class="bar-chart">
+				@for (fila of rankingCandy(); track fila.nombre) {
+					<div class="bar-col">
+						<span class="bar-value">{{ fila.cantidad }}</span>
+						<div class="bar" [style.height.%]="(fila.cantidad / maxCandy()) * 100"></div>
+						<span class="bar-label">{{ fila.nombre }}</span>
+					</div>
+				}
+			</div>
+		} @else {
+			<p class="status">Sin ventas de Candy Bar en el período.</p>
+		}
+	</section>
+}
+

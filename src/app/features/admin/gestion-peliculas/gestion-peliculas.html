@@ -2,9 +2,10 @@
 	<p class="eyebrow">Administración / Catálogo</p>
 	<h1>Gestión de películas</h1>
 	<p>Publica títulos, define si están en cartelera o próximos y controla su visibilidad.</p>
+	<app-admin-nav />
 </section>
 
-<form class="movie-form" (ngSubmit)="guardar()">
+<form class="admin-form" (ngSubmit)="guardar()">
 	<div class="form-title">
 		<h2>{{ editandoId ? 'Editar película' : 'Nueva película' }}</h2>
 		@if (mensaje()) { <span class="success">{{ mensaje() }}</span> }
@@ -19,9 +20,29 @@
 				@for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
 			</select>
 		</label>
-		<label>Restricción <input name="restriccion_edad" [(ngModel)]="formulario.restriccion_edad" required /></label>
+		<label>Restricción de edad
+			<select name="restriccion_edad" [(ngModel)]="formulario.restriccion_edad">
+				@for (restriccion of restricciones; track restriccion) { <option [value]="restriccion">{{ restriccion }}</option> }
+			</select>
+		</label>
 		<label>Precio regular <input name="precio_regular" type="number" min="0" [(ngModel)]="formulario.precio_regular" required /></label>
 		<label class="checkbox-label"><input name="visible" type="checkbox" [(ngModel)]="formulario.visible" /> Visible para clientes</label>
+		<label class="checkbox-label"><input name="destacada" type="checkbox" [(ngModel)]="formulario.destacada" /> Destacada en portada</label>
+		<label class="checkbox-label"><input name="preventa_habilitada" type="checkbox" [(ngModel)]="formulario.preventa_habilitada" /> Habilitar preventa</label>
+		@if (formulario.preventa_habilitada) {
+			<label>Días de preventa (antes del estreno) <input name="dias_preventa" type="number" min="1" [(ngModel)]="formulario.dias_preventa" /></label>
+			<label>Precio de preventa <input name="precio_preventa" type="number" min="0" [(ngModel)]="formulario.precio_preventa" /></label>
+		}
+		<label class="full-field">Géneros
+			<div class="chips">
+				@for (genero of generosDisponibles(); track genero.id) {
+					<label class="chip">
+						<input type="checkbox" [checked]="generosSeleccionados.includes(genero.id)" (change)="alternarGenero(genero.id, $any($event.target).checked)" />
+						{{ genero.nombre }}
+					</label>
+				}
+			</div>
+		</label>
 		<label class="full-field">Sinopsis <textarea name="sinopsis" rows="4" [(ngModel)]="formulario.sinopsis" required></textarea></label>
 	</div>
 	<div class="form-actions">
@@ -32,6 +53,20 @@
 
 @if (error()) { <p class="status status-error">{{ error() }}</p> }
 
+@if (rankingVentas().length) {
+	<div class="kpi-grid">
+		<div class="kpi-card full-field">
+			<p class="kpi-label">Top 3 por entradas vendidas</p>
+			<p class="kpi-sub">
+				@for (fila of rankingVentas(); track fila.pelicula_id) {
+					{{ fila.titulo }} ({{ fila.entradas }}) ·
+				}
+			</p>
+			<button type="button" class="secondary" (click)="marcarMasVendidas()">Marcar como destacadas</button>
+		</div>
+	</div>
+}
+
 <section class="catalogue">
 	<div class="section-heading"><h2>Películas registradas</h2><span>{{ peliculas().length }} títulos</span></div>
 	@if (cargando()) {
@@ -39,19 +74,31 @@
 	} @else {
 		<div class="table-wrap">
 			<table>
-				<thead><tr><th>Película</th><th>Estado</th><th>Estreno</th><th>Visible</th><th></th></tr></thead>
+				<thead><tr><th>Película</th><th>Estado</th><th>Estreno</th><th>Visible</th><th>Destacada</th><th></th></tr></thead>
 				<tbody>
-					@for (pelicula of peliculas(); track pelicula.id) {
+					@for (pelicula of peliculasVisibles(); track pelicula.id) {
 						<tr>
 							<td><strong>{{ pelicula.titulo }}</strong><small>{{ pelicula.restriccion_edad }} · {{ pelicula.duracion_minutos }} min</small></td>
 							<td><span class="state" [class]="'state-' + pelicula.estado">{{ pelicula.estado }}</span></td>
 							<td>{{ pelicula.fecha_estreno }}</td>
 							<td>{{ pelicula.visible ? 'Sí' : 'No' }}</td>
-							<td><button class="edit-button" type="button" (click)="editar(pelicula)">Editar</button></td>
+							<td>{{ pelicula.destacada ? '⭐' : '—' }}</td>
+							<td class="actions-cell">
+								<button class="edit-button" type="button" (click)="editar(pelicula)">Editar</button>
+								<button class="danger" type="button" (click)="eliminar(pelicula)">Eliminar</button>
+							</td>
 						</tr>
 					}
 				</tbody>
 			</table>
 		</div>
+		<nav class="pagination" aria-label="Paginación de películas">
+			<button type="button" class="secondary" (click)="paginaAnterior()" [disabled]="pagina() === 1">Anterior</button>
+			@for (numero of paginas(); track numero) {
+				<button type="button" [class.activo]="pagina() === numero" [attr.aria-current]="pagina() === numero ? 'page' : null" (click)="irA(numero)">{{ numero }}</button>
+			}
+			<button type="button" class="secondary" (click)="paginaSiguiente()" [disabled]="pagina() === totalPaginas()">Siguiente</button>
+		</nav>
 	}
 </section>
+

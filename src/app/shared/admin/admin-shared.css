@@ -1,0 +1,483 @@
+/* Estilos compartidos para el backoffice de administración. */
+
+.admin-heading {
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0 auto 1.75rem;
+	padding-top: 1.25rem;
+}
+
+.eyebrow {
+	margin: 0 0 0.5rem;
+	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+h1, h2, h3 {
+	margin: 0;
+}
+
+.admin-heading h1 {
+	font-size: clamp(1.8rem, 3vw, 2.65rem);
+	line-height: 1.1;
+}
+
+.admin-heading p:last-child {
+	max-width: 700px;
+	margin-bottom: 0;
+	color: #637177;
+	line-height: 1.55;
+}
+
+/* Tarjetas KPI */
+.kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 1rem;
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 1.5rem auto;
+}
+
+.kpi-card {
+	min-height: 118px;
+	box-sizing: border-box;
+	padding: 1.1rem 1.25rem;
+	background: #fffdf8;
+	border: 1px solid #d8d8cf;
+}
+
+.kpi-card .kpi-label {
+	color: #637177;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.kpi-card .kpi-value {
+	margin-top: 0.35rem;
+	font-size: 1.9rem;
+	font-weight: 800;
+	color: #18252b;
+	line-height: 1.1;
+}
+
+.kpi-card .kpi-sub {
+	margin-top: 0.2rem;
+	color: #637177;
+	font-size: 0.78rem;
+}
+
+/* Pestañas internas de un módulo */
+.section-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	width: 100%;
+	max-width: 1180px;
+	box-sizing: border-box;
+	margin: 0 auto 1.25rem;
+}
+
+.section-tabs button {
+	padding: 0.55rem 1rem;
+	border: 1px solid #d8d8cf;
+	border-radius: 999px;
+	background: #fff;
+	color: #536268;
+	font: inherit;
+	font-weight: 700;
+	font-size: 0.82rem;
+	cursor: pointer;
+}
+
+.section-tabs button.activo {
+	background: #18252b;
+	border-color: #18252b;
+	color: #f5f2eb;
+}
+
+/* Formularios */
+.admin-form {
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	padding: clamp(1.25rem, 3vw, 2rem);
+	background: #fffdf8;
+	border: 1px solid #d8d8cf;
+	margin-bottom: 1.5rem;
+}
+
+.form-title, .section-heading, .form-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.form-title h2,
+.section-heading h2 {
+	font-size: clamp(1.05rem, 2vw, 1.35rem);
+	line-height: 1.25;
+}
+
+.success {
+	color: #39705d;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.form-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin: 1.5rem 0;
+}
+
+label {
+	display: flex;
+	flex: 1 1 calc(50% - 0.5rem);
+	flex-direction: column;
+	gap: 0.4rem;
+	min-width: 220px;
+	color: #536268;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+input, select, textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0.7rem;
+	border: 1px solid #b8c1bd;
+	border-radius: 2px;
+	background: #fff;
+	color: #18252b;
+	font: inherit;
+}
+
+input:focus, select:focus, textarea:focus,
+button:focus-visible, a:focus-visible {
+	outline: 3px solid rgba(55, 205, 251, 0.45);
+	outline-offset: 2px;
+}
+
+textarea {
+	resize: vertical;
+}
+
+.full-field {
+	flex-basis: 100%;
+}
+
+.checkbox-label {
+	display: flex;
+	flex-direction: row !important;
+	align-items: center;
+	gap: 0.5rem;
+	padding-top: 1.5rem;
+}
+
+.checkbox-label input {
+	width: auto;
+}
+
+button {
+	padding: 0.75rem 1rem;
+	border: 0;
+	border-radius: 2px;
+	background: #18252b;
+	color: #f5f2eb;
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+	transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+button:hover:not(:disabled) {
+	background: #003f93;
+}
+
+button:disabled {
+	cursor: wait;
+	opacity: 0.6;
+}
+
+.secondary, .edit-button {
+	background: #dfe5df;
+	color: #18252b;
+}
+
+.secondary:hover:not(:disabled), .edit-button:hover:not(:disabled) {
+	background: #cbd4d4;
+	color: #18252b;
+}
+
+.danger {
+	background: #8b3e32;
+	color: #f5f2eb;
+}
+
+.danger:hover:not(:disabled) {
+	background: #6f2e26;
+}
+
+/* Tablas */
+.catalogue {
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 1.5rem 0 2rem;
+}
+
+.section-heading {
+	margin-bottom: 1rem;
+}
+
+.section-heading span {
+	color: #637177;
+	font-size: 0.85rem;
+}
+
+.table-wrap {
+	overflow-x: auto;
+	background: #fffdf8;
+	border: 1px solid #d8d8cf;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+	text-align: left;
+}
+
+th, td {
+	padding: 0.9rem 1rem;
+	border-bottom: 1px solid #e2e3dc;
+	vertical-align: middle;
+}
+
+th {
+	white-space: nowrap;
+}
+
+th {
+	color: #637177;
+	font-size: 0.72rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+td small {
+	display: block;
+	margin-top: 0.25rem;
+	color: #637177;
+}
+
+.actions-cell {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	white-space: nowrap;
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin-top: 1rem;
+}
+
+.pagination button {
+	min-width: 2.25rem;
+	padding: 0.55rem 0.7rem;
+	background: #fffdf8;
+	border: 1px solid #d8d8cf;
+	color: #536268;
+	font-size: 0.8rem;
+}
+
+.pagination button:hover:not(:disabled),
+.pagination button.activo {
+	background: #18252b;
+	border-color: #18252b;
+	color: #f5f2eb;
+}
+
+.pagination button:disabled {
+	background: #eef0ea;
+	color: #9aa4a1;
+}
+
+/* Insignias / badges de estado */
+.state, .badge {
+	display: inline-block;
+	padding: 0.25rem 0.45rem;
+	font-size: 0.72rem;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+.state-cartelera, .badge-success { background: #d9eadf; color: #39705d; }
+.state-proximamente, .badge-warn { background: #f6e7bf; color: #8a5b20; }
+.state-finalizada, .badge-neutral { background: #e1e4e3; color: #637177; }
+.badge-error { background: #f2ded9; color: #8b3e32; }
+.badge-info { background: #d7ecf7; color: #1d6f8f; }
+
+.status {
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 1rem;
+	border: 1px dashed #b8c1bd;
+	color: #536268;
+}
+
+.status-error {
+	border-color: #b86b5e;
+	color: #8b3e32;
+}
+
+/* Gráficos simples con barras CSS (sin dependencias externas) */
+.bar-chart {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.6rem;
+	height: 200px;
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 1rem 0.5rem 0;
+	background: #fffdf8;
+	border: 1px solid #d8d8cf;
+}
+
+.bar-chart .bar-col {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.4rem;
+	min-width: 32px;
+	height: 100%;
+}
+
+.bar-chart .bar {
+	width: 100%;
+	max-width: 42px;
+	border-radius: 3px 3px 0 0;
+	background: linear-gradient(180deg, #37cdfb, #003f93);
+	transition: height 0.3s ease;
+}
+
+.bar-chart .bar-value {
+	font-size: 0.72rem;
+	font-weight: 800;
+	color: #18252b;
+}
+
+.bar-chart .bar-label {
+	max-width: 80px;
+	overflow: hidden;
+	color: #637177;
+	font-size: 0.68rem;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Selector rápido de tiempo/fecha (sin calendarios nativos engorrosos) */
+.quick-time {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.dashboard-range {
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 1rem auto;
+}
+
+.form-actions > span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.quick-time button {
+	padding: 0.45rem 0.8rem;
+	border: 1px solid #b8c1bd;
+	background: #fff;
+	color: #536268;
+	font-weight: 700;
+	font-size: 0.78rem;
+}
+
+.quick-time button.activo {
+	background: #37cdfb;
+	border-color: #37cdfb;
+	color: #001343;
+}
+
+@media (max-width: 650px) {
+	.admin-heading {
+		padding-top: 0.75rem;
+	}
+
+	.admin-form {
+		padding: 1rem;
+	}
+
+	.kpi-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.form-actions,
+	.form-actions > span {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.form-actions button,
+	.form-actions > span button {
+		width: 100%;
+	}
+
+	.pagination {
+		justify-content: center;
+	}
+
+	.table-wrap {
+		border-left: 0;
+		border-right: 0;
+	}
+
+	.full-field {
+		flex-basis: auto;
+	}
+
+	.form-grid label {
+		flex-basis: 100%;
+	}
+}

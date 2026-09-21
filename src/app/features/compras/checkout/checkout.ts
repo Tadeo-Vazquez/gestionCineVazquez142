@@ -3,10 +3,12 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Butaca } from '../../../core/models/butaca.interface';
+import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
+import { CandyBarService } from '../../../core/services/candy-bar';
 import { CompraService } from '../../../core/services/compra';
 import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
@@ -19,14 +21,14 @@ import { PeliculaService } from '../../../core/services/pelicula';
   templateUrl: './checkout.html',
 })
 export class Checkout implements OnInit {
+  private readonly candyBar = inject(CandyBarService);
   readonly funcion = signal<FuncionModel | null>(null);
   readonly peliculaTitulo = signal('');
   readonly peliculaId = signal('');
   readonly butacas = signal<Butaca[]>([]);
-  readonly productos = signal<ProductoCompra[]>([
-    { id: 'pochoclos', nombre: 'Pochoclos grandes', descripcion: 'Pochoclos salados para compartir', precio: 4500, cantidad: 0 },
-    { id: 'gaseosa', nombre: 'Gaseosa grande', descripcion: 'Gaseosa de 750 ml', precio: 2800, cantidad: 0 },
-  ]);
+  readonly productos = this.candyBar.carrito;
+  readonly catalogoProductos = this.candyBar.productos;
+  readonly catalogoCombos = this.candyBar.combos;
   readonly comprador = signal<DatosComprador>({ nombre: '', apellido: '', email: '', telefono: '' });
   readonly metodoPago = signal<'tarjeta' | 'transferencia'>('tarjeta');
   readonly cargando = signal(true);
@@ -49,6 +51,7 @@ export class Checkout implements OnInit {
   private readonly auth = inject(Auth);
 
   async ngOnInit(): Promise<void> {
+    void this.candyBar.cargarCatalogo();
     this.peliculaId.set(this.route.snapshot.paramMap.get('id') ?? '');
     const funcionId = this.route.snapshot.queryParamMap.get('funcionId') ?? '';
     const ids = (this.route.snapshot.queryParamMap.get('butacas') ?? '').split(',').filter(Boolean).map(Number);
@@ -85,8 +88,19 @@ export class Checkout implements OnInit {
   }
 
   actualizarCantidad(producto: ProductoCompra, cantidad: number): void {
-    this.productos.update((productos) => productos.map((item) => item.id === producto.id
-      ? { ...item, cantidad: Math.max(0, Math.min(10, cantidad)) } : item));
+    this.candyBar.actualizarCantidad(producto.id, cantidad);
+  }
+
+  agregarProducto(producto: CandyProducto): void {
+    this.candyBar.agregarProducto(producto);
+  }
+
+  agregarCombo(combo: CandyCombo): void {
+    this.candyBar.agregarCombo(combo);
+  }
+
+  quitarProducto(id: string): void {
+    this.candyBar.quitar(id);
   }
 
   precioDe(butaca: Butaca): number {
@@ -135,6 +149,7 @@ export class Checkout implements OnInit {
         fechaCompra: new Date().toISOString(),
       };
       this.compraService.guardar(compra);
+      this.candyBar.limpiarCarrito();
       await this.router.navigate(['/compras', this.peliculaId(), 'confirmada']);
     } catch (error) {
       const mensaje = error instanceof Error ? error.message : 'Error desconocido al confirmar la compra.';

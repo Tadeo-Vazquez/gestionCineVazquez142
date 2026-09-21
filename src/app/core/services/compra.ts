@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Compra as CompraModel } from '../models/compra.interface';
+import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../models/compra.interface';
 
 @Injectable({ providedIn: 'root' })
 export class CompraService {
@@ -7,6 +7,23 @@ export class CompraService {
 
 	guardar(compra: CompraModel): void {
 		sessionStorage.setItem(this.clave, JSON.stringify(compra));
+	}
+
+	guardarCompraCandy(productos: ProductoCompra[], comprador: DatosComprador, metodoPago: CompraModel['metodoPago']): CompraModel {
+		const compra: CompraModel = {
+			id: crypto.randomUUID(),
+			qr: crypto.randomUUID(),
+			funcion: null,
+			peliculaTitulo: 'Compra independiente de Candy Bar',
+			butacas: [],
+			productos,
+			comprador,
+			metodoPago,
+			total: productos.reduce((total, producto) => total + producto.precio * producto.cantidad, 0),
+			fechaCompra: new Date().toISOString(),
+		};
+		this.guardar(compra);
+		return compra;
 	}
 
 	obtener(): CompraModel | null {

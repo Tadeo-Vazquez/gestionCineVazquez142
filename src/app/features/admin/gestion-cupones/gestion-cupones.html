@@ -1,1 +1,125 @@
-<p>gestion-cupones works!</p>
+<section class="admin-heading">
+  <p class="eyebrow">Administración / Promociones</p>
+  <h1>Gestión de cupones</h1>
+  <p>Configura descuentos por primera compra y beneficios dirigidos a mayores de 50 años.</p>
+  <app-admin-nav />
+</section>
+<form class="admin-form" (ngSubmit)="guardar()">
+  <div class="form-title">
+    <h2>Nuevo cupón</h2>
+    <span class="badge badge-info">Descuento configurable</span>
+  </div>
+  <div class="form-grid">
+    <label
+      >Código<input
+        name="codigo"
+        [(ngModel)]="formulario.codigo"
+        placeholder="BIENVENIDA10"
+        required /></label
+    ><label
+      >Tipo<select name="tipo" [(ngModel)]="formulario.tipo">
+        <option value="primera_compra">Primera compra</option>
+        <option value="mayor_50">Mayores de 50 años</option>
+        <option value="general">General</option>
+      </select></label
+    ><label
+      >Descuento (%)<input
+        name="descuento"
+        type="number"
+        min="1"
+        max="100"
+        [(ngModel)]="formulario.descuento_porcentaje"
+        required /></label
+    ><label
+      >Edad mínima<input
+        name="edad"
+        type="number"
+        min="0"
+        [(ngModel)]="formulario.edad_minima" /></label
+    ><label
+      >Usos máximos<input
+        name="usos"
+        type="number"
+        min="1"
+        [(ngModel)]="formulario.usos_maximos"
+        placeholder="Sin límite" /></label
+    ><label>Descripción<input name="descripcion" [(ngModel)]="formulario.descripcion" /></label
+    ><label
+      >Vigencia desde<input
+        name="desde"
+        type="text"
+        placeholder="AAAA-MM-DD"
+        [(ngModel)]="formulario.fecha_inicio" /></label
+    ><label
+      >Vigencia hasta<input
+        name="hasta"
+        type="text"
+        placeholder="AAAA-MM-DD"
+        [(ngModel)]="formulario.fecha_fin" /></label
+    ><label class="checkbox-label"
+      ><input name="activo" type="checkbox" [(ngModel)]="formulario.activo" /> Activo al
+      crear</label
+    >
+  </div>
+  <button type="submit">Crear cupón</button>
+</form>
+@if (mensaje()) {
+  <p class="status">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="status status-error">{{ error() }}</p>
+}
+<section class="catalogue">
+  <div class="section-heading">
+    <h2>Cupones configurados</h2>
+    <span>{{ cupones().length }} cupones</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Tipo</th>
+          <th>Descuento</th>
+          <th>Uso</th>
+          <th>Vigencia</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cupon of cupones(); track cupon.id) {
+          <tr>
+            <td>
+              <strong>{{ cupon.codigo }}</strong
+              ><small>{{ cupon.descripcion }}</small>
+            </td>
+            <td>
+              {{
+                cupon.tipo === 'mayor_50'
+                  ? 'Mayores de 50'
+                  : cupon.tipo === 'primera_compra'
+                    ? 'Primera compra'
+                    : 'General'
+              }}
+            </td>
+            <td>{{ cupon.descuento_porcentaje }}%</td>
+            <td>{{ cupon.usos_actuales }} / {{ cupon.usos_maximos || '∞' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-success]="cupon.activo"
+                [class.badge-neutral]="!cupon.activo"
+                >{{ cupon.activo ? 'Activo' : 'Inactivo' }}</span
+              >
+            </td>
+            <td class="actions-cell">
+              <button type="button" class="secondary" (click)="toggle(cupon)">
+                {{ cupon.activo ? 'Desactivar' : 'Activar' }}</button
+              ><button type="button" class="danger" (click)="eliminar(cupon)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

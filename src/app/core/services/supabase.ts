@@ -12,6 +12,12 @@ export class Supabase {
 			environment.supabaseUrl,
 			environment.supabaseAnonKey,
 			{
+				global: {
+					headers: {
+						// La clave publishable debe viajar explícitamente en cada petición REST.
+						apikey: environment.supabaseAnonKey,
+					},
+				},
 				auth: {
 					persistSession: true,
 					storage: sessionStorage,

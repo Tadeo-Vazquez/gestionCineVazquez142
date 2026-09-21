@@ -1,8 +1,11 @@
 import { Funcion } from './funcion.interface';
 import { Producto } from './producto.interface';
+import { TipoItemCandy } from './candy.interface';
 
 export interface ProductoCompra extends Producto {
 	cantidad: number;
+	tipoCandy?: TipoItemCandy;
+	referenciaCandy?: number;
 }
 
 export interface DatosComprador {
@@ -15,8 +18,8 @@ export interface DatosComprador {
 export interface Compra {
 	id: string;
 	qr: string;
-	funcion: Funcion;
-	 peliculaTitulo: string;
+	funcion: Funcion | null;
+	peliculaTitulo: string;
 	butacas: string[];
 	productos: ProductoCompra[];
 	comprador: DatosComprador;

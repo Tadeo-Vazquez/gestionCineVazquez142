@@ -19,6 +19,7 @@ export interface Pelicula {
 	precio_regular: number;
 	precio_preventa: number | null;
 	visible: boolean;
+	destacada: boolean;
 	generos?: Genero[];
 	created_at?: string;
 	updated_at?: string;

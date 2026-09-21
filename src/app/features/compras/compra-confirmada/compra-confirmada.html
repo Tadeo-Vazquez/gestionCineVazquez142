@@ -1,12 +1,58 @@
 @if (error()) {
-	<main class="confirmation-page"><p class="status status-error">{{ error() }}</p><a routerLink="/peliculas">Volver a la cartelera</a></main>
+  <main class="confirmation-page">
+    <p class="status status-error">{{ error() }}</p>
+    <a routerLink="/peliculas">Volver a la cartelera</a>
+  </main>
 } @else if (compra(); as compraActual) {
-	<main class="confirmation-page">
-		<section class="confirmation-hero"><p class="eyebrow">Todo listo</p><h1>Compra confirmada</h1><p>Presentá este QR en el cine para validar tus entradas.</p></section>
-		<section class="ticket-card">
-			<div class="ticket-details"><p class="label">Código de compra</p><strong class="code">{{ compraActual.id }}</strong><h2>{{ compraActual.peliculaTitulo }}</h2><p>{{ compraActual.funcion.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm' }}</p><p>{{ compraActual.funcion.formato }} · {{ compraActual.funcion.audio }}</p><p><strong>Butacas:</strong> {{ compraActual.butacas.join(', ') }}</p><h3>Candy-bar</h3>@if (compraActual.productos.length) { @for (producto of compraActual.productos; track producto.id) { <p>{{ producto.cantidad }} × {{ producto.nombre }}</p> } } @else { <p>Sin productos</p> }<p class="total">Total {{ compraActual.total | number: '1.0-2' }} $</p></div>
-			<div class="qr-block">@if (qrDataUrl()) { <img [src]="qrDataUrl()" alt="Código QR único de la compra"> }<small>QR único de acceso</small></div>
-		</section>
-		<div class="actions"><button type="button" class="download-button" (click)="descargarPdf()">Descargar comprobante PDF</button><a routerLink="/peliculas" class="back-link">Volver a películas</a></div>
-	</main>
+  <main class="confirmation-page">
+    <section class="confirmation-hero">
+      <p class="eyebrow">Todo listo</p>
+      <h1>Compra confirmada</h1>
+      <p>
+        {{
+          compraActual.funcion
+            ? 'Presentá este QR en el cine para validar tus entradas.'
+            : 'Presentá este QR para retirar tu compra del Candy Bar.'
+        }}
+      </p>
+    </section>
+    <section class="ticket-card">
+      <div class="ticket-details">
+        <p class="label">Código de compra</p>
+        <strong class="code">{{ compraActual.id }}</strong>
+        <h2>{{ compraActual.peliculaTitulo }}</h2>
+        @if (compraActual.funcion; as funcionActual) {
+          <p>{{ funcionActual.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm' }}</p>
+          <p>{{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
+          <p><strong>Butacas:</strong> {{ compraActual.butacas.join(', ') }}</p>
+        } @else {
+          <p class="independent-label">Compra independiente</p>
+        }
+        <h3>Candy-bar</h3>
+        @if (compraActual.productos.length) {
+          @for (producto of compraActual.productos; track producto.id) {
+            <p>{{ producto.cantidad }} × {{ producto.nombre }}</p>
+          }
+        } @else {
+          <p>Sin productos</p>
+        }
+        <p class="total">Total {{ compraActual.total | number: '1.0-2' }} $</p>
+      </div>
+      <div class="qr-block">
+        @if (qrDataUrl()) {
+          <img [src]="qrDataUrl()" alt="Código QR único de la compra" />
+        }
+        <small>QR único de acceso</small>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="button" class="download-button" (click)="descargarPdf()">
+        Descargar comprobante PDF
+      </button>
+      @if (!compraActual.butacas.length) {
+        <a routerLink="/peliculas" class="add-entries-button">Agregar entradas</a>
+      }
+      <a routerLink="/peliculas" class="back-link">Volver a películas</a>
+    </div>
+  </main>
 }

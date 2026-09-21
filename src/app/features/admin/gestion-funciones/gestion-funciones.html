@@ -1,1 +1,178 @@
-<p>gestion-funciones works!</p>
+<section class="admin-heading">
+  <p class="eyebrow">Administración / Agenda</p>
+  <h1>Gestión de funciones</h1>
+  <p>Programa horarios, formatos y salas respetando la pausa técnica obligatoria.</p>
+  <app-admin-nav />
+</section>
+<form class="admin-form" (ngSubmit)="guardar()">
+  <div class="form-title">
+    <h2>{{ editandoId() ? 'Editar función' : 'Nueva función' }}</h2>
+    <span class="badge badge-info">Pausa mínima: 30 min</span>
+  </div>
+  <div class="form-grid">
+    <label
+      >Película<select name="pelicula" [(ngModel)]="formulario.pelicula_id" required>
+        <option value="">Seleccionar...</option>
+        @for (pelicula of peliculas(); track pelicula.id) {
+          <option [value]="pelicula.id">{{ pelicula.titulo }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Sala<select name="sala" [(ngModel)]="formulario.sala_id" required>
+        <option [ngValue]="null">Asignación automática</option>
+        @for (sala of salas(); track sala.id) {
+          <option [ngValue]="sala.id">{{ sala.nombre }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Fecha y hora de inicio<input
+        name="inicio"
+        type="text"
+        placeholder="AAAA-MM-DD HH:mm"
+        [(ngModel)]="formulario.fecha_hora_inicio"
+        required
+    /></label>
+    <label
+      >Fecha y hora de fin<input
+        name="fin"
+        type="text"
+        placeholder="AAAA-MM-DD HH:mm"
+        [(ngModel)]="formulario.fecha_hora_fin"
+        required
+    /></label>
+    <label
+      >Formato<select name="formato" [(ngModel)]="formulario.formato">
+        <option>2D</option>
+        <option>3D</option>
+        <option>4D</option>
+        <option>5D</option>
+      </select></label
+    >
+    <label
+      >Audio<select name="audio" [(ngModel)]="formulario.audio">
+        <option>Castellano</option>
+        <option>Subtitulada</option>
+      </select></label
+    >
+    <label
+      >Precio base<input
+        name="precio"
+        type="number"
+        min="0"
+        [(ngModel)]="formulario.precio_base"
+        required
+    /></label>
+  </div>
+  <div class="form-actions">
+    <button type="submit">{{ editandoId() ? 'Actualizar' : 'Crear función' }}</button>
+    @if (editandoId()) {
+      <button type="button" class="secondary" (click)="cancelar()">Cancelar</button>
+    }
+  </div>
+</form>
+<section class="admin-form">
+  <div class="form-title">
+    <h2>Asignación automática</h2>
+    <span class="badge badge-neutral">Patrón recurrente</span>
+  </div>
+  <div class="form-grid">
+    <label
+      >Película<select name="patron-pelicula" [(ngModel)]="patron.pelicula_id">
+        <option value="">Seleccionar...</option>
+        @for (pelicula of peliculas(); track pelicula.id) {
+          <option [value]="pelicula.id">{{ pelicula.titulo }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Hora<select name="patron-hora" [(ngModel)]="patron.hora">
+        @for (hora of horas; track hora) {
+          <option [value]="hora">{{ hora }} hs</option>
+        }
+      </select></label
+    >
+    <label
+      >Desde<input
+        name="desde"
+        type="text"
+        placeholder="AAAA-MM-DD"
+        [(ngModel)]="patron.fecha_desde" /></label
+    ><label
+      >Hasta<input
+        name="hasta"
+        type="text"
+        placeholder="AAAA-MM-DD"
+        [(ngModel)]="patron.fecha_hasta"
+    /></label>
+    <label
+      >Precio<input name="patron-precio" type="number" [(ngModel)]="patron.precio_base"
+    /></label>
+    <label
+      >Días
+      <div class="days">
+        @for (dia of dias; track dia; let indice = $index) {
+          <label class="checkbox-label"
+            ><input
+              type="checkbox"
+              [checked]="patron.diasSemana.includes(indice)"
+              (change)="seleccionarDia(indice, $any($event.target).checked)"
+            />{{ dia.slice(0, 3) }}</label
+          >
+        }
+      </div></label
+    >
+  </div>
+  <button type="button" (click)="asignarAutomaticamente()">Resolver y asignar salas</button>
+</section>
+@if (mensaje()) {
+  <p class="status">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="status status-error">{{ error() }}</p>
+}
+<section class="catalogue">
+  <div class="section-heading">
+    <h2>Funciones programadas</h2>
+    <span>{{ funciones().length }} funciones</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Película</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Sala</th>
+          <th>Formato</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (funcion of funcionesVisibles(); track funcion.id) {
+          <tr>
+            <td>{{ funcion.pelicula_titulo || funcion.pelicula_id }}</td>
+            <td>{{ funcion.fecha_hora_inicio }}</td>
+            <td>{{ funcion.fecha_hora_fin }}</td>
+            <td>{{ funcion.sala_nombre || funcion.sala_id || 'Sin asignar' }}</td>
+            <td>
+              <span class="badge badge-info">{{ funcion.formato }} · {{ funcion.audio }}</span>
+            </td>
+            <td class="actions-cell">
+              <button class="edit-button" type="button" (click)="editar(funcion)">Editar</button
+              ><button class="danger" type="button" (click)="eliminar(funcion)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <nav class="pagination" aria-label="Paginación de funciones">
+    <button type="button" class="secondary" (click)="paginaAnterior()" [disabled]="pagina() === 1">Anterior</button>
+    @for (numero of paginas(); track numero) {
+      <button type="button" [class.activo]="pagina() === numero" [attr.aria-current]="pagina() === numero ? 'page' : null" (click)="irA(numero)">{{ numero }}</button>
+    }
+    <button type="button" class="secondary" (click)="paginaSiguiente()" [disabled]="pagina() === totalPaginas()">Siguiente</button>
+  </nav>
+</section>

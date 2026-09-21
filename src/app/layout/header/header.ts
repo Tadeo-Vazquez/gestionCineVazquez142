@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../core/services/auth';
 import { Notificacion, NotificacionService } from '../../core/services/notificacion';
@@ -11,16 +11,22 @@ import { Notificacion, NotificacionService } from '../../core/services/notificac
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Header {
-  // El header observa la sesión global para adaptar navegación y notificaciones.
-  authService = inject(Auth);
+  readonly authService = inject(Auth);
+  readonly esAdmin = input(false);
   readonly notificaciones = signal<Notificacion[]>([]);
   readonly mostrarNotificaciones = signal(false);
   private readonly notificacionService = inject(NotificacionService);
-  private Router = inject(Router);
+  private readonly router = inject(Router);
 
   constructor() {
-    // effect se ejecuta al iniciar y cada vez que cambia currentUser.
+    // Solo carga notificaciones para el header público.
     effect(() => {
+      if (this.esAdmin()) {
+        this.notificaciones.set([]);
+        this.mostrarNotificaciones.set(false);
+        return;
+      }
+
       const usuario = this.authService.currentUser();
       if (!usuario) {
         this.notificaciones.set([]);
@@ -76,6 +82,6 @@ export class Header {
   logout() {
     // Cierra la sesión en Supabase y lleva al usuario a la pantalla pública de login.
     this.authService.signOut();
-    this.Router.navigate(['/login']);
+    this.router.navigate(['/login']);
   }
 }

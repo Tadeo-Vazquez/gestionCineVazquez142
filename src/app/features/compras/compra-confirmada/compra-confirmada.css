@@ -1,17 +1,24 @@
-.confirmation-page { max-width: 900px; margin: 0 auto; padding: 3rem 1.25rem 5rem; color: #17212b; }
+.confirmation-page { max-width: 78rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 5vw, 4rem) 5rem; color: #f5f2eb; }
 .confirmation-hero { margin-bottom: 2rem; }
-.eyebrow { color: #c15b3e; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-.ticket-card { display: grid; grid-template-columns: 1fr 220px; gap: 2rem; background: #fffdf8; border: 1px solid #d9e0da; border-radius: 8px; padding: 2rem; box-shadow: 0 8px 24px #17212b0d; }
-.label { color: #60727a; margin-bottom: .3rem; }
-.code { display: block; color: #126e70; font-size: .85rem; overflow-wrap: anywhere; }
+.confirmation-hero h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 4rem); }
+.confirmation-hero p:last-child { color: #cbd4d4; }
+.eyebrow { margin: 0 0 .45rem; color: #37cdfb; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.ticket-card { display: grid; grid-template-columns: 1fr 220px; gap: 2rem; background: #10252d; border: 1px solid #294c5a; border-radius: .5rem; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 1rem 2rem rgba(0, 0, 0, .18); }
+.label { color: #bdcfce; margin-bottom: .3rem; }
+.code { display: block; color: #b8eefa; font-size: .85rem; overflow-wrap: anywhere; }
+.independent-label { color: #f5c078; font-weight: 700; }
 h2 { margin-top: 2rem; }
 h3 { margin-top: 1.7rem; }
-.total { margin-top: 1.5rem; font-size: 1.25rem; color: #c15b3e; }
-.qr-block { display: grid; justify-items: center; align-content: center; gap: .75rem; border-left: 1px dashed #b8c8c4; padding-left: 2rem; }
+.total { margin-top: 1.5rem; font-size: 1.25rem; color: #f5c078; }
+.qr-block { display: grid; justify-items: center; align-content: center; gap: .75rem; border-left: 1px dashed #57727c; padding-left: 2rem; }
 .qr-block img { width: 180px; height: 180px; image-rendering: pixelated; }
-.qr-block small { color: #60727a; }
+.qr-block small { color: #9fb0b4; }
 .actions { display: flex; align-items: center; gap: 1.5rem; margin-top: 2rem; }
-.download-button { border: 0; border-radius: 4px; background: #126e70; color: white; padding: .9rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
-.back-link, .confirmation-page a { color: #126e70; text-decoration: none; }
-.status-error { color: #a52e2e; }
-@media (max-width: 680px) { .ticket-card { grid-template-columns: 1fr; } .qr-block { border-left: 0; border-top: 1px dashed #b8c8c4; padding: 1.5rem 0 0; } .actions { align-items: stretch; flex-direction: column; } }
+.download-button { border: 0; border-radius: .3rem; background: #37cdfb; color: #001343; padding: .95rem 1.2rem; font: inherit; font-weight: 800; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.download-button:hover { background: #b8eefa; transform: translateY(-1px); }
+.add-entries-button { border: 1px solid #37cdfb; border-radius: .3rem; color: #b8eefa; padding: .85rem 1rem; font-weight: 800; text-decoration: none; }
+.add-entries-button:hover { background: rgba(55, 205, 251, .1); }
+.back-link, .confirmation-page a { color: #b8eefa; font-weight: 700; text-decoration: none; }
+.back-link:hover, .confirmation-page a:hover { color: #37cdfb; }
+.status-error { color: #ffb3a7; }
+@media (max-width: 680px) { .ticket-card { grid-template-columns: 1fr; } .qr-block { border-left: 0; border-top: 1px dashed #57727c; padding: 1.5rem 0 0; } .actions { align-items: stretch; flex-direction: column; } }

@@ -1,48 +1,163 @@
 @if (cargando()) {
-	<p class="status">Cargando tu compra...</p>
+  <p class="status">Cargando tu compra...</p>
 } @else if (error() && !funcion()) {
-	<p class="status status-error">{{ error() }}</p>
+  <p class="status status-error">{{ error() }}</p>
 } @else if (funcion(); as funcionActual) {
-	<main class="checkout-page">
-		<a class="back-link" [routerLink]="['/compras', peliculaId(), 'butacas']" [queryParams]="{ funcionId: funcionActual.id }">← Volver a butacas</a>
-		<header class="page-header">
-			<p class="eyebrow">Último paso</p>
-			<h1>Confirmá tu compra</h1>
-			<p>{{ peliculaTitulo() }} · {{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
-		</header>
+  <main class="checkout-page">
+    <a
+      class="back-link"
+      [routerLink]="['/compras', peliculaId(), 'butacas']"
+      [queryParams]="{ funcionId: funcionActual.id }"
+      >← Volver a butacas</a
+    >
+    <header class="page-header">
+      <p class="eyebrow">Último paso</p>
+      <h1>Confirmá tu compra</h1>
+      <p>{{ peliculaTitulo() }} · {{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
+    </header>
 
-		@if (error()) { <p class="status status-error" role="alert">{{ error() }}</p> }
-		<div class="checkout-layout">
-			<section class="checkout-panel">
-				<h2>Datos del comprador</h2>
-				<div class="form-grid">
-					<label>Nombre<input required [value]="comprador().nombre" (input)="actualizarComprador('nombre', $any($event.target).value)"></label>
-					<label>Apellido<input required [value]="comprador().apellido" (input)="actualizarComprador('apellido', $any($event.target).value)"></label>
-					<label>Email<input required type="email" [value]="comprador().email" (input)="actualizarComprador('email', $any($event.target).value)"></label>
-					<label>Teléfono<input required type="tel" [value]="comprador().telefono" (input)="actualizarComprador('telefono', $any($event.target).value)"></label>
-				</div>
-				<h2>Medio de pago</h2>
-				<div class="payment-options">
-					<label><input type="radio" name="pago" value="tarjeta" [checked]="metodoPago() === 'tarjeta'" (change)="metodoPago.set('tarjeta')"> Tarjeta de crédito o débito</label>
-					<label><input type="radio" name="pago" value="transferencia" [checked]="metodoPago() === 'transferencia'" (change)="metodoPago.set('transferencia')"> Transferencia bancaria</label>
-				</div>
-				<h2>Candy-bar <small>Opcional</small></h2>
-				<div class="products">
-					@for (producto of productos(); track producto.id) {
-						<div class="product-row"><div><strong>{{ producto.nombre }}</strong><small>{{ producto.descripcion }}</small></div><span>{{ producto.precio | number: '1.0-2' }} $</span><input type="number" min="0" max="10" [value]="producto.cantidad" (input)="actualizarCantidad(producto, +$any($event.target).value)" aria-label="Cantidad de {{ producto.nombre }}"></div>
-					}
-				</div>
-			</section>
+    @if (error()) {
+      <p class="status status-error" role="alert">{{ error() }}</p>
+    }
+    <div class="checkout-layout">
+      <section class="checkout-panel">
+        <h2>Datos del comprador</h2>
+        <div class="form-grid">
+          <label
+            >Nombre<input
+              required
+              [value]="comprador().nombre"
+              (input)="actualizarComprador('nombre', $any($event.target).value)"
+          /></label>
+          <label
+            >Apellido<input
+              required
+              [value]="comprador().apellido"
+              (input)="actualizarComprador('apellido', $any($event.target).value)"
+          /></label>
+          <label
+            >Email<input
+              required
+              type="email"
+              [value]="comprador().email"
+              (input)="actualizarComprador('email', $any($event.target).value)"
+          /></label>
+          <label
+            >Teléfono<input
+              required
+              type="tel"
+              [value]="comprador().telefono"
+              (input)="actualizarComprador('telefono', $any($event.target).value)"
+          /></label>
+        </div>
+        <h2>Medio de pago</h2>
+        <div class="payment-options">
+          <label
+            ><input
+              type="radio"
+              name="pago"
+              value="tarjeta"
+              [checked]="metodoPago() === 'tarjeta'"
+              (change)="metodoPago.set('tarjeta')"
+            />
+            Tarjeta de crédito o débito</label
+          >
+          <label
+            ><input
+              type="radio"
+              name="pago"
+              value="transferencia"
+              [checked]="metodoPago() === 'transferencia'"
+              (change)="metodoPago.set('transferencia')"
+            />
+            Transferencia bancaria</label
+          >
+        </div>
+        <div class="candy-heading">
+          <h2>Candy-bar <small>Opcional</small></h2>
+          <span>Agregá productos o combos</span>
+        </div>
+        <div class="candy-options">
+          @for (producto of catalogoProductos(); track producto.id) {
+            <button type="button" class="candy-option" (click)="agregarProducto(producto)">
+              <span>{{ producto.nombre }}</span
+              ><strong>{{ producto.precio | number: '1.0-2' }} $</strong><small>+ Agregar</small>
+            </button>
+          }
+          @for (combo of catalogoCombos(); track combo.id) {
+            <button type="button" class="candy-option combo-option" (click)="agregarCombo(combo)">
+              <span>{{ combo.nombre }}</span
+              ><strong>{{ combo.precio_combo | number: '1.0-2' }} $</strong
+              ><small>+ Agregar combo</small>
+            </button>
+          }
+        </div>
+      </section>
 
-			<aside class="summary-panel">
-				<h2>Resumen</h2>
-				<p><span>Película</span><strong>{{ peliculaTitulo() }}</strong></p>
-				<p><span>Función</span><strong>{{ funcionActual.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm' }}</strong></p>
-				<p><span>Butacas</span><strong>{{ butacas().map((butaca) => butaca.fila + butaca.numero_asiento).join(', ') }}</strong></p>
-				<hr><p><span>Entradas</span><strong>{{ totalEntradas() | number: '1.0-2' }} $</strong></p><p><span>Candy-bar</span><strong>{{ totalCandy() | number: '1.0-2' }} $</strong></p>
-				<div class="grand-total"><span>Total</span><strong>{{ total() | number: '1.0-2' }} $</strong></div>
-				<button class="continue-button" type="button" [disabled]="confirmando()" (click)="confirmar()">{{ confirmando() ? 'Confirmando...' : 'Confirmar compra' }}</button>
-			</aside>
-		</div>
-	</main>
+      <aside class="summary-panel">
+        <h2>Resumen</h2>
+        <p>
+          <span>Película</span><strong>{{ peliculaTitulo() }}</strong>
+        </p>
+        <p>
+          <span>Función</span
+          ><strong>{{ funcionActual.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
+        </p>
+        <p>
+          <span>Butacas</span
+          ><strong>{{
+            butacas()
+              .map((butaca) => butaca.fila + butaca.numero_asiento)
+              .join(', ')
+          }}</strong>
+        </p>
+        <hr />
+        <p>
+          <span>Entradas</span><strong>{{ totalEntradas() | number: '1.0-2' }} $</strong>
+        </p>
+        <!-- <p><span>Candy-bar</span><strong>{{ totalCandy() | number: '1.0-2' }} $</strong></p> -->
+        <div class="products">
+          @if (productos().length) {
+            @for (producto of productos(); track producto.id) {
+              <div class="product-row">
+                <div>
+                  <strong>{{ producto.nombre }}</strong
+                  ><small>{{ producto.descripcion }}</small>
+                </div>
+                <span>{{ producto.precio | number: '1.0-2' }} $</span
+                ><input
+                  type="number"
+                  min="0"
+                  max="10"
+                  [value]="producto.cantidad"
+                  (input)="actualizarCantidad(producto, +$any($event.target).value)"
+                  aria-label="Cantidad de {{ producto.nombre }}"
+                /><button
+                  type="button"
+                  class="remove-product"
+                  (click)="quitarProducto(producto.id)"
+                  [attr.aria-label]="'Quitar ' + producto.nombre"
+                >
+                  ×
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="empty-candy">No agregaste productos al carrito.</p>
+          }
+        </div>
+        <div class="grand-total">
+          <span>Total</span><strong>{{ total() | number: '1.0-2' }} $</strong>
+        </div>
+        <button
+          class="continue-button"
+          type="button"
+          [disabled]="confirmando()"
+          (click)="confirmar()"
+        >
+          {{ confirmando() ? 'Confirmando...' : 'Confirmar compra' }}
+        </button>
+      </aside>
+    </div>
+  </main>
 }

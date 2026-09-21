@@ -1,0 +1,5 @@
+.table-wrap td:last-child {
+	max-width: 360px;
+	white-space: normal;
+	word-break: break-word;
+}

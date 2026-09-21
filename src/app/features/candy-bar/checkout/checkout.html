@@ -1,0 +1,118 @@
+<main class="checkout-page">
+  <a class="back-link" routerLink="/candy-bar/productos">← Volver al Candy Bar</a>
+  <header class="page-header">
+    <p class="eyebrow">Último paso</p>
+    <h1>Confirmá tu compra de Candy Bar</h1>
+    <p>Completá tus datos para preparar tu pedido.</p>
+  </header>
+
+  @if (error()) {
+    <p class="status status-error" role="alert">{{ error() }}</p>
+  }
+  <div class="checkout-layout">
+    <section class="checkout-panel">
+      <h2>Datos del comprador</h2>
+      <div class="form-grid">
+        <label
+          >Nombre<input
+            required
+            [value]="comprador().nombre"
+            (input)="actualizarComprador('nombre', $any($event.target).value)"
+        /></label>
+        <label
+          >Apellido<input
+            required
+            [value]="comprador().apellido"
+            (input)="actualizarComprador('apellido', $any($event.target).value)"
+        /></label>
+        <label
+          >Email<input
+            required
+            type="email"
+            [value]="comprador().email"
+            (input)="actualizarComprador('email', $any($event.target).value)"
+        /></label>
+        <label
+          >Teléfono<input
+            required
+            type="tel"
+            [value]="comprador().telefono"
+            (input)="actualizarComprador('telefono', $any($event.target).value)"
+        /></label>
+      </div>
+      <h2>Medio de pago</h2>
+      <div class="payment-options">
+        <label
+          ><input
+            type="radio"
+            name="pago-candy"
+            value="tarjeta"
+            [checked]="metodoPago() === 'tarjeta'"
+            (change)="metodoPago.set('tarjeta')"
+          />
+          Tarjeta de crédito o débito</label
+        ><label
+          ><input
+            type="radio"
+            name="pago-candy"
+            value="transferencia"
+            [checked]="metodoPago() === 'transferencia'"
+            (change)="metodoPago.set('transferencia')"
+          />
+          Transferencia bancaria</label
+        >
+      </div>
+      <h2>Pedido</h2>
+      <div class="products">
+        @if (productos().length) {
+          @for (producto of productos(); track producto.id) {
+            <div class="product-row">
+              <div>
+                <strong>{{ producto.nombre }}</strong
+                ><small>{{ producto.descripcion }}</small>
+              </div>
+              <span>{{ producto.precio | number: '1.0-2' }} $</span
+              ><input
+                type="number"
+                min="0"
+                max="10"
+                [value]="producto.cantidad"
+                (input)="actualizarCantidad(producto, +$any($event.target).value)"
+                [attr.aria-label]="'Cantidad de ' + producto.nombre"
+              /><button
+                type="button"
+                class="remove-product"
+                (click)="quitarProducto(producto.id)"
+                [attr.aria-label]="'Quitar ' + producto.nombre"
+              >
+                ×
+              </button>
+            </div>
+          }
+        } @else {
+          <p class="empty-candy">No hay productos en el carrito.</p>
+        }
+      </div>
+    </section>
+
+    <aside class="summary-panel">
+      <h2>Resumen</h2>
+      <p><span>Modalidad</span><strong>Compra independiente</strong></p>
+      <p>
+        <span>Productos</span><strong>{{ productos().length }}</strong>
+      </p>
+      <hr />
+      <div class="grand-total">
+        <span>Total</span><strong>{{ total() | number: '1.0-2' }} $</strong>
+      </div>
+      <button
+        class="continue-button"
+        type="button"
+        [disabled]="confirmando() || !productos().length"
+        (click)="confirmar()"
+      >
+        {{ confirmando() ? 'Confirmando...' : 'Confirmar compra' }}
+      </button>
+    </aside>
+  </div>
+</main>

@@ -1,9 +1,16 @@
-import { Component } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PerfilService } from '../../../core/services/perfil';
 
 @Component({
-  imports: [],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   selector: 'app-credito',
   styleUrl: './credito.css',
   templateUrl: './credito.html',
 })
-export class Credito {}
+export class Credito implements OnInit {
+  readonly perfil = inject(PerfilService);
+
+  ngOnInit(): void { void this.perfil.cargar(); }
+}

@@ -1,1 +1,132 @@
-<p>gestion-productos works!</p>
+<section class="admin-heading">
+  <p class="eyebrow">Administración / Candy Bar</p>
+  <h1>Gestión de productos</h1>
+  <p>Administra productos por categoría y combos especiales con precio fijo.</p>
+  <app-admin-nav />
+</section>
+<div class="section-tabs">
+  <button
+    type="button"
+    [class.activo]="pestana() === 'productos'"
+    (click)="seleccionarPestana('productos')"
+  >
+    Productos</button
+  ><button
+    type="button"
+    [class.activo]="pestana() === 'combos'"
+    (click)="seleccionarPestana('combos')"
+  >
+    Combos especiales
+  </button>
+</div>
+@if (mensaje()) {
+  <p class="status">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="status status-error">{{ error() }}</p>
+}
+@if (pestana() === 'productos') {
+  <form class="admin-form" (ngSubmit)="guardarProducto()">
+    <h2>Nuevo producto</h2>
+    <div class="form-grid">
+      <label>Nombre<input name="nombreProducto" [(ngModel)]="producto.nombre" required /></label
+      ><label
+        >Categoría<select name="categoria" [(ngModel)]="producto.categoria">
+          <option>Pochoclos</option>
+          <option>Bebidas</option>
+          <option>Snacks</option>
+          <option>Merchandising</option>
+        </select></label
+      ><label
+        >Precio<input
+          name="precioProducto"
+          type="number"
+          min="0"
+          [(ngModel)]="producto.precio"
+          required /></label
+      ><label>Imagen URL<input name="imagen" [(ngModel)]="producto.imagen_url" /></label>
+    </div>
+    <button type="submit">Crear producto</button>
+  </form>
+  <section class="catalogue">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productos(); track producto.id) {
+            <tr>
+              <td>{{ producto.nombre }}</td>
+              <td>
+                <span class="badge badge-info">{{ producto.categoria }}</span>
+              </td>
+              <td>${{ producto.precio }}</td>
+              <td>
+                <button type="button" class="danger" (click)="eliminarProducto(producto)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <form class="admin-form" (ngSubmit)="guardarCombo()">
+    <h2>Nuevo combo especial</h2>
+    <div class="form-grid">
+      <label>Nombre<input name="nombreCombo" [(ngModel)]="combo.nombre" required /></label
+      ><label
+        >Precio fijo<input
+          name="precioCombo"
+          type="number"
+          min="0"
+          [(ngModel)]="combo.precio_combo"
+          required /></label
+      ><label class="full-field"
+        >Descripción<input
+          name="descripcionCombo"
+          [(ngModel)]="combo.descripcion"
+          placeholder="Entrada + Pochoclo + Bebida" /></label
+      ><label class="checkbox-label"
+        ><input name="destacado" type="checkbox" [(ngModel)]="combo.destacado" /> Destacado</label
+      >
+    </div>
+    <button type="submit">Crear combo</button>
+  </form>
+  <section class="catalogue">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Combo</th>
+            <th>Descripción</th>
+            <th>Precio fijo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (combo of combos(); track combo.id) {
+            <tr>
+              <td>{{ combo.nombre }}</td>
+              <td>{{ combo.descripcion }}</td>
+              <td>${{ combo.precio_combo }}</td>
+              <td>
+                <button type="button" class="danger" (click)="eliminarCombo(combo)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

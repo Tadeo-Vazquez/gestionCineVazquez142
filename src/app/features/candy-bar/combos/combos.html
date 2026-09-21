@@ -1,1 +1,63 @@
-<p>combos works!</p>
+<main class="candy-page">
+	<header class="candy-header">
+		<div><p class="eyebrow">CineVerse Candy Bar</p><h1>Combos para compartir la función</h1><p>Elegí una combinación y sumala a tu compra.</p></div>
+		<nav class="candy-tabs" aria-label="Secciones del Candy Bar"><a routerLink="/candy-bar/productos">Productos</a><a class="active" routerLink="/candy-bar/combos">Combos</a></nav>
+	</header>
+
+	@if (candyBar.cargando()) { <p class="status">Cargando el catálogo...</p> }
+	@else if (candyBar.error()) { <p class="status status-error" role="alert">{{ candyBar.error() }}</p> }
+	@else {
+		<div class="candy-layout">
+			<section class="catalog" aria-labelledby="combos-titulo"><div class="section-heading"><h2 id="combos-titulo">Combos destacados</h2><span>{{ combos().length }} opciones</span></div><div class="combo-grid">
+                @for (combo of combos(); track combo.id) {
+                    <article class="combo-card" [class.featured]="combo.destacado">
+                        <div class="combo-mark" aria-hidden="true">★</div>
+                        <div class="card-content">
+                            @if (combo.destacado) {
+                                <span class="category">Destacado</span>
+                            }
+                            <h3>{{ combo.nombre }}</h3>
+                            <p>{{ combo.descripcion || 'Una combinación perfecta para disfrutar durante la película.' }}</p>
+                            <strong class="price">{{ combo.precio_combo | number: '1.0-2' }} $</strong>
+                            <button type="button" (click)="agregar(combo)">Agregar al carrito</button>
+                        </div>
+                    </article>
+                }
+                @empty {
+                    <p class="empty-state">Todavía no hay combos disponibles.</p>
+                }
+			</div></section>
+
+            <aside class="cart-panel" aria-labelledby="carrito-titulo">
+                <div class="section-heading">
+                    <h2 id="carrito-titulo">Tu carrito</h2>
+                    <span>{{ candyBar.cantidadEnCarrito() }}</span>
+                </div>
+                @if (carrito().length) { 
+                    <div class="cart-items">
+                        @for (item of carrito(); track item.id) { 
+                            <div class="cart-item">
+                                <div>
+                                    <strong>{{ item.nombre }}</strong>
+                                    <small>{{ item.precio | number: '1.0-2' }} $ c/u</small>
+                                </div>
+                                <input type="number" min="0" max="10" [value]="item.cantidad" (input)="actualizarCantidad(item.id, +$any($event.target).value)" [attr.aria-label]="'Cantidad de ' + item.nombre">
+                                <button type="button" class="remove-button" (click)="quitar(item.id)" [attr.aria-label]="'Quitar ' + item.nombre">×</button>
+                            </div>
+                        }
+                    </div>
+                    <div class="cart-total">
+                        <span>Total Candy Bar</span>
+                        <strong>{{ candyBar.totalCarrito() | number: '1.0-2' }} $</strong>
+                    </div> 
+                } @else { 
+                    <p class="empty-state">Agregá combos para verlos acá.</p> 
+                }
+                @if (carrito().length) {
+                    <a class="independent-button" routerLink="/candy-bar/checkout">Comprar solo Candy Bar</a> 
+                    <a class="add-entries-link" routerLink="/peliculas">Agregar entradas a mi compra</a>
+                }
+            </aside>
+		</div>
+	}
+</main>
