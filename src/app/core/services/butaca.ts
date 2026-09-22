@@ -38,7 +38,8 @@ export class ButacaService {
 	}
 
 	async bloquear(funcionId: string, butacaId: number, userId: string | null): Promise<ButacaOcupada> {
-		// El bloqueo temporal evita que dos usuarios compren la misma butaca al mismo tiempo.
+		// Primero se limpian bloqueos vencidos de esa función y butaca; después se crea
+		// uno nuevo asociado a la sesión actual para confirmarlo más adelante.
 		const expiresAt = new Date(Date.now() + DURACION_BLOQUEO_MINUTOS * 60_000).toISOString();
 		await this.supabase
 			.from('butacas_ocupadas')
@@ -77,6 +78,8 @@ export class ButacaService {
 	}
 
 	async confirmarCompra(funcionId: string, butacaIds: number[]): Promise<void> {
+		// La RPC valida en Supabase que los asientos sigan perteneciendo a esta sesión
+		// y convierte los bloqueos temporales en una reserva definitiva.
 		const { error } = await this.supabase.rpc('confirmar_butacas_compra', {
 			p_funcion_id: funcionId,
 			p_session_id: this.sessionId,

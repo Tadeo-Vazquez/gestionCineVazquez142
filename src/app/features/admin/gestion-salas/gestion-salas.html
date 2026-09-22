@@ -1,5 +1,86 @@
-<section class="admin-heading"><p class="eyebrow">Administración / Infraestructura</p><h1>Gestión de salas</h1><p>Configura la estructura fija de 19 filas, accesibilidad y costos VIP.</p><app-admin-nav /></section>
-<div class="kpi-grid"><div class="kpi-card"><p class="kpi-label">Capacidad por sala</p><p class="kpi-value">266</p><p class="kpi-sub">19 filas x 14 butacas</p></div><div class="kpi-card"><p class="kpi-label">Distribución</p><p class="kpi-sub">A-I y L-Q estándar · J-K adaptada · R-T VIP</p></div></div>
-<form class="admin-form" (ngSubmit)="guardar()"><div class="form-title"><h2>Nueva sala</h2><span class="badge badge-info">3 columnas: 2 · 10 · 2</span></div><div class="form-grid"><label>Nombre<input name="nombre" [(ngModel)]="formulario.nombre" placeholder="Sala 1" required /></label><label>Costo extra VIP<input name="vip" type="number" min="0" [(ngModel)]="formulario.costo_extra_vip" required /></label><label class="checkbox-label"><input name="activa" type="checkbox" [(ngModel)]="formulario.activa" /> Sala activa</label></div><button type="submit">Crear sala y generar butacas</button></form>
-@if (mensaje()) {<p class="status">{{ mensaje() }}</p>} @if (error()) {<p class="status status-error">{{ error() }}</p>}
-<section class="catalogue"><div class="section-heading"><h2>Salas registradas</h2><span>{{ salas().length }} salas</span></div>@if (cargando()) {<p class="status">Cargando salas...</p>} @else {<div class="table-wrap"><table><thead><tr><th>Sala</th><th>Capacidad</th><th>Extra VIP</th><th>Estado</th><th></th></tr></thead><tbody>@for (sala of salas(); track sala.id) {<tr><td><strong>{{ sala.nombre }}</strong></td><td>{{ sala.capacidad || 266 }} butacas</td><td>${{ sala.costo_extra_vip }}</td><td><span class="badge" [class.badge-success]="sala.activa" [class.badge-neutral]="!sala.activa">{{ sala.activa ? 'Activa' : 'Inactiva' }}</span></td><td class="actions-cell"><button type="button" class="secondary" (click)="toggle(sala)">{{ sala.activa ? 'Desactivar' : 'Activar' }}</button><button type="button" class="danger" (click)="eliminar(sala)">Eliminar</button></td></tr>}</tbody></table></div>}</section>
+<section class="admin-heading">
+  <p class="eyebrow">Administración / Infraestructura</p>
+  <h1>Gestión de salas</h1>
+  <p>Configura la estructura fija de 18 filas físicas, accesibilidad y precio VIP automático.</p>
+  <app-admin-nav />
+</section>
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <p class="kpi-label">Capacidad por sala</p>
+    <p class="kpi-value">518</p>
+    <p class="kpi-sub">18 filas de 28 + 1 fila J-K de 14 butacas</p>
+  </div>
+  <div class="kpi-card">
+    <p class="kpi-label">Distribución</p>
+    <p class="kpi-sub">A-I y L-Q estándar · J-K adaptada · R-T VIP</p>
+  </div>
+</div>
+<form class="admin-form" (ngSubmit)="guardar()">
+  <div class="form-title">
+    <h2>Nueva sala</h2>
+    <span class="badge badge-info">Estándar/VIP: 4 · 20 · 4 | J-K: 2 · 10 · 2</span>
+  </div>
+  <div class="form-grid">
+    <label
+      >Nombre<input
+        name="nombre"
+        [(ngModel)]="formulario.nombre"
+        placeholder="Sala 1"
+        required /></label
+    ><label class="checkbox-label"
+      ><input name="activa" type="checkbox" [(ngModel)]="formulario.activa" /> Sala activa</label
+    >
+  </div>
+  <button type="submit">Crear sala y generar butacas</button>
+</form>
+@if (mensaje()) {
+  <p class="status">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="status status-error">{{ error() }}</p>
+}
+<section class="catalogue">
+  <div class="section-heading">
+    <h2>Salas registradas</h2>
+    <span>{{ salas().length }} salas</span>
+  </div>
+  @if (cargando()) {
+    <p class="status">Cargando salas...</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sala</th>
+            <th>Capacidad</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sala of salas(); track sala.id) {
+            <tr>
+              <td>
+                <strong>{{ sala.nombre }}</strong>
+              </td>
+              <td>{{ sala.capacidad || capacidadBase }} butacas</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-success]="sala.activa"
+                  [class.badge-neutral]="!sala.activa"
+                  >{{ sala.activa ? 'Activa' : 'Inactiva' }}</span
+                >
+              </td>
+              <td class="actions-cell">
+                <button type="button" class="secondary" (click)="toggle(sala)">
+                  {{ sala.activa ? 'Desactivar' : 'Activar' }}</button
+                ><button type="button" class="danger" (click)="eliminar(sala)">Eliminar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

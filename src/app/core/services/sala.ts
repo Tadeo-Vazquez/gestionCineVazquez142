@@ -3,20 +3,23 @@ import { Sala as SalaModel, SalaConCapacidad } from '../models/sala.interface';
 import { Butaca } from '../models/butaca.interface';
 import { Supabase } from './supabase';
 
-export type SalaDraft = Omit<SalaModel, 'id' | 'created_at'>;
+export type SalaDraft = Omit<SalaModel, 'id' | 'capacidad_total'>;
 
-// Estructura fija de la sala: 19 filas (A-T) con J y K unificadas en una fila adaptada.
+// Estructura fija: A-I, L-Q y R-T son filas de 28 asientos; J y K forman una fila adaptada.
 const FILAS_ESTANDAR = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'Q'];
-const FILA_ADAPTADA = 'J-K';
+// En la base se almacena como J; la interfaz la presenta como J-K porque representa ambas filas unificadas.
+const FILA_ADAPTADA = 'J';
 const FILAS_VIP = ['R', 'S', 'T'];
-// 3 columnas por fila: pasillo izquierdo (2), bloque central (10) y pasillo derecho (2).
-const CAPACIDAD_COLUMNAS = [2, 10, 2];
+const CAPACIDAD_COLUMNAS = [4, 20, 4];
+const CAPACIDAD_COLUMNAS_ADAPTADA = [2, 10, 2];
 
 @Injectable({ providedIn: 'root' })
 export class Sala {
 	private readonly supabase = inject(Supabase).client;
 
 	async listar(): Promise<SalaConCapacidad[]> {
+		// capacidad_total es el dato oficial de la sala; el conteo de butacas queda
+		// como respaldo para detectar salas antiguas o datos incompletos.
 		const { data, error } = await this.supabase
 			.from('salas')
 			.select('*, butacas(count)')
@@ -25,7 +28,7 @@ export class Sala {
 		if (error) throw new Error(error.message);
 		return (data ?? []).map((sala: any) => ({
 			...sala,
-			capacidad: sala.butacas?.[0]?.count ?? 0,
+			capacidad: sala.capacidad_total ?? sala.butacas?.[0]?.count ?? 0,
 		})) as SalaConCapacidad[];
 	}
 
@@ -43,10 +46,11 @@ export class Sala {
 	}
 
 	async crear(datos: SalaDraft): Promise<SalaModel> {
-		// Se crea la sala y luego se generan sus butacas siguiendo el patrón fijo de 19 filas.
+		// La sala se inserta primero para obtener su id. Ese id relaciona las 518
+		// butacas generadas después con la sala correcta.
 		const { data, error } = await this.supabase
 			.from('salas')
-			.insert(datos)
+			.insert({ ...datos, capacidad_total: this.capacidadTotal })
 			.select()
 			.single();
 
@@ -84,8 +88,10 @@ export class Sala {
 	private generarButacas(salaId: number): Omit<Butaca, 'id'>[] {
 		const butacas: Omit<Butaca, 'id'>[] = [];
 
-		const agregarFila = (fila: string, tipo: Butaca['tipo']) => {
-			CAPACIDAD_COLUMNAS.forEach((capacidad, columnaIndex) => {
+		// La misma función genera los tres bloques de cada fila y asigna el tipo
+		// que luego usa la interfaz para color y precio.
+		const agregarFila = (fila: string, tipo: Butaca['tipo'], capacidades: number[]) => {
+			capacidades.forEach((capacidad, columnaIndex) => {
 				for (let asiento = 1; asiento <= capacidad; asiento++) {
 					butacas.push({
 						sala_id: salaId,
@@ -98,9 +104,9 @@ export class Sala {
 			});
 		};
 
-		FILAS_ESTANDAR.forEach((fila) => agregarFila(fila, 'estandar'));
-		agregarFila(FILA_ADAPTADA, 'adaptada');
-		FILAS_VIP.forEach((fila) => agregarFila(fila, 'vip'));
+		FILAS_ESTANDAR.forEach((fila) => agregarFila(fila, 'estandar', CAPACIDAD_COLUMNAS));
+		agregarFila(FILA_ADAPTADA, 'adaptada', CAPACIDAD_COLUMNAS_ADAPTADA);
+		FILAS_VIP.forEach((fila) => agregarFila(fila, 'vip', CAPACIDAD_COLUMNAS));
 
 		return butacas;
 	}
@@ -119,7 +125,8 @@ export class Sala {
 
 	get capacidadTotal(): number {
 		const capacidadPorFila = CAPACIDAD_COLUMNAS.reduce((total, valor) => total + valor, 0);
-		return capacidadPorFila * (FILAS_ESTANDAR.length + 1 + FILAS_VIP.length);
+		const capacidadAdaptada = CAPACIDAD_COLUMNAS_ADAPTADA.reduce((total, valor) => total + valor, 0);
+		return capacidadPorFila * (FILAS_ESTANDAR.length + FILAS_VIP.length) + capacidadAdaptada;
 	}
 }
 

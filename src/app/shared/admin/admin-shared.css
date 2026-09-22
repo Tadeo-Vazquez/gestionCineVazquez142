@@ -74,6 +74,12 @@ h1, h2, h3 {
 	margin-top: 0.2rem;
 	color: #637177;
 	font-size: 0.78rem;
+	text-transform: uppercase;
+}
+
+a:visited , a{
+	color: inherit;
+	text-decoration: none;
 }
 
 /* Pestañas internas de un módulo */
@@ -396,12 +402,13 @@ td small {
 }
 
 .bar-chart .bar-label {
+	padding-bottom: 5px;
 	max-width: 80px;
 	overflow: hidden;
 	color: #637177;
 	font-size: 0.68rem;
 	text-align: center;
-	text-overflow: ellipsis;
+	text-wrap: wrap;
 	white-space: nowrap;
 }
 

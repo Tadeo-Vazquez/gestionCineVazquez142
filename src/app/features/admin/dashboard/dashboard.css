@@ -5,3 +5,117 @@
 .dashboard-range button {
 	min-width: 120px;
 }
+
+.botones-accesos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.accesos-heading {
+    display: flex;
+    align-items: center;
+	justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.accesos-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.75rem;
+}
+
+.edit-access-button {
+    padding: 0.2rem 0.45rem;
+	width: 40px;
+	height: 40px;
+    background: transparent;
+    color: #637177;
+    font-size: 1.25rem;
+    line-height: 1;
+	border-radius: 50%;
+}
+
+.edit-access-button:hover:not(:disabled) {
+    background: #dfe5df;
+    color: #18252b;
+}
+
+.sin-accesos {
+    color: #637177;
+    font-size: 0.8rem;
+}
+
+.boton-acceso {
+    /* flex: flex-grow | flex-shrink | flex-basis */
+    flex: 0 0 80px;        /* Mantiene un ancho fijo base de 100px para cada botón */
+    height: 80px;          /* Altura del botón para hacer un cuadrado */
+
+    display: flex;
+    flex-direction: column; /* Alinea ícono y texto verticalmente */
+    justify-content: center;/* Centra el contenido verticalmente */
+    align-items: center;    /* Centra el contenido horizontalmente */
+
+    background-color: #37cdfb67;
+    border-radius: 12px;
+    box-sizing: border-box; /* Asegura que el padding no incremente el tamaño total */
+    text-decoration: none;  /* Quita el subrayado del enlace */
+    color: #ffffff;
+    
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+/* Efecto Hover */
+.boton-acceso:hover {
+    background-color: #37cdfb;
+    transform: translateY(-3px);
+}
+
+/* Tamaño y comportamiento de los íconos */
+.botones-accesos a img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;  /* Evita distorsionar la imagen */
+}
+
+/* Estilo para el texto si decides incluirlo */
+.boton-acceso span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 6px;
+    text-align: center;
+}
+
+.accesos-editor {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #d8d8cf;
+}
+
+.acceso-option {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: #18252b;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.acceso-option input {
+    width: auto;
+}
+
+.acceso-option small,
+.access-error {
+    color: #637177;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.access-error {
+    color: #8b3e32;
+}

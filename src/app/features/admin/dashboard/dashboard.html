@@ -15,8 +15,44 @@
 		<p class="kpi-value">${{ kpiHoy().facturacion | number: '1.0-0' }}</p>
 	</div>
 	<div class="kpi-card">
-		<p class="kpi-label">Acceso rápido</p>
-		<p class="kpi-sub"><a routerLink="/admin/reportes">Ver reportes de ventas →</a></p>
+		<div class="accesos-heading">
+			<p class="kpi-label">Accesos rápidos</p>
+			<button
+				type="button"
+				class="edit-access-button"
+				aria-label="Modificar accesos rápidos"
+				title="Modificar accesos rápidos"
+				(click)="alternarEditorAccesos()">&#9998;</button>
+		</div>
+		<div class="botones-accesos">
+			@for (acceso of accesosActivos(); track acceso.id) {
+				<a class="boton-acceso" [routerLink]="acceso.ruta">
+					<img [src]="acceso.icono_url" [alt]="acceso.titulo">
+					<span>{{ acceso.titulo }}</span>
+				</a>
+			}
+			@if (!accesosActivos().length) {
+				<span class="sin-accesos">No hay accesos activos.</span>
+			}
+		</div>
+		@if (editarAccesos()) {
+			<div class="accesos-editor">
+				@for (acceso of accesosRapidos(); track acceso.id) {
+					<label class="acceso-option">
+						<input
+							type="checkbox"
+							[checked]="acceso.activo"
+							[disabled]="actualizandoAcceso() === acceso.id"
+							(change)="alternarAcceso(acceso)">
+						<span>{{ acceso.titulo }}</span>
+						<small>{{ acceso.activo ? 'Activo' : 'Inactivo' }}</small>
+					</label>
+				}
+				@if (errorAccesos()) {
+					<small class="access-error">{{ errorAccesos() }}</small>
+				}
+			</div>
+		}
 	</div>
 </div>
 

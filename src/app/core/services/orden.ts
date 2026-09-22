@@ -34,6 +34,8 @@ export class OrdenService {
 	private readonly clave = 'gestion-cine-orden-pendiente';
 
 	async obtenerOCrearPendiente(funcionId: string, montoTotal: number, userId: string | null): Promise<OrdenRegistro> {
+		// Se reutiliza la orden guardada en sessionStorage para evitar duplicarla
+		// si el usuario recarga checkout durante la misma función.
 		const guardada = this.obtenerDeSesion();
 		if (guardada?.funcionId === funcionId) {
 			return { id: guardada.ordenId, codigo_qr_token: guardada.qrToken };
@@ -58,6 +60,7 @@ export class OrdenService {
 	}
 
 	async confirmar(ordenId: string, montoTotal: number): Promise<void> {
+		// La orden pasa de pendiente a confirmada solo después de confirmar las butacas.
 		const { error } = await this.supabase
 			.from('ordenes')
 			.update({ monto_total: montoTotal, estado: 'confirmada' })
@@ -68,6 +71,8 @@ export class OrdenService {
 	}
 
 	async registrarVenta(venta: RegistroVenta): Promise<void> {
+		// La venta reúne entradas, Candy Bar, comprador y método de pago para reportes.
+		// upsert evita duplicarla si el proceso se reintenta con la misma orden.
 		const { error } = await this.supabase
 			.from('ventas')
 			.upsert({

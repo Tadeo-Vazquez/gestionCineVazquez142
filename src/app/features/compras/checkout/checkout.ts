@@ -51,6 +51,8 @@ export class Checkout implements OnInit {
   private readonly auth = inject(Auth);
 
   async ngOnInit(): Promise<void> {
+    // Checkout reconstruye el contexto usando los parámetros de navegación:
+    // película, función y los ids de las butacas bloqueadas previamente.
     void this.candyBar.cargarCatalogo();
     this.peliculaId.set(this.route.snapshot.paramMap.get('id') ?? '');
     const funcionId = this.route.snapshot.queryParamMap.get('funcionId') ?? '';
@@ -73,6 +75,8 @@ export class Checkout implements OnInit {
       this.peliculaTitulo.set(pelicula.titulo);
       const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
       this.userId.set(userId);
+      // La orden pendiente se crea antes del pago para disponer de un id y QR
+      // estables durante todo el proceso de confirmación.
       const orden = await this.ordenService.obtenerOCrearPendiente(funcion.id, this.totalEntradas(), userId);
       this.ordenId.set(orden.id);
       this.qrToken.set(orden.codigo_qr_token);
@@ -119,6 +123,8 @@ export class Checkout implements OnInit {
     this.confirmando.set(true);
     this.error.set('');
     try {
+      // El orden es importante: primero se validan los bloqueos en la RPC,
+      // luego se confirma la orden y finalmente se registra la venta completa.
       await this.butacaService.confirmarCompra(funcion.id, this.butacas().map((butaca) => butaca.id));
       await this.ordenService.confirmar(this.ordenId(), this.total());
       const productos = this.productos().filter((producto) => producto.cantidad > 0);
