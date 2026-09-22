@@ -36,7 +36,7 @@
 			<section class="showtimes" aria-label="Funciones disponibles">
 				@for (funcion of funcionesFiltradas(); track funcion.id) {
 					<button type="button" class="showtime" [class.selected]="funcionSeleccionada()?.id === funcion.id" (click)="seleccionar(funcion)">
-						<strong>{{ traducirFecha(funcion.fecha_hora_inicio, true) }}</strong>
+						<strong>{{ funcion.fecha_hora_inicio | traducirFecha: true }}</strong>
 						<span class="time">{{ funcion.fecha_hora_inicio | date: 'HH:mm' }}</span>
 						<span>{{ funcion.formato }} | {{ funcion.audio }}</span>
 						<span>{{ funcion.precio_base | number: '1.0-2' }} $</span>

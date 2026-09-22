@@ -4,66 +4,73 @@
   <p>Programa horarios, formatos y salas respetando la pausa técnica obligatoria.</p>
   <app-admin-nav />
 </section>
+@if (vista() === 'menu') {
+  <section class="function-menu" aria-label="Opciones de gestión de funciones">
+    <button type="button" class="function-menu-button" (click)="mostrarVista('crear')">
+      <strong>Crear función</strong>
+      <span>Programar una función individual</span>
+    </button>
+    <button type="button" class="function-menu-button" (click)="mostrarVista('patron')">
+      <strong>Crear funciones</strong>
+      <span>Usar un patrón recurrente de días y horarios</span>
+    </button>
+    <button type="button" class="function-menu-button" (click)="mostrarVista('ver')">
+      <strong>Ver funciones</strong>
+      <span>Consultar, editar o eliminar funciones programadas</span>
+    </button>
+  </section>
+}
+@if (vista() === 'crear' && !editandoId()) {
+  <div class="view-toolbar">
+    <button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button>
+  </div>
 <form class="admin-form" (ngSubmit)="guardar()">
   <div class="form-title">
     <h2>{{ editandoId() ? 'Editar función' : 'Nueva función' }}</h2>
     <span class="badge badge-info">Pausa mínima: 30 min</span>
   </div>
   <div class="form-grid">
-    <label
-      >Película<select name="pelicula" [(ngModel)]="formulario.pelicula_id" required>
-        <option value="">Seleccionar...</option>
-        @for (pelicula of peliculas(); track pelicula.id) {
-          <option [value]="pelicula.id">{{ pelicula.titulo }}</option>
-        }
-      </select></label
-    >
-    <label
-      >Sala<select name="sala" [(ngModel)]="formulario.sala_id" required>
+    <label class="search-field">Película
+      <input name="pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPelicula()" (ngModelChange)="busquedaPelicula.set($event)" autocomplete="off" />
+      @if (busquedaPelicula() && peliculasFiltradas().length) {
+        <div class="search-results">
+          @for (pelicula of peliculasFiltradas(); track pelicula.id) {
+            <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, false, $event)">{{ pelicula.titulo }}</button>
+          }
+        </div>
+      }
+    </label>
+    <label>Sala
+      <select name="sala" [(ngModel)]="formulario.sala_id" required>
         <option [ngValue]="null">Asignación automática</option>
         @for (sala of salas(); track sala.id) {
           <option [ngValue]="sala.id">{{ sala.nombre }}</option>
         }
-      </select></label
-    >
-    <label
-      >Fecha y hora de inicio<input
-        name="inicio"
-        type="text"
-        placeholder="AAAA-MM-DD HH:mm"
-        [(ngModel)]="formulario.fecha_hora_inicio"
-        required
-    /></label>
-    <label
-      >Fecha y hora de fin<input
-        name="fin"
-        type="text"
-        placeholder="AAAA-MM-DD HH:mm"
-        [(ngModel)]="formulario.fecha_hora_fin"
-        required
-    /></label>
-    <label
-      >Formato<select name="formato" [(ngModel)]="formulario.formato">
+      </select>
+    </label>
+    <label>Fecha y hora de inicio
+      <input name="inicio" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraInicioInput" (input)="formatearFechaHoraInput('inicio', $event)" required />
+    </label>
+    <label>Fecha y hora de fin
+      <input name="fin" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraFinInput" (input)="formatearFechaHoraInput('fin', $event)" required />
+    </label>
+    <label>Formato
+      <select name="formato" [(ngModel)]="formulario.formato">
         <option>2D</option>
         <option>3D</option>
         <option>4D</option>
         <option>5D</option>
-      </select></label
-    >
-    <label
-      >Audio<select name="audio" [(ngModel)]="formulario.audio">
+      </select>
+    </label>
+    <label>Audio
+      <select name="audio" [(ngModel)]="formulario.audio">
         <option>Castellano</option>
         <option>Subtitulada</option>
-      </select></label
-    >
-    <label
-      >Precio base<input
-        name="precio"
-        type="number"
-        min="0"
-        [(ngModel)]="formulario.precio_base"
-        required
-    /></label>
+      </select>
+    </label>
+    <label>Precio base
+      <input name="precio" type="number" min="0" [(ngModel)]="formulario.precio_base" required />
+    </label>
   </div>
   <div class="form-actions">
     <button type="submit">{{ editandoId() ? 'Actualizar' : 'Crear función' }}</button>
@@ -72,66 +79,115 @@
     }
   </div>
 </form>
+}
+@if (vista() === 'patron') {
+  <div class="view-toolbar">
+    <button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button>
+  </div>
 <section class="admin-form">
   <div class="form-title">
     <h2>Asignación automática</h2>
     <span class="badge badge-neutral">Patrón recurrente</span>
   </div>
   <div class="form-grid">
-    <label
-      >Película<select name="patron-pelicula" [(ngModel)]="patron.pelicula_id">
-        <option value="">Seleccionar...</option>
-        @for (pelicula of peliculas(); track pelicula.id) {
-          <option [value]="pelicula.id">{{ pelicula.titulo }}</option>
-        }
-      </select></label
-    >
-    <label
-      >Hora<select name="patron-hora" [(ngModel)]="patron.hora">
-        @for (hora of horas; track hora) {
-          <option [value]="hora">{{ hora }} hs</option>
-        }
-      </select></label
-    >
-    <label
-      >Desde<input
-        name="desde"
-        type="text"
-        placeholder="AAAA-MM-DD"
-        [(ngModel)]="patron.fecha_desde" /></label
-    ><label
-      >Hasta<input
-        name="hasta"
-        type="text"
-        placeholder="AAAA-MM-DD"
-        [(ngModel)]="patron.fecha_hasta"
-    /></label>
-    <label
-      >Precio<input name="patron-precio" type="number" [(ngModel)]="patron.precio_base"
-    /></label>
-    <label
-      >Días
+    <label class="search-field">Película
+      <input name="patron-pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPeliculaPatron()" (ngModelChange)="busquedaPeliculaPatron.set($event)" autocomplete="off" />
+      @if (busquedaPeliculaPatron() && peliculasFiltradasPatron().length) {
+        <div class="search-results">
+          @for (pelicula of peliculasFiltradasPatron(); track pelicula.id) {
+            <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, true, $event)">{{ pelicula.titulo }}</button>
+          }
+        </div>
+      }
+    </label>
+    <label>Hora
+      <input name="patron-hora" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" [(ngModel)]="horaPatronInput" (input)="formatearHora($event)" />
+    </label>
+    <label>Desde
+      <input name="desde" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="fechaDesdeInput" (input)="formatearFechaInput('desde', $event)" maxlength="14"/>
+    </label>
+    <label>Hasta
+      <input name="hasta" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="fechaHastaInput" (input)="formatearFechaInput('hasta', $event)" maxlength="14" />
+    </label>
+    <label>Precio
+      <input name="patron-precio" type="number" [(ngModel)]="patron.precio_base" />
+    </label>
+    <label>Días
       <div class="days">
         @for (dia of dias; track dia; let indice = $index) {
-          <label class="checkbox-label"
-            ><input
-              type="checkbox"
-              [checked]="patron.diasSemana.includes(indice)"
-              (change)="seleccionarDia(indice, $any($event.target).checked)"
-            />{{ dia.slice(0, 3) }}</label
-          >
+          <label class="checkbox-label">
+            <input type="checkbox" [checked]="patron.diasSemana.includes(indice)" (change)="seleccionarDia(indice, $any($event.target).checked)" />
+            {{ dia.slice(0, 3) }}
+          </label>
         }
-      </div></label
-    >
+      </div>
+    </label>
   </div>
   <button type="button" (click)="asignarAutomaticamente()">Resolver y asignar salas</button>
 </section>
+}
+@if (editandoId()) {
+  <div class="edit-modal-backdrop" role="presentation" (click)="cerrarEdicion()">
+    <section class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editar-funcion-title" (click)="$event.stopPropagation()">
+      <div class="form-title">
+        <h2 id="editar-funcion-title">Editar función</h2>
+        <button type="button" class="modal-close" aria-label="Cerrar edición" title="Cerrar edición" (click)="cerrarEdicion()">×</button>
+      </div>
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <label>Película
+            <input name="editar-pelicula" type="text" [(ngModel)]="peliculaEditando" />
+          </label>
+          <label>Sala
+            <select name="editar-sala" [(ngModel)]="formulario.sala_id" required>
+              <option [ngValue]="null">Asignación automática</option>
+              @for (sala of salas(); track sala.id) {
+                <option [ngValue]="sala.id">{{ sala.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label>Fecha y hora de inicio
+            <input name="editar-inicio" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraInicioInput" (input)="formatearFechaHoraInput('inicio', $event)" required />
+          </label>
+          <label>Fecha y hora de fin
+            <input name="editar-fin" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraFinInput" (input)="formatearFechaHoraInput('fin', $event)" required />
+          </label>
+          <label>Formato
+            <select name="editar-formato" [(ngModel)]="formulario.formato">
+              <option>2D</option>
+              <option>3D</option>
+              <option>4D</option>
+              <option>5D</option>
+            </select>
+          </label>
+          <label>Audio
+            <select name="editar-audio" [(ngModel)]="formulario.audio">
+              <option>Castellano</option>
+              <option>Subtitulada</option>
+            </select>
+          </label>
+          <label>Precio base
+            <input name="editar-precio" type="number" min="0" [(ngModel)]="formulario.precio_base" required />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Guardar cambios</button>
+          <button type="button" class="secondary" (click)="cerrarEdicion()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
 @if (mensaje()) {
   <p class="status">{{ mensaje() }}</p>
 }
 @if (error()) {
   <p class="status status-error">{{ error() }}</p>
 }
+@if (vista() === 'ver') {
+  <div class="view-toolbar">
+    <button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button>
+  </div>
 <section class="catalogue">
   <div class="section-heading">
     <h2>Funciones programadas</h2>
@@ -140,28 +196,19 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr>
-          <th>Película</th>
-          <th>Inicio</th>
-          <th>Fin</th>
-          <th>Sala</th>
-          <th>Formato</th>
-          <th></th>
-        </tr>
+        <tr><th>Película</th><th>Inicio</th><th>Fin</th><th>Sala</th><th>Formato</th><th></th></tr>
       </thead>
       <tbody>
         @for (funcion of funcionesVisibles(); track funcion.id) {
           <tr>
             <td>{{ funcion.pelicula_titulo || funcion.pelicula_id }}</td>
-            <td>{{ funcion.fecha_hora_inicio }}</td>
-            <td>{{ funcion.fecha_hora_fin }}</td>
+            <td>{{ funcion.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ funcion.fecha_hora_fin | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td>{{ funcion.sala_nombre || funcion.sala_id || 'Sin asignar' }}</td>
-            <td>
-              <span class="badge badge-info">{{ funcion.formato }} · {{ funcion.audio }}</span>
-            </td>
+            <td><span class="badge badge-info">{{ funcion.formato }} · {{ funcion.audio }}</span></td>
             <td class="actions-cell">
-              <button class="edit-button" type="button" (click)="editar(funcion)">Editar</button
-              ><button class="danger" type="button" (click)="eliminar(funcion)">Eliminar</button>
+              <button class="edit-button" type="button" (click)="editar(funcion)">Editar</button>
+              <button class="danger" type="button" (click)="eliminar(funcion)">Eliminar</button>
             </td>
           </tr>
         }
@@ -176,3 +223,4 @@
     <button type="button" class="secondary" (click)="paginaSiguiente()" [disabled]="pagina() === totalPaginas()">Siguiente</button>
   </nav>
 </section>
+}

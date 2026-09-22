@@ -48,14 +48,16 @@
       >Vigencia desde<input
         name="desde"
         type="text"
-        placeholder="AAAA-MM-DD"
-        [(ngModel)]="formulario.fecha_inicio" /></label
+        placeholder="DD / MM / AAAA"
+        [(ngModel)]="fechaInicioInput"
+        (input)="formatearFecha('inicio', $event)" /></label
     ><label
       >Vigencia hasta<input
         name="hasta"
         type="text"
-        placeholder="AAAA-MM-DD"
-        [(ngModel)]="formulario.fecha_fin" /></label
+        placeholder="DD / MM / AAAA"
+        [(ngModel)]="fechaFinInput"
+        (input)="formatearFecha('fin', $event)" /></label
     ><label class="checkbox-label"
       ><input name="activo" type="checkbox" [(ngModel)]="formulario.activo" /> Activo al
       crear</label

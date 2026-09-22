@@ -6,10 +6,10 @@ import { Funcion as FuncionModel } from '../../../core/models/funcion.interface'
 import { Pelicula } from '../../../core/models/pelicula.interface';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
-import { traducirFecha } from '../../../shared/utils/fecha-format';
+import { TraducirFechaPipe } from '../../../shared/pipes/traducir-fecha.pipe';
 
 @Component({
-  imports: [ConfirmModal, DatePipe, DecimalPipe, RouterLink],
+  imports: [ConfirmModal, DatePipe, DecimalPipe, RouterLink, TraducirFechaPipe],
   selector: 'app-seleccion-horario',
   styleUrl: './seleccion-horario.css',
   templateUrl: './seleccion-horario.html',
@@ -58,10 +58,6 @@ export class SeleccionHorario implements OnInit {
       (!this.filtroAudio() || funcion.audio === this.filtroAudio()) &&
       (funcion.fecha_hora_inicio > new Date().toISOString()) ,
     );
-  }
-
-  traducirFecha(fecha: string, incluirDia = true): string {
-    return traducirFecha(fecha, incluirDia);
   }
 
   seleccionar(funcion: FuncionModel): void {

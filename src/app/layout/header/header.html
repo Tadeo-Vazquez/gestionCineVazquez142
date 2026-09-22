@@ -58,7 +58,16 @@
 		</a>
 		}
 		@if (authService.currentUser()) {
-			<a class="logout-link" (click)="logout()">Cerrar sesión</a>
+			<a
+				class="logout-link"
+				href="#"
+				aria-label="Cerrar sesión"
+				title="Cerrar sesión"
+				(click)="$event.preventDefault(); logout()">
+				<img
+					src="https://nylktedjkxacvgtrhdhy.supabase.co/storage/v1/object/public/iconos_images/logout-icon.png"
+					alt="">
+			</a>
 		}@else {
 			<a class="login-link" routerLink="/login">Ingresar</a>
 		}
