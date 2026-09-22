@@ -251,13 +251,9 @@ Para producción se debe utilizar una configuración de entorno con la URL públ
 
 ### URL pública del sitio
 
-**URL Pública del Sitio:** [AQUÍ_TU_URL_PUBLIC]
+**URL Pública del Sitio:** 
+## https://gestion-cine-vazquez142.vercel.app/
 
-## 🧪 Estado de validación
-
-- `npm run build`: compilación correcta.
-- `npm test`: la configuración existe, pero actualmente no hay archivos de prueba `*.spec.ts` o `*.test.ts`.
-- El build puede mostrar advertencias de presupuesto CSS o dependencias CommonJS sin impedir la generación de la aplicación.
 
 ## 📁 Referencias rápidas para revisar el código
 
