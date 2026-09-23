@@ -153,3 +153,7 @@ a {
 .secret-button {
 	cursor: help;
 }
+.quick-access-button{
+	width: 200px;
+	margin: auto;
+}

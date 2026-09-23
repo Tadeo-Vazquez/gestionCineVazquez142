@@ -53,8 +53,15 @@ export class Login {
     this.isAdminMode.set(!this.isAdminMode());
     this.errorMessage.set(null);
     this.loginForm.patchValue({
-      email: this.isAdminMode() ? 'tadeovazquez002@gmail.com' : '',
+      email: '',
       password: ''
+    });
+  }
+
+  onQuickAccess() {
+    this.loginForm.patchValue({
+      email: this.isAdminMode() ? 'tadeovazquez002@gmail.com' : 'tadeovazquez2006@gmail.com',
+      password: 'hola123'
     });
   }
 
