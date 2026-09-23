@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
+import { authAdminGuard } from './core/guards/auth-admin-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { PeliculasHome } from './features/peliculas/peliculas-home/peliculas-home';
 import { PeliculasDetalle } from './features/peliculas/peliculas-detalle/peliculas-detalle';
@@ -68,7 +69,7 @@ export const routes: Routes = [
 	},
 	{
 		// El área administrativa exige autenticación y el rol admin.
-		path: 'admin', canActivate: [authGuard, roleGuard], data: { roles: ['admin'] }, children: [
+		path: 'admin', canActivate: [authAdminGuard], children: [
 			{ path: '', component: Dashboard },
 			{ path: 'peliculas', component: GestionPeliculas },
 			{ path: 'funciones', component: GestionFunciones },

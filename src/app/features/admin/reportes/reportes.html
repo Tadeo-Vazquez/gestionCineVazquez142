@@ -1,3 +1,93 @@
-<section class="admin-heading"><p class="eyebrow">Administración / Ventas</p><h1>Reportes</h1><p>Consulta la facturación diaria y el volumen de entradas vendidas.</p><app-admin-nav /></section>
-<section class="admin-form"><div class="section-heading"><h2>Período</h2><div class="quick-time"><button type="button" (click)="periodo(0)">Hoy</button><button type="button" (click)="periodo(7)">7 días</button><button type="button" (click)="periodo(30)">30 días</button></div></div><div class="form-grid"><label>Desde<input name="desde" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="desdeInput" (input)="formatearFecha('desde', $event)" /></label><label>Hasta<input name="hasta" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="hastaInput" (input)="formatearFecha('hasta', $event)" /></label></div><div class="form-actions"><button type="button" (click)="consultar()">Consultar</button><span><button type="button" class="secondary" (click)="exportarPdf()">Exportar PDF</button> <button type="button" class="secondary" (click)="exportarExcel()">Exportar Excel</button></span></div></section>
-@if (error()) {<p class="status status-error">{{ error() }}</p>} @if (cargando()) {<p class="status">Generando reporte...</p>} @else {<div class="kpi-grid"><div class="kpi-card"><p class="kpi-label">Entradas vendidas</p><p class="kpi-value">{{ total('entradasVendidas') }}</p></div><div class="kpi-card"><p class="kpi-label">Facturación total</p><p class="kpi-value">${{ total('facturacionTotal') | number: '1.0-0' }}</p></div></div><section class="catalogue"><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Entradas</th><th>Fact. entradas</th><th>Fact. Candy Bar</th><th>Total</th></tr></thead><tbody>@for (fila of reportes(); track fila.fecha) {<tr><td>{{ fila.fecha }}</td><td>{{ fila.entradasVendidas }}</td><td>${{ fila.facturacionEntradas | number: '1.0-0' }}</td><td>${{ fila.facturacionCandy | number: '1.0-0' }}</td><td><strong>${{ fila.facturacionTotal | number: '1.0-0' }}</strong></td></tr>} @empty {<tr><td colspan="5">No hay ventas en el período seleccionado.</td></tr>}</tbody></table></div></section>}
+<app-admin-heading
+  eyebrow="Administración / Ventas"
+  title="Reportes"
+  description="Consulta la facturación diaria y el volumen de entradas vendidas."
+/>
+
+<section class="admin-form">
+  <div class="section-heading">
+    <h2>Período</h2>
+    <div class="quick-time">
+      <button type="button" (click)="periodo(0)">Hoy</button>
+      <button type="button" (click)="periodo(7)">7 días</button>
+      <button type="button" (click)="periodo(30)">30 días</button>
+    </div>
+  </div>
+  <div class="form-grid">
+    <label>
+      Desde
+      <input
+        name="desde"
+        type="text"
+        placeholder="DD / MM / AAAA"
+        [(ngModel)]="desdeInput"
+        (input)="formatearFecha('desde', $event)" />
+    </label>
+    <label>
+      Hasta
+      <input
+        name="hasta"
+        type="text"
+        placeholder="DD / MM / AAAA"
+        [(ngModel)]="hastaInput"
+        (input)="formatearFecha('hasta', $event)" />
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="button" (click)="consultar()">Consultar</button>
+    <span>
+      <button type="button" class="secondary" (click)="exportarPdf()">Exportar PDF</button>
+      <button type="button" class="secondary" (click)="exportarExcel()">Exportar Excel</button>
+    </span>
+  </div>
+</section>
+
+@if (error()) {
+  <p class="status status-error">{{ error() }}</p>
+}
+@if (cargando()) {
+  <p class="status">Generando reporte...</p>
+} @else {
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <p class="kpi-label">Entradas vendidas</p>
+      <p class="kpi-value">{{ total('entradasVendidas') }}</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Facturación total</p>
+      <p class="kpi-value">${{ total('facturacionTotal') | number: '1.0-0' }}</p>
+    </div>
+  </div>
+  <section class="catalogue">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Entradas</th>
+            <th>Fact. entradas</th>
+            <th>Fact. Candy Bar</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of reportes(); track fila.fecha) {
+            <tr>
+              <td>{{ fila.fecha }}</td>
+              <td>{{ fila.entradasVendidas }}</td>
+              <td>${{ fila.facturacionEntradas | number: '1.0-0' }}</td>
+              <td>${{ fila.facturacionCandy | number: '1.0-0' }}</td>
+              <td>
+                <strong>${{ fila.facturacionTotal | number: '1.0-0' }}</strong>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No hay ventas en el período seleccionado.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

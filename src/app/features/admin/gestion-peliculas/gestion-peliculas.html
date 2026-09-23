@@ -1,10 +1,52 @@
-<section class="admin-heading">
-	<p class="eyebrow">Administración / Catálogo</p>
-	<h1>Gestión de películas</h1>
-	<p>Publica títulos, define si están en cartelera o próximos y controla su visibilidad.</p>
-	<app-admin-nav />
-</section>
+<app-admin-heading eyebrow="Administración" title="Gestión de películas" description="Publica títulos, define si están en cartelera o próximos y controla su visibilidad." />
 
+@if (vista() === 'menu') {
+	<section class="peliculas-menu" aria-label="Opciones de gestión de películas">
+		<button type="button" class="peliculas-menu-button" (click)="mostrarVista('crear')">
+			<strong>Nueva película</strong>
+			<span>Registrar una película en el catálogo</span>
+		</button>
+		<button type="button" class="peliculas-menu-button" (click)="mostrarVista('ver')">
+			<strong>Ver películas registradas</strong>
+			<span>Consultar, editar o eliminar películas</span>
+		</button>
+	</section>
+	@if (rankingVentas().length) {
+		<aside class="ranking-note">
+			<strong>Top 3 Mas vendidas</strong>
+			<div class="ranking-list">
+				@for (fila of rankingVentas(); track fila.pelicula_id) {
+					<div class="ranking-item">
+						<span>{{ fila.titulo }} ({{ fila.entradas }} entradas)</span>
+						<span class="featured-toggle">
+							<span>Destacada</span>
+							<label class="switch" [attr.aria-label]="estaDestacada(fila.pelicula_id) ? 'Quitar de destacadas' : 'Marcar como destacada'">
+								<input
+									class="switch-input"
+									type="checkbox"
+									[checked]="estaDestacada(fila.pelicula_id)"
+									[disabled]="actualizandoDestacada() === fila.pelicula_id"
+									(change)="alternarDestacada(fila.pelicula_id, $any($event.target).checked)">
+								<span class="switch-slider" aria-hidden="true"></span>
+							</label>
+						</span>
+					</div>
+				}
+			</div>
+		</aside>
+	}
+}
+<app-confirm-dialog
+	[visible]="confirmandoEliminacion()"
+	title="Eliminar película"
+	[message]="'¿Eliminar ' + (peliculaPendienteNombre() || 'esta película') + '? Esta acción no se puede deshacer.'"
+	(confirmed)="confirmarEliminacion()"
+	(cancelled)="cancelarEliminacion()" />
+
+@if (vista() === 'crear') {
+	<div class="view-toolbar">
+		<button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button>
+	</div>
 <form class="admin-form" (ngSubmit)="guardar()">
 	<div class="form-title">
 		<h2>{{ editandoId ? 'Editar película' : 'Nueva película' }}</h2>
@@ -50,23 +92,14 @@
 		@if (editandoId) { <button type="button" class="secondary" (click)="cancelar()">Cancelar</button> }
 	</div>
 </form>
+}
 
 @if (error()) { <p class="status status-error">{{ error() }}</p> }
 
-@if (rankingVentas().length) {
-	<div class="kpi-grid">
-		<div class="kpi-card full-field">
-			<p class="kpi-label">Top 3 por entradas vendidas</p>
-			<p class="kpi-sub">
-				@for (fila of rankingVentas(); track fila.pelicula_id) {
-					{{ fila.titulo }} ({{ fila.entradas }}) ·
-				}
-			</p>
-			<button type="button" class="secondary" (click)="marcarMasVendidas()">Marcar como destacadas</button>
-		</div>
+@if (vista() === 'ver') {
+	<div class="view-toolbar">
+		<button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button>
 	</div>
-}
-
 <section class="catalogue">
 	<div class="section-heading"><h2>Películas registradas</h2><span>{{ peliculas().length }} títulos</span></div>
 	@if (cargando()) {
@@ -82,7 +115,7 @@
 							<td><span class="state" [class]="'state-' + pelicula.estado">{{ pelicula.estado }}</span></td>
 							<td>{{ pelicula.fecha_estreno }}</td>
 							<td>{{ pelicula.visible ? 'Sí' : 'No' }}</td>
-							<td>{{ pelicula.destacada ? '⭐' : '—' }}</td>
+							<td>{{ pelicula.destacada ? 'Sí' : 'No' }}</td>
 							<td class="actions-cell">
 								<button class="edit-button" type="button" (click)="editar(pelicula)">Editar</button>
 								<button class="danger" type="button" (click)="eliminar(pelicula)">Eliminar</button>
@@ -101,4 +134,5 @@
 		</nav>
 	}
 </section>
+}
 

@@ -1,1 +1,154 @@
 .layout-note { color: #637177; font-size: .85rem; }
+
+.kpi-grid {
+    justify-items: center;
+}
+
+.room-info-card {
+	display: flex;
+	gap: 2rem;
+	align-items: center;
+    justify-content: center;
+	max-width: 580px;
+}
+
+.room-info-copy {
+	min-width: 0;
+        justify-items: center;
+
+}
+
+.room-info-card .kpi-value {
+	margin-bottom: 0;
+}
+
+.room-info-card .kpi-value span {
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: #637177;
+}
+
+.room-info-card .kpi-sub {
+	max-width: 38rem;
+	margin-bottom: 1rem;
+	text-transform: none;
+}
+
+.room-details {
+	display: grid;
+    justify-items: center;
+	gap: 0.55rem;
+	margin: 0;
+	padding: 0;
+	color: #536268;
+	font-size: 0.88rem;
+	list-style: none;
+}
+
+.room-details li {
+	position: relative;
+	padding-left: 1.1rem;
+    margin-left: -15px;
+}
+
+
+
+.seat-map {
+	margin: 0;
+	padding: 0.85rem;
+	max-width: 240px;
+	justify-self: end;
+	border: 1px solid #d8d8cf;
+	background: #f5f2eb;
+}
+
+.seat-map-trigger {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: zoom-in;
+}
+
+.seat-map-trigger img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 12px;
+}
+
+.seat-map-trigger:focus-visible {
+	outline: 3px solid #37cdfb;
+	outline-offset: 3px;
+}
+
+.seat-map figcaption {
+	margin-top: 0.65rem;
+	color: #637177;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+.seat-map-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: grid;
+	place-items: center;
+	padding: 1.5rem;
+	background: rgb(0 19 67 / 78%);
+}
+
+.seat-map-dialog {
+	position: relative;
+	max-width: min(900px, 92vw);
+	max-height: 90vh;
+	padding: 1rem;
+	background: #f5f2eb;
+	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
+}
+
+.seat-map-dialog img {
+	display: block;
+	max-width: 100%;
+	max-height: calc(90vh - 2rem);
+	width: auto;
+	height: auto;
+}
+
+.seat-map-close {
+	position: absolute;
+	top: 0.35rem;
+	right: 0.35rem;
+	z-index: 1;
+	width: 2rem;
+	height: 2rem;
+	border: 0;
+	border-radius: 50%;
+	background: #18252b;
+	color: #fff;
+	font-size: 1.35rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.seat-map-close:focus-visible {
+	outline: 3px solid #37cdfb;
+	outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+	.room-info-card {
+		grid-template-columns: 1fr;
+		gap: 1.25rem;
+	}
+
+	.seat-map {
+		max-width: 420px;
+		justify-self: start;
+	}
+}

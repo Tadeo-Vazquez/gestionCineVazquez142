@@ -5,6 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { CompraService } from '../../../core/services/compra';
+import { Auth } from '../../../core/services/auth';
+import { OrdenService } from '../../../core/services/orden';
 
 @Component({
 	imports: [DecimalPipe, FormsModule, RouterLink],
@@ -22,6 +24,8 @@ export class CandyCheckout {
 	readonly total = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
 
 	private readonly compraService = inject(CompraService);
+	private readonly auth = inject(Auth);
+	private readonly ordenService = inject(OrdenService);
 	private readonly router = inject(Router);
 
 	actualizarComprador(campo: keyof DatosComprador, valor: string): void {
@@ -49,8 +53,23 @@ export class CandyCheckout {
 
 		this.confirmando.set(true);
 		this.error.set('');
-		this.compraService.guardarCompraCandy(this.productos(), comprador, this.metodoPago());
-		this.candyBar.limpiarCarrito();
-		await this.router.navigate(['/candy-bar/confirmada']);
+		try {
+			const user = await this.auth.getUser();
+			if (user) {
+				await this.ordenService.registrarVentaCandy(
+					user.id,
+					this.productos(),
+					comprador,
+					this.metodoPago(),
+					this.total(),
+				);
+			}
+			this.compraService.guardarCompraCandy(this.productos(), comprador, this.metodoPago());
+			this.candyBar.limpiarCarrito();
+			await this.router.navigate(['/candy-bar/confirmada']);
+		} catch (error) {
+			this.error.set(error instanceof Error ? error.message : 'No se pudo confirmar la compra.');
+			this.confirmando.set(false);
+		}
 	}
 }

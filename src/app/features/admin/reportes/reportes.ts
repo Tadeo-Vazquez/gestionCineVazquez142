@@ -1,12 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { ReporteDiario, ReporteService } from '../../../core/services/reporte';
 import { convertirFecha, formatearFecha } from '../../../shared/utils/fecha-format';
 
 @Component({
-  imports: [FormsModule, DecimalPipe, AdminNav],
+  imports: [FormsModule, DecimalPipe, AdminHeading],
   selector: 'app-reportes',
   styleUrls: ['../../../shared/admin/admin-shared.css', './reportes.css'],
   templateUrl: './reportes.html',

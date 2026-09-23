@@ -1,38 +1,7 @@
 /* Estilos compartidos para el backoffice de administración. */
 
-.admin-heading {
-	max-width: 1180px;
-	width: 100%;
-	box-sizing: border-box;
-	margin: 0 auto 1.75rem;
-	padding-top: 1.25rem;
-}
-
-.eyebrow {
-	margin: 0 0 0.5rem;
-	background: linear-gradient(90deg, #37cdfb, #cbd4d4);
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	font-size: 0.75rem;
-	font-weight: 800;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-}
-
 h1, h2, h3 {
 	margin: 0;
-}
-
-.admin-heading h1 {
-	font-size: clamp(1.8rem, 3vw, 2.65rem);
-	line-height: 1.1;
-}
-
-.admin-heading p:last-child {
-	max-width: 700px;
-	margin-bottom: 0;
-	color: #637177;
-	line-height: 1.55;
 }
 
 /* Tarjetas KPI */
@@ -75,6 +44,58 @@ h1, h2, h3 {
 	color: #637177;
 	font-size: 0.78rem;
 	text-transform: uppercase;
+}
+
+.admin-options-menu {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 1.5rem auto;
+}
+
+.admin-options-button {
+	display: grid;
+	align-content: center;
+	gap: 0.5rem;
+	min-height: 150px;
+	padding: 1.5rem;
+	border: 1px solid #d8d8cf;
+	border-radius: 4px;
+	background: #fffdf8;
+	color: #18252b;
+	text-align: left;
+}
+
+.admin-options-button strong {
+	font-size: 1.2rem;
+}
+
+.admin-options-button span {
+	color: #637177;
+	font-size: 0.85rem;
+	font-weight: 500;
+}
+
+.admin-options-button:hover:not(:disabled) {
+	border-color: #18252b;
+	background: #18252b;
+	color: #fff;
+	transform: translateY(-2px);
+}
+
+.admin-options-button:hover:not(:disabled) span {
+	color: #fff;
+}
+
+.admin-view-toolbar {
+	display: flex;
+	max-width: 1180px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 1.25rem auto 1rem;
 }
 
 a:visited , a{
@@ -448,15 +469,15 @@ td small {
 }
 
 @media (max-width: 650px) {
-	.admin-heading {
-		padding-top: 0.75rem;
-	}
-
 	.admin-form {
 		padding: 1rem;
 	}
 
 	.kpi-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.admin-options-menu {
 		grid-template-columns: 1fr;
 	}
 

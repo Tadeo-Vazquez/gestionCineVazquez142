@@ -1,3 +1,7 @@
+.kpi-grid {
+    align-items: start;
+}
+
 .dashboard-range {
 	align-items: center;
 }
@@ -60,7 +64,6 @@
     border-radius: 12px;
     box-sizing: border-box; /* Asegura que el padding no incremente el tamaño total */
     text-decoration: none;  /* Quita el subrayado del enlace */
-    color: #ffffff;
     
     transition: background-color 0.2s ease, transform 0.2s ease;
 }

@@ -117,6 +117,15 @@ export class Pelicula {
 		return data as PeliculaModel;
 	}
 
+	async actualizarDestacada(id: string, destacada: boolean): Promise<void> {
+		const { error } = await this.supabase.client
+			.from('peliculas')
+			.update({ destacada })
+			.eq('id', id);
+
+		if (error) throw new Error(error.message);
+	}
+
 	async obtenerGeneros(): Promise<Genero[]> {
 		const { data, error } = await this.supabase.client
 			.from('generos')

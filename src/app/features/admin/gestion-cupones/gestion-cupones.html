@@ -1,9 +1,18 @@
-<section class="admin-heading">
-  <p class="eyebrow">Administración / Promociones</p>
-  <h1>Gestión de cupones</h1>
-  <p>Configura descuentos por primera compra y beneficios dirigidos a mayores de 50 años.</p>
-  <app-admin-nav />
-</section>
+<app-admin-heading eyebrow="Administración" title="Gestión de cupones" description="Configura descuentos por primera compra y beneficios dirigidos a mayores de 50 años." />
+<app-confirm-dialog
+  [visible]="confirmandoEliminacion()"
+  title="Eliminar cupón"
+  [message]="'¿Eliminar ' + (cuponPendienteNombre() || 'este cupón') + '?'"
+  (confirmed)="confirmarEliminacion()"
+  (cancelled)="cancelarEliminacion()" />
+@if (vista() === 'menu') {
+  <section class="admin-options-menu" aria-label="Opciones de gestión de cupones">
+    <button type="button" class="admin-options-button" (click)="mostrarVista('crear')"><strong>Crear cupón</strong><span>Configurar una nueva promoción</span></button>
+    <button type="button" class="admin-options-button" (click)="mostrarVista('ver')"><strong>Ver cupones</strong><span>Consultar, activar o eliminar cupones</span></button>
+  </section>
+}
+@if (vista() === 'crear') {
+<div class="admin-view-toolbar"><button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button></div>
 <form class="admin-form" (ngSubmit)="guardar()">
   <div class="form-title">
     <h2>Nuevo cupón</h2>
@@ -65,12 +74,15 @@
   </div>
   <button type="submit">Crear cupón</button>
 </form>
+}
 @if (mensaje()) {
   <p class="status">{{ mensaje() }}</p>
 }
 @if (error()) {
   <p class="status status-error">{{ error() }}</p>
 }
+@if (vista() === 'ver') {
+<div class="admin-view-toolbar"><button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button></div>
 <section class="catalogue">
   <div class="section-heading">
     <h2>Cupones configurados</h2>
@@ -89,7 +101,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (cupon of cupones(); track cupon.id) {
+        @for (cupon of cuponesVisibles(); track cupon.id) {
           <tr>
             <td>
               <strong>{{ cupon.codigo }}</strong
@@ -124,4 +136,10 @@
       </tbody>
     </table>
   </div>
+  <nav class="pagination" aria-label="Paginación de cupones">
+    <button type="button" class="secondary" (click)="irA(pagina() - 1)" [disabled]="pagina() === 1">Anterior</button>
+    @for (numero of paginas(); track numero) { <button type="button" [class.activo]="pagina() === numero" (click)="irA(numero)">{{ numero }}</button> }
+    <button type="button" class="secondary" (click)="irA(pagina() + 1)" [disabled]="pagina() === totalPaginas()">Siguiente</button>
+  </nav>
 </section>
+}

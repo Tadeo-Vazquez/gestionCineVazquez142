@@ -93,6 +93,33 @@ export class OrdenService {
 		if (error) throw new Error(`No se pudo registrar la venta: ${error.message}`);
 	}
 
+	async registrarVentaCandy(
+		userId: string,
+		productos: ProductoCompra[],
+		comprador: DatosComprador,
+		metodoPago: 'tarjeta' | 'transferencia',
+		montoTotal: number,
+	): Promise<void> {
+		const { error } = await this.supabase
+			.from('ventas')
+			.insert({
+				orden_id: crypto.randomUUID(),
+				user_id: userId,
+				funcion_id: null,
+				pelicula_id: null,
+				entradas_vendidas: 0,
+				butacas: [],
+				productos,
+				comprador,
+				metodo_pago: metodoPago,
+				monto_entradas: 0,
+				monto_candy: montoTotal,
+				monto_total: montoTotal,
+			});
+
+		if (error) throw new Error(`No se pudo registrar la venta de Candy Bar: ${error.message}`);
+	}
+
 	private obtenerDeSesion(): OrdenPendienteSesion | null {
 		const guardada = sessionStorage.getItem(this.clave);
 		if (!guardada) return null;

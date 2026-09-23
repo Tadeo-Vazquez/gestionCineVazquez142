@@ -1,9 +1,22 @@
-<section class="admin-heading">
-  <p class="eyebrow">Administración / Candy Bar</p>
-  <h1>Gestión de productos</h1>
-  <p>Administra productos por categoría y combos especiales con precio fijo.</p>
-  <app-admin-nav />
-</section>
+<app-admin-heading eyebrow="Administración" title="Gestión de productos" description="Administra productos por categoría y combos especiales con precio fijo." />
+@if (vista() === 'menu') {
+  <section class="admin-options-menu" aria-label="Opciones de gestión del Candy Bar">
+    <button type="button" class="admin-options-button" (click)="mostrarVista('crear')">
+      <strong>Nuevo producto o combo</strong><span>Agregar productos individuales o combos especiales</span>
+    </button>
+    <button type="button" class="admin-options-button" (click)="mostrarVista('ver')">
+      <strong>Ver productos o combos</strong><span>Consultar y eliminar elementos del catálogo</span>
+    </button>
+  </section>
+}
+<app-confirm-dialog
+  [visible]="confirmandoEliminacion()"
+  title="Eliminar elemento"
+  [message]="'¿Eliminar ' + (elementoPendienteNombre() || 'este elemento') + '?'"
+  (confirmed)="confirmarEliminacion()"
+  (cancelled)="cancelarEliminacion()" />
+@if (vista() !== 'menu') {
+<div class="admin-view-toolbar"><button type="button" class="secondary" (click)="volverAlMenu()">← Volver al menu de opciones</button></div>
 <div class="section-tabs">
   <button
     type="button"
@@ -26,6 +39,7 @@
   <p class="status status-error">{{ error() }}</p>
 }
 @if (pestana() === 'productos') {
+@if (vista() === 'crear') {
   <form class="admin-form" (ngSubmit)="guardarProducto()">
     <h2>Nuevo producto</h2>
     <div class="form-grid">
@@ -48,6 +62,8 @@
     </div>
     <button type="submit">Crear producto</button>
   </form>
+}
+@if (vista() === 'ver') {
   <section class="catalogue">
     <div class="table-wrap">
       <table>
@@ -60,7 +76,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (producto of productos(); track producto.id) {
+          @for (producto of productosVisibles(); track producto.id) {
             <tr>
               <td>{{ producto.nombre }}</td>
               <td>
@@ -77,8 +93,15 @@
         </tbody>
       </table>
     </div>
+    <nav class="pagination" aria-label="Paginación de productos">
+      <button type="button" class="secondary" (click)="irAProducto(paginaProductos() - 1)" [disabled]="paginaProductos() === 1">Anterior</button>
+      @for (numero of paginasProductos(); track numero) { <button type="button" [class.activo]="paginaProductos() === numero" (click)="irAProducto(numero)">{{ numero }}</button> }
+      <button type="button" class="secondary" (click)="irAProducto(paginaProductos() + 1)" [disabled]="paginaProductos() === totalPaginasProductos()">Siguiente</button>
+    </nav>
   </section>
+}
 } @else {
+@if (vista() === 'crear') {
   <form class="admin-form" (ngSubmit)="guardarCombo()">
     <h2>Nuevo combo especial</h2>
     <div class="form-grid">
@@ -101,6 +124,8 @@
     </div>
     <button type="submit">Crear combo</button>
   </form>
+}
+@if (vista() === 'ver') {
   <section class="catalogue">
     <div class="table-wrap">
       <table>
@@ -113,7 +138,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (combo of combos(); track combo.id) {
+          @for (combo of combosVisibles(); track combo.id) {
             <tr>
               <td>{{ combo.nombre }}</td>
               <td>{{ combo.descripcion }}</td>
@@ -128,5 +153,13 @@
         </tbody>
       </table>
     </div>
+    <nav class="pagination" aria-label="Paginación de combos">
+      <button type="button" class="secondary" (click)="irACombo(paginaCombos() - 1)" [disabled]="paginaCombos() === 1">Anterior</button>
+      @for (numero of paginasCombos(); track numero) { <button type="button" [class.activo]="paginaCombos() === numero" (click)="irACombo(numero)">{{ numero }}</button> }
+      <button type="button" class="secondary" (click)="irACombo(paginaCombos() + 1)" [disabled]="paginaCombos() === totalPaginasCombos()">Siguiente</button>
+    </nav>
   </section>
+}
+
+}
 }

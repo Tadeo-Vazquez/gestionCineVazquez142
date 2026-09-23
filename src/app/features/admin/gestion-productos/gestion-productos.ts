@@ -1,31 +1,52 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
+import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [FormsModule, AdminNav],
+  imports: [FormsModule, AdminHeading, ConfirmDialog],
   selector: 'app-gestion-productos',
   styleUrls: ['../../../shared/admin/admin-shared.css', './gestion-productos.css'],
   templateUrl: './gestion-productos.html',
 })
 export class GestionProductos implements OnInit {
+  readonly vista = signal<'menu' | 'crear' | 'ver'>('menu');
   readonly productos = signal<CandyProducto[]>([]);
   readonly combos = signal<CandyCombo[]>([]);
   readonly pestana = signal<'productos' | 'combos'>('productos');
+  readonly paginaProductos = signal(1);
+  readonly paginaCombos = signal(1);
+  readonly elementosPorPagina = 8;
+  readonly productosVisibles = computed(() => this.productos().slice((this.paginaProductos() - 1) * this.elementosPorPagina, this.paginaProductos() * this.elementosPorPagina));
+  readonly combosVisibles = computed(() => this.combos().slice((this.paginaCombos() - 1) * this.elementosPorPagina, this.paginaCombos() * this.elementosPorPagina));
+  readonly totalPaginasProductos = computed(() => Math.max(1, Math.ceil(this.productos().length / this.elementosPorPagina)));
+  readonly totalPaginasCombos = computed(() => Math.max(1, Math.ceil(this.combos().length / this.elementosPorPagina)));
+  readonly paginasProductos = computed(() => Array.from({ length: this.totalPaginasProductos() }, (_, i) => i + 1));
+  readonly paginasCombos = computed(() => Array.from({ length: this.totalPaginasCombos() }, (_, i) => i + 1));
+  mostrarVista(vista: 'menu' | 'crear' | 'ver'): void { this.vista.set(vista); }
+  volverAlMenu(): void { this.vista.set('menu'); }
   seleccionarPestana(valor: 'productos' | 'combos'): void { this.pestana.set(valor); }
+  irAProducto(pagina: number): void { this.paginaProductos.set(Math.min(Math.max(1, pagina), this.totalPaginasProductos())); }
+  irACombo(pagina: number): void { this.paginaCombos.set(Math.min(Math.max(1, pagina), this.totalPaginasCombos())); }
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly confirmandoEliminacion = signal(false);
+  readonly elementoPendienteNombre = signal('');
+  private accionEliminacion: (() => Promise<void>) | null = null;
   producto: Omit<CandyProducto, 'id'> = { nombre: '', categoria: 'Pochoclos', precio: 0, imagen_url: null };
   combo: Omit<CandyCombo, 'id'> = { nombre: '', descripcion: '', precio_combo: 0, destacado: false };
 
   constructor(private readonly candy: CandyBarService) {}
 
   ngOnInit(): void { this.cargar(); }
-  cargar(): void { this.candy.cargarCatalogo(true).then(() => { this.productos.set(this.candy.productos()); this.combos.set(this.candy.combos()); }, () => this.error.set('No se pudo cargar el catálogo.')); }
+  cargar(): void { this.candy.cargarCatalogo(true).then(() => { this.productos.set(this.candy.productos()); this.combos.set(this.candy.combos()); this.irAProducto(1); this.irACombo(1); }, () => this.error.set('No se pudo cargar el catálogo.')); }
   guardarProducto(): void { this.candy.crearProducto(this.producto).then(() => { this.mensaje.set('Producto creado.'); this.producto = { nombre: '', categoria: 'Pochoclos', precio: 0, imagen_url: null }; this.cargar(); }, (e: Error) => this.error.set(e.message)); }
   guardarCombo(): void { this.candy.crearCombo(this.combo).then(() => { this.mensaje.set('Combo creado.'); this.combo = { nombre: '', descripcion: '', precio_combo: 0, destacado: false }; this.cargar(); }, (e: Error) => this.error.set(e.message)); }
-  eliminarProducto(producto: CandyProducto): void { if (!confirm(`¿Eliminar ${producto.nombre}?`)) return; this.candy.eliminarProducto(producto.id).then(() => this.cargar(), () => this.error.set('No se pudo eliminar el producto.')); }
-  eliminarCombo(combo: CandyCombo): void { if (!confirm(`¿Eliminar ${combo.nombre}?`)) return; this.candy.eliminarCombo(combo.id).then(() => this.cargar(), () => this.error.set('No se pudo eliminar el combo.')); }
+  eliminarProducto(producto: CandyProducto): void { this.abrirConfirmacion(producto.nombre, () => this.candy.eliminarProducto(producto.id)); }
+  eliminarCombo(combo: CandyCombo): void { this.abrirConfirmacion(combo.nombre, () => this.candy.eliminarCombo(combo.id)); }
+  private abrirConfirmacion(nombre: string, accion: () => Promise<void>): void { this.elementoPendienteNombre.set(nombre); this.accionEliminacion = accion; this.confirmandoEliminacion.set(true); }
+  cancelarEliminacion(): void { this.accionEliminacion = null; this.elementoPendienteNombre.set(''); this.confirmandoEliminacion.set(false); }
+  confirmarEliminacion(): void { const accion = this.accionEliminacion; this.cancelarEliminacion(); if (!accion) return; accion().then(() => this.cargar(), () => this.error.set('No se pudo eliminar el elemento.')); }
 }

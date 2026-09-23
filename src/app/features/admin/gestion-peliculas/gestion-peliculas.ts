@@ -1,19 +1,22 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { AuditoriaService } from '../../../core/services/auditoria';
 import { EstadoPelicula, Genero, Pelicula } from '../../../core/models/pelicula.interface';
 import { PeliculaDraft, PeliculaService } from '../../../core/services/pelicula';
+import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 
 const RESTRICCIONES = ['ATP', '+13', '+18'] as const;
+type VistaPeliculas = 'menu' | 'crear' | 'ver';
 
 @Component({
-  imports: [FormsModule, AdminNav],
+  imports: [FormsModule, AdminHeading, ConfirmDialog],
   selector: 'app-gestion-peliculas',
   styleUrls: ['../../../shared/admin/admin-shared.css', './gestion-peliculas.css'],
   templateUrl: './gestion-peliculas.html',
 })
 export class GestionPeliculas implements OnInit {
+  readonly vista = signal<VistaPeliculas>('menu');
   readonly peliculas = signal<Pelicula[]>([]);
   readonly pagina = signal(1);
   readonly elementosPorPagina = 8;
@@ -28,6 +31,10 @@ export class GestionPeliculas implements OnInit {
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly confirmandoEliminacion = signal(false);
+  readonly peliculaPendienteNombre = signal('');
+  private peliculaPendiente: Pelicula | null = null;
+  readonly actualizandoDestacada = signal<string | null>(null);
   readonly rankingVentas = signal<{ pelicula_id: string; titulo: string; entradas: number }[]>([]);
   readonly estados: EstadoPelicula[] = ['cartelera', 'proximamente', 'finalizada'];
   readonly restricciones = RESTRICCIONES;
@@ -74,6 +81,16 @@ export class GestionPeliculas implements OnInit {
     this.pagina.set(Math.min(Math.max(1, pagina), this.totalPaginas()));
   }
 
+  mostrarVista(vista: VistaPeliculas): void {
+    this.vista.set(vista);
+    if (vista !== 'crear') this.editandoId = null;
+  }
+
+  volverAlMenu(): void {
+    this.vista.set('menu');
+    this.editandoId = null;
+  }
+
   paginaAnterior(): void {
     this.irA(this.pagina() - 1);
   }
@@ -82,7 +99,33 @@ export class GestionPeliculas implements OnInit {
     this.irA(this.pagina() + 1);
   }
 
+  estaDestacada(peliculaId: string): boolean {
+    return this.peliculas().find((pelicula) => pelicula.id === peliculaId)?.destacada ?? false;
+  }
+
+  async alternarDestacada(peliculaId: string, destacada: boolean): Promise<void> {
+    this.actualizandoDestacada.set(peliculaId);
+    this.error.set('');
+
+    try {
+      await this.peliculaService.actualizarDestacada(peliculaId, destacada);
+      this.peliculas.update((peliculas) => peliculas.map((pelicula) =>
+        pelicula.id === peliculaId ? { ...pelicula, destacada } : pelicula,
+      ));
+      this.mensaje.set(destacada ? 'Película marcada como destacada.' : 'Película quitada de destacadas.');
+      await this.auditoria.registrar(
+        destacada ? 'Película marcada como destacada' : 'Película quitada de destacadas',
+        peliculaId,
+      );
+    } catch {
+      this.error.set('No se pudo actualizar el estado destacado.');
+    } finally {
+      this.actualizandoDestacada.set(null);
+    }
+  }
+
   editar(pelicula: Pelicula): void {
+    this.vista.set('ver');
     this.editandoId = pelicula.id;
     this.formulario = { ...pelicula };
     this.generosSeleccionados = (pelicula.generos ?? []).map((genero) => genero.id);
@@ -123,7 +166,21 @@ export class GestionPeliculas implements OnInit {
   }
 
   async eliminar(pelicula: Pelicula): Promise<void> {
-    if (!confirm(`¿Eliminar "${pelicula.titulo}"? Esta acción no se puede deshacer.`)) return;
+    this.peliculaPendiente = pelicula;
+    this.peliculaPendienteNombre.set(pelicula.titulo);
+    this.confirmandoEliminacion.set(true);
+  }
+
+  cancelarEliminacion(): void {
+    this.peliculaPendiente = null;
+    this.peliculaPendienteNombre.set('');
+    this.confirmandoEliminacion.set(false);
+  }
+
+  async confirmarEliminacion(): Promise<void> {
+    const pelicula = this.peliculaPendiente;
+    this.cancelarEliminacion();
+    if (!pelicula) return;
     try {
       await this.peliculaService.eliminar(pelicula.id);
       await this.auditoria.registrar('Eliminación de película', pelicula.titulo);
@@ -134,12 +191,5 @@ export class GestionPeliculas implements OnInit {
     }
   }
 
-  async marcarMasVendidas(): Promise<void> {
-    const top3 = this.rankingVentas().slice(0, 3).map((fila) => fila.pelicula_id);
-    await this.peliculaService.marcarDestacadas(top3);
-    await this.auditoria.registrar('Actualización de destacadas', `Top 3 por ventas`);
-    this.mensaje.set('Se marcaron las 3 películas más vendidas como destacadas.');
-    this.cargar();
-  }
 }
 

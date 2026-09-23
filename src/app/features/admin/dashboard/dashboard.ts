@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { AccesoRapido } from '../../../core/models/acceso-rapido.interface';
 import { AccesoRapidoService } from '../../../core/services/acceso-rapido';
 import { CandyBarService } from '../../../core/services/candy-bar';
@@ -11,7 +11,7 @@ import { ReporteService } from '../../../core/services/reporte';
 type Rango = 'semana' | 'mes';
 
 @Component({
-  imports: [AdminNav, RouterLink, DecimalPipe],
+  imports: [AdminHeading, RouterLink, DecimalPipe],
   selector: 'app-dashboard',
   styleUrls: ['../../../shared/admin/admin-shared.css', './dashboard.css'],
   templateUrl: './dashboard.html',

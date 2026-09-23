@@ -1,18 +1,23 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { AuditoriaService, LogActividad } from '../../../core/services/auditoria';
 import { convertirFecha, formatearFecha } from '../../../shared/utils/fecha-format';
 
 @Component({
-  imports: [FormsModule, AdminNav, DatePipe],
+  imports: [FormsModule, AdminHeading, DatePipe],
   selector: 'app-auditoria',
   styleUrls: ['../../../shared/admin/admin-shared.css', './auditoria.css'],
   templateUrl: './auditoria.html',
 })
 export class Auditoria implements OnInit {
   readonly registros = signal<LogActividad[]>([]);
+  readonly pagina = signal(1);
+  readonly elementosPorPagina = 10;
+  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.registros().length / this.elementosPorPagina)));
+  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
+  readonly registrosVisibles = computed(() => this.registros().slice((this.pagina() - 1) * this.elementosPorPagina, this.pagina() * this.elementosPorPagina));
   readonly cargando = signal(false);
   readonly error = signal('');
   fechaDesde = '';
@@ -27,8 +32,9 @@ export class Auditoria implements OnInit {
     this.fechaDesde = convertirFecha(this.fechaDesdeInput) ?? '';
     this.fechaHasta = convertirFecha(this.fechaHastaInput) ?? '';
     this.cargando.set(true);
-    this.auditoria.listar({ desde: this.fechaDesde || undefined, hasta: this.fechaHasta ? `${this.fechaHasta}T23:59:59` : undefined, usuario: this.usuario || undefined, accion: this.accion || undefined }).then((datos) => this.registros.set(datos), () => this.error.set('No se pudo cargar el log de actividad.')).finally(() => this.cargando.set(false));
+    this.auditoria.listar({ desde: this.fechaDesde || undefined, hasta: this.fechaHasta ? `${this.fechaHasta}T23:59:59` : undefined, usuario: this.usuario || undefined, accion: this.accion || undefined }).then((datos) => { this.registros.set(datos); this.pagina.set(1); }, () => this.error.set('No se pudo cargar el log de actividad.')).finally(() => this.cargando.set(false));
   }
+  irA(pagina: number): void { this.pagina.set(Math.min(Math.max(1, pagina), this.totalPaginas())); }
   formatearFecha(campo: 'desde' | 'hasta', event: Event): void { const value = formatearFecha((event.target as HTMLInputElement).value); if (campo === 'desde') this.fechaDesdeInput = value; else this.fechaHastaInput = value; }
   limpiar(): void { this.fechaDesde = ''; this.fechaHasta = ''; this.fechaDesdeInput = ''; this.fechaHastaInput = ''; this.usuario = ''; this.accion = ''; this.buscar(); }
 }

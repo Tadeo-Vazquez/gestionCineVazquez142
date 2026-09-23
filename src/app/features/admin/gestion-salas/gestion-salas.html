@@ -1,86 +1,145 @@
-<section class="admin-heading">
-  <p class="eyebrow">Administración / Infraestructura</p>
-  <h1>Gestión de salas</h1>
-  <p>Configura la estructura fija de 18 filas físicas, accesibilidad y precio VIP automático.</p>
-  <app-admin-nav />
-</section>
-<div class="kpi-grid">
-  <div class="kpi-card">
-    <p class="kpi-label">Capacidad por sala</p>
-    <p class="kpi-value">518</p>
-    <p class="kpi-sub">18 filas de 28 + 1 fila J-K de 14 butacas</p>
+<app-admin-heading
+  eyebrow="Administración"
+  title="Gestión de salas"
+  description="Configura la estructura fija de 18 filas físicas, accesibilidad y precio VIP automático."
+/>
+@if (vista() === 'menu') {
+  <section class="admin-options-menu" aria-label="Opciones de gestión de salas">
+    <button type="button" class="admin-options-button" (click)="mostrarVista('crear')">
+      <strong>Crear sala</strong><span>Generar una sala con sus butacas</span>
+    </button>
+    <button type="button" class="admin-options-button" (click)="mostrarVista('ver')">
+      <strong>Ver salas registradas</strong><span>Consultar, activar o eliminar salas</span>
+    </button>
+  </section>
+  <div class="kpi-grid">
+    <div class="kpi-card room-info-card">
+      <div class="room-info-copy">
+        <p class="kpi-label">CARACTÉRISTICAS DE LA SALA</p>
+        <p class="kpi-value">518 <span>butacas</span></p>
+        <ul class="room-details">
+          <li><strong>15 filas</strong> de 28 butacas comunes.</li>
+          <li><strong>Fila J-K</strong> con 14 butacas adaptadas.</li>
+          <li><strong>Filas R-S-T</strong> de 28 butacas VIP.</li>
+        </ul>
+      </div>
+      <figure class="seat-map">
+        <button
+          type="button"
+          class="seat-map-trigger"
+          aria-label="Ampliar mapa de distribución de las butacas"
+          (click)="abrirMapa()">
+          <img src="distributacas.png" alt="Mapa de distribución de las butacas de una sala" />
+        </button>
+        <figcaption>Vista del mapa de butacas</figcaption>
+      </figure>
+    </div>
   </div>
-  <div class="kpi-card">
-    <p class="kpi-label">Distribución</p>
-    <p class="kpi-sub">A-I y L-Q estándar · J-K adaptada · R-T VIP</p>
+  @if (mapaAmpliado()) {
+    <div
+      class="seat-map-lightbox"
+      role="presentation"
+      tabindex="-1"
+      (click)="cerrarMapa()"
+      (keydown.escape)="cerrarMapa()">
+      <div
+        class="seat-map-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mapa ampliado de distribución de butacas"
+        (click)="$event.stopPropagation()">
+        <img src="distributacas.png" alt="Mapa ampliado de distribución de las butacas de una sala" />
+      </div>
+    </div>
+  }
+}
+@if (vista() === 'crear') {
+  <div class="admin-view-toolbar">
+    <button type="button" class="secondary" (click)="volverAlMenu()">
+      ← Volver al menu de opciones
+    </button>
   </div>
-</div>
-<form class="admin-form" (ngSubmit)="guardar()">
-  <div class="form-title">
-    <h2>Nueva sala</h2>
-    <span class="badge badge-info">Estándar/VIP: 4 · 20 · 4 | J-K: 2 · 10 · 2</span>
-  </div>
-  <div class="form-grid">
-    <label
-      >Nombre<input
-        name="nombre"
-        [(ngModel)]="formulario.nombre"
-        placeholder="Sala 1"
-        required /></label
-    ><label class="checkbox-label"
-      ><input name="activa" type="checkbox" [(ngModel)]="formulario.activa" /> Sala activa</label
-    >
-  </div>
-  <button type="submit">Crear sala y generar butacas</button>
-</form>
+  <form class="admin-form" (ngSubmit)="guardar()">
+    <div class="form-title">
+      <h2>Nueva sala</h2>
+      <span class="badge badge-info">Estándar/VIP: 4 · 20 · 4 | J-K: 2 · 10 · 2</span>
+    </div>
+    <div class="form-grid">
+      <label
+        >Nombre<input
+          name="nombre"
+          [(ngModel)]="formulario.nombre"
+          placeholder="Sala 1"
+          required /></label
+      ><label class="checkbox-label"
+        ><input name="activa" type="checkbox" [(ngModel)]="formulario.activa" /> Sala activa</label
+      >
+    </div>
+    <button type="submit">Crear sala y generar butacas</button>
+  </form>
+}
 @if (mensaje()) {
   <p class="status">{{ mensaje() }}</p>
 }
 @if (error()) {
   <p class="status status-error">{{ error() }}</p>
 }
-<section class="catalogue">
-  <div class="section-heading">
-    <h2>Salas registradas</h2>
-    <span>{{ salas().length }} salas</span>
+@if (vista() === 'ver') {
+  <div class="admin-view-toolbar">
+    <button type="button" class="secondary" (click)="volverAlMenu()">
+      ← Volver al menu de opciones
+    </button>
   </div>
-  @if (cargando()) {
-    <p class="status">Cargando salas...</p>
-  } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Sala</th>
-            <th>Capacidad</th>
-            <th>Estado</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (sala of salas(); track sala.id) {
-            <tr>
-              <td>
-                <strong>{{ sala.nombre }}</strong>
-              </td>
-              <td>{{ sala.capacidad || capacidadBase }} butacas</td>
-              <td>
-                <span
-                  class="badge"
-                  [class.badge-success]="sala.activa"
-                  [class.badge-neutral]="!sala.activa"
-                  >{{ sala.activa ? 'Activa' : 'Inactiva' }}</span
-                >
-              </td>
-              <td class="actions-cell">
-                <button type="button" class="secondary" (click)="toggle(sala)">
-                  {{ sala.activa ? 'Desactivar' : 'Activar' }}</button
-                ><button type="button" class="danger" (click)="eliminar(sala)">Eliminar</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+  <section class="catalogue">
+    <div class="section-heading">
+      <h2>Salas registradas</h2>
+      <span>{{ salas().length }} salas</span>
     </div>
-  }
-</section>
+    @if (cargando()) {
+      <p class="status">Cargando salas...</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sala</th>
+              <th>Capacidad</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sala of salas(); track sala.id) {
+              <tr>
+                <td>
+                  <strong>{{ sala.nombre }}</strong>
+                </td>
+                <td>{{ sala.capacidad || capacidadBase }} butacas</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge-success]="sala.activa"
+                    [class.badge-neutral]="!sala.activa"
+                    >{{ sala.activa ? 'Activa' : 'Inactiva' }}</span
+                  >
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="secondary" (click)="toggle(sala)">
+                    {{ sala.activa ? 'Desactivar' : 'Activar' }}</button
+                  ><button type="button" class="danger" (click)="eliminar(sala)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+<app-confirm-dialog
+  [visible]="confirmandoEliminacion()"
+  title="Eliminar sala"
+  [message]="'¿Eliminar ' + (salaPendienteNombre() || 'esta sala') + '?'"
+  (confirmed)="confirmarEliminacion()"
+  (cancelled)="cancelarEliminacion()"
+/>

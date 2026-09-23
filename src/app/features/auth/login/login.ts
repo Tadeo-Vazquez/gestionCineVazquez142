@@ -75,7 +75,9 @@ export class Login {
         throw error
       } 
       if (this.isAdminMode()) {
-        const isAdmin = await this.auth.hasRole(['admin']);
+        const user = await this.auth.getUser();
+        const role = user?.app_metadata?.['role'];
+        const isAdmin = typeof role === 'string' && role.trim().toLowerCase() === 'admin';
         if (!isAdmin) {
           await this.auth.signOut();
           this.isAdminMode.set(false);

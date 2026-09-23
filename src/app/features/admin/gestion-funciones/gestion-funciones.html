@@ -1,9 +1,19 @@
-<section class="admin-heading">
-  <p class="eyebrow">Administración / Agenda</p>
-  <h1>Gestión de funciones</h1>
-  <p>Programa horarios, formatos y salas respetando la pausa técnica obligatoria.</p>
-  <app-admin-nav />
-</section>
+<app-admin-heading eyebrow="Administración" title="Gestión de funciones" description="Programa horarios, formatos y salas respetando la pausa técnica obligatoria." />
+<app-confirm-dialog
+  [visible]="confirmandoEliminacion()"
+  title="Eliminar función"
+  [message]="'¿Eliminar la función de ' + (funcionPendienteNombre() || 'esta película') + '?'"
+  (confirmed)="confirmarEliminacion()"
+  (cancelled)="cancelarEliminacion()" />
+@if (procesando()) {
+  <div class="loading-backdrop" role="status" aria-live="polite" aria-label="Procesando funciones">
+    <section class="loading-modal">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <strong>Creando funciones...</strong>
+      <span>Estamos guardando la programación. No cierres esta pantalla.</span>
+    </section>
+  </div>
+}
 @if (vista() === 'menu') {
   <section class="function-menu" aria-label="Opciones de gestión de funciones">
     <button type="button" class="function-menu-button" (click)="mostrarVista('crear')">
@@ -31,13 +41,20 @@
   </div>
   <div class="form-grid">
     <label class="search-field">Película
-      <input name="pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPelicula()" (ngModelChange)="busquedaPelicula.set($event)" autocomplete="off" />
-      @if (busquedaPelicula() && peliculasFiltradas().length) {
-        <div class="search-results">
-          @for (pelicula of peliculasFiltradas(); track pelicula.id) {
-            <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, false, $event)">{{ pelicula.titulo }}</button>
-          }
-        </div>
+      @if (peliculaSeleccionada()) {
+        <span class="selected-movie">
+          <span>{{ peliculaSeleccionada() }}</span>
+          <button type="button" class="clear-selected" aria-label="Borrar película seleccionada" title="Borrar película seleccionada" (click)="$event.preventDefault(); $event.stopPropagation(); limpiarSeleccion()">×</button>
+        </span>
+      } @else {
+        <input name="pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPelicula()" (ngModelChange)="buscarPelicula($event)" autocomplete="off" />
+        @if (busquedaPelicula() && peliculasFiltradas().length) {
+          <div class="search-results">
+            @for (pelicula of peliculasFiltradas(); track pelicula.id) {
+              <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, false, $event)">{{ pelicula.titulo }}</button>
+            }
+          </div>
+        }
       }
     </label>
     <label>Sala
@@ -91,13 +108,20 @@
   </div>
   <div class="form-grid">
     <label class="search-field">Película
-      <input name="patron-pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPeliculaPatron()" (ngModelChange)="busquedaPeliculaPatron.set($event)" autocomplete="off" />
-      @if (busquedaPeliculaPatron() && peliculasFiltradasPatron().length) {
-        <div class="search-results">
-          @for (pelicula of peliculasFiltradasPatron(); track pelicula.id) {
-            <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, true, $event)">{{ pelicula.titulo }}</button>
-          }
-        </div>
+      @if (peliculaSeleccionadaPatron()) {
+        <span class="selected-movie">
+          <span>{{ peliculaSeleccionadaPatron() }}</span>
+          <button type="button" class="clear-selected" aria-label="Borrar película seleccionada" title="Borrar película seleccionada" (click)="$event.preventDefault(); $event.stopPropagation(); limpiarSeleccion(true)">×</button>
+        </span>
+      } @else {
+        <input name="patron-pelicula-busqueda" type="search" placeholder="Buscar película..." [ngModel]="busquedaPeliculaPatron()" (ngModelChange)="buscarPelicula($event, true)" autocomplete="off" />
+        @if (busquedaPeliculaPatron() && peliculasFiltradasPatron().length) {
+          <div class="search-results">
+            @for (pelicula of peliculasFiltradasPatron(); track pelicula.id) {
+              <button type="button" (mousedown)="$event.preventDefault()" (click)="seleccionarPelicula(pelicula, true, $event)">{{ pelicula.titulo }}</button>
+            }
+          </div>
+        }
       }
     </label>
     <label>Hora

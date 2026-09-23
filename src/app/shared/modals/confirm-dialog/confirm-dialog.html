@@ -1,0 +1,12 @@
+@if (visible()) {
+  <div class="confirm-backdrop" role="presentation" (click)="cancelled.emit()">
+    <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message" (click)="$event.stopPropagation()">
+      <h2 id="confirm-title">{{ title() }}</h2>
+      <p id="confirm-message">{{ message() }}</p>
+      <div class="confirm-actions">
+        <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+        <button type="button" class="danger" (click)="confirmed.emit()">Confirmar</button>
+      </div>
+    </section>
+  </div>
+}

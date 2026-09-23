@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.admin-heading {
+  max-width: 1180px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto 1.75rem;
+  padding-top: 1.25rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  background: linear-gradient(90deg, #37cdfb, #cbd4d4);
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-heading h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.65rem);
+  font-weight: 850;
+  line-height: 1.1;
+  color: #18252b;
+  text-wrap: balance;
+}
+
+.admin-heading .description {
+  max-width: 700px;
+  margin: 0.65rem 0 0;
+  color: #637177;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 650px) {
+  .admin-heading {
+    padding-top: 0.75rem;
+  }
+}

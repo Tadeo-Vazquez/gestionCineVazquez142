@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminNav } from '../../../shared/admin/admin-nav';
+import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { FuncionAdmin, FuncionDraft, FuncionService, PatronAsignacion } from '../../../core/services/funcion';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { Pelicula } from '../../../core/models/pelicula.interface';
@@ -9,11 +9,12 @@ import { SalaConCapacidad } from '../../../core/models/sala.interface';
 import { SalaService } from '../../../core/services/sala';
 import { convertirFecha, convertirFechaHora, formatearFecha, formatearFechaHora } from '../../../shared/utils/fecha-format';
 import { MostrarFechaHoraPipe } from '../../../shared/pipes/mostrar-fecha-hora.pipe';
+import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 
 type VistaFunciones = 'menu' | 'crear' | 'patron' | 'ver';
 
 @Component({
-  imports: [FormsModule, AdminNav, DatePipe],
+  imports: [FormsModule, AdminHeading, DatePipe, ConfirmDialog],
   selector: 'app-gestion-funciones',
   styleUrls: ['../../../shared/admin/admin-shared.css', './gestion-funciones.css'],
   templateUrl: './gestion-funciones.html',
@@ -32,8 +33,12 @@ export class GestionFunciones implements OnInit {
   readonly peliculas = signal<Pelicula[]>([]);
   readonly salas = signal<SalaConCapacidad[]>([]);
   readonly cargando = signal(true);
+  readonly procesando = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly confirmandoEliminacion = signal(false);
+  readonly funcionPendienteNombre = signal('');
+  private funcionPendiente: FuncionAdmin | null = null;
   readonly editandoId = signal<string | null>(null);
   readonly peliculasFiltradas = computed(() => {
     const termino = this.busquedaPelicula().trim().toLowerCase();
@@ -49,6 +54,8 @@ export class GestionFunciones implements OnInit {
   formulario: FuncionDraft = this.nuevoFormulario();
   busquedaPelicula = signal('');
   busquedaPeliculaPatron = signal('');
+  peliculaSeleccionada = signal('');
+  peliculaSeleccionadaPatron = signal('');
   horaPatronInput = '18:00';
   fechaHoraInicioInput = '';
   fechaHoraFinInput = '';
@@ -81,11 +88,15 @@ export class GestionFunciones implements OnInit {
   paginaSiguiente(): void { this.irA(this.pagina() + 1); }
 
   mostrarVista(vista: VistaFunciones): void {
+    this.mensaje.set('');
+    this.error.set('');
     this.vista.set(vista);
     if (vista !== 'crear') this.editandoId.set(null);
   }
 
   volverAlMenu(): void {
+    this.mensaje.set('');
+    this.error.set('');
     this.vista.set('menu');
     this.editandoId.set(null);
   }
@@ -101,12 +112,13 @@ export class GestionFunciones implements OnInit {
     }
     const formulario = { ...this.formulario, fecha_hora_inicio: inicio, fecha_hora_fin: fin };
     const operacion = id ? this.funcionService.actualizar(id, formulario) : this.funcionService.crear(formulario);
+    this.procesando.set(true);
     operacion.then(() => {
       this.mensaje.set(id ? 'Función actualizada.' : 'Función creada.');
       this.cancelar();
       if (id) this.vista.set('ver');
       this.cargar();
-    }, (e: Error) => this.error.set(e.message || 'No se pudo guardar la función.'));
+    }, (e: Error) => this.error.set(e.message || 'No se pudo guardar la función.')).finally(() => this.procesando.set(false));
   }
 
   editar(funcion: FuncionAdmin): void {
@@ -118,7 +130,7 @@ export class GestionFunciones implements OnInit {
     this.peliculaEditando = funcion.pelicula_titulo || funcion.pelicula_id;
   }
 
-  cancelar(): void { this.editandoId.set(null); this.formulario = this.nuevoFormulario(); this.fechaHoraInicioInput = ''; this.fechaHoraFinInput = ''; this.peliculaEditando = ''; this.busquedaPelicula.set(''); this.busquedaPeliculaPatron.set(''); }
+  cancelar(): void { this.editandoId.set(null); this.formulario = this.nuevoFormulario(); this.fechaHoraInicioInput = ''; this.fechaHoraFinInput = ''; this.peliculaEditando = ''; this.busquedaPelicula.set(''); this.busquedaPeliculaPatron.set(''); this.peliculaSeleccionada.set(''); this.peliculaSeleccionadaPatron.set(''); }
 
   cerrarEdicion(): void {
     this.cancelar();
@@ -130,10 +142,40 @@ export class GestionFunciones implements OnInit {
     event?.stopPropagation();
     if (patron) {
       this.patron.pelicula_id = pelicula.id;
-      this.busquedaPeliculaPatron.set(pelicula.titulo);
+      this.peliculaSeleccionadaPatron.set(pelicula.titulo);
+      this.busquedaPeliculaPatron.set('');
     } else {
       this.formulario.pelicula_id = pelicula.id;
-      this.busquedaPelicula.set(pelicula.titulo);
+      this.peliculaSeleccionada.set(pelicula.titulo);
+      this.busquedaPelicula.set('');
+    }
+  }
+
+  buscarPelicula(value: string, patron = false): void {
+    if (patron) {
+      this.busquedaPeliculaPatron.set(value);
+      if (value.trim()) {
+        this.patron.pelicula_id = '';
+        this.peliculaSeleccionadaPatron.set('');
+      }
+    } else {
+      this.busquedaPelicula.set(value);
+      if (value.trim()) {
+        this.formulario.pelicula_id = '';
+        this.peliculaSeleccionada.set('');
+      }
+    }
+  }
+
+  limpiarSeleccion(patron = false): void {
+    if (patron) {
+      this.patron.pelicula_id = '';
+      this.peliculaSeleccionadaPatron.set('');
+      this.busquedaPeliculaPatron.set('');
+    } else {
+      this.formulario.pelicula_id = '';
+      this.peliculaSeleccionada.set('');
+      this.busquedaPelicula.set('');
     }
   }
 
@@ -164,9 +206,13 @@ export class GestionFunciones implements OnInit {
   }
 
   eliminar(funcion: FuncionAdmin): void {
-    if (!confirm('¿Eliminar esta función?')) return;
-    this.funcionService.eliminar(funcion.id).then(() => this.cargar(), () => this.error.set('No se pudo eliminar la función.'));
+    this.funcionPendiente = funcion;
+    this.funcionPendienteNombre.set(funcion.pelicula_titulo || 'esta película');
+    this.confirmandoEliminacion.set(true);
   }
+
+  cancelarEliminacion(): void { this.funcionPendiente = null; this.funcionPendienteNombre.set(''); this.confirmandoEliminacion.set(false); }
+  confirmarEliminacion(): void { const funcion = this.funcionPendiente; this.cancelarEliminacion(); if (!funcion) return; this.funcionService.eliminar(funcion.id).then(() => this.cargar(), () => this.error.set('No se pudo eliminar la función.')); }
 
   seleccionarDia(dia: number, marcado: boolean): void { this.patron.diasSemana = marcado ? [...this.patron.diasSemana, dia] : this.patron.diasSemana.filter((actual) => actual !== dia); }
 
@@ -186,7 +232,8 @@ export class GestionFunciones implements OnInit {
       this.error.set('Ingresá fechas válidas con formato DD / MM / AAAA.');
       return;
     }
-    this.funcionService.asignacionAutomatica({ ...this.patron, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones asignadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message));
+    this.procesando.set(true);
+    this.funcionService.asignacionAutomatica({ ...this.patron, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones asignadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message)).finally(() => this.procesando.set(false));
   }
 
   private nuevoFormulario(): FuncionDraft { return { pelicula_id: '', sala_id: null, fecha_hora_inicio: '', fecha_hora_fin: '', formato: '2D', audio: 'Castellano', precio_base: 5000 }; }
