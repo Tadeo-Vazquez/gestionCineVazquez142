@@ -22,16 +22,18 @@
 		@for (pelicula of peliculasFiltradas(); track pelicula.id) {
 			<div class="movie-card-wrapper">
 				<app-pelicula-card [pelicula]="pelicula" />
-				<button
-					class="alert-button"
-					type="button"
-					[disabled]="alertaEnCurso() === pelicula.id || pelicula.preventa_habilitada"
-					[attr.aria-pressed]="tieneAlerta(pelicula.id)"
-					[attr.aria-label]="pelicula.preventa_habilitada ? 'Preventa habilitada para ' + pelicula.titulo : tieneAlerta(pelicula.id) ? 'Desactivar alerta para ' + pelicula.titulo : 'Avisarme cuando haya preventa de ' + pelicula.titulo"
-					(click)="alternarAlerta(pelicula.id)">
-					<span aria-hidden="true">&#128276;</span>
-					{{ pelicula.preventa_habilitada ? 'Preventa habilitada' : tieneAlerta(pelicula.id) ? 'Alerta activada' : 'Notificarme' }}
-				</button>
+				@if (user()){
+					<button
+						class="alert-button"
+						type="button"
+						[disabled]="alertaEnCurso() === pelicula.id || pelicula.preventa_habilitada"
+						[attr.aria-pressed]="tieneAlerta(pelicula.id)"
+						[attr.aria-label]="pelicula.preventa_habilitada ? 'Preventa habilitada para ' + pelicula.titulo : tieneAlerta(pelicula.id) ? 'Desactivar alerta para ' + pelicula.titulo : 'Avisarme cuando haya preventa de ' + pelicula.titulo"
+						(click)="alternarAlerta(pelicula.id)">
+						<span aria-hidden="true">&#128276;</span>
+						{{ pelicula.preventa_habilitada ? 'Preventa habilitada' : tieneAlerta(pelicula.id) ? 'Alerta activada' : 'Notificarme' }}
+					</button>
+				}
 			</div>
 		}
 	</div>

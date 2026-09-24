@@ -104,6 +104,17 @@ export class Pelicula {
 		return data as PeliculaModel;
 	}
 
+	async subirPoster(archivo: File): Promise<string> {
+		const extension = archivo.name.split('.').pop()?.toLowerCase() || 'jpg';
+		const ruta = `posters/${crypto.randomUUID()}.${extension}`;
+		const { error } = await this.supabase.client.storage
+			.from('peliculas_imagenes')
+			.upload(ruta, archivo, { contentType: archivo.type, upsert: false });
+
+		if (error) throw new Error(`No se pudo subir el póster: ${error.message}`);
+		return this.supabase.client.storage.from('peliculas_imagenes').getPublicUrl(ruta).data.publicUrl;
+	}
+
 	async actualizar(id: string, datos: PeliculaDraft): Promise<PeliculaModel> {
 		// Actualiza solo la película indicada y devuelve su nuevo estado.
 		const { data, error } = await this.supabase.client
@@ -146,14 +157,14 @@ export class Pelicula {
 			.from('pelicula_generos')
 			.delete()
 			.eq('pelicula_id', peliculaId);
-		if (borrarError) throw new Error(borrarError.message);
+		if (borrarError) throw new Error(`No se pudieron actualizar los géneros: ${borrarError.message}`);
 
 		if (!generoIds.length) return;
 
 		const { error } = await this.supabase.client
 			.from('pelicula_generos')
 			.insert(generoIds.map((generoId) => ({ pelicula_id: peliculaId, genero_id: generoId })));
-		if (error) throw new Error(error.message);
+		if (error) throw new Error(`No se pudieron guardar los géneros: ${error.message}`);
 	}
 
 	async eliminar(id: string): Promise<void> {

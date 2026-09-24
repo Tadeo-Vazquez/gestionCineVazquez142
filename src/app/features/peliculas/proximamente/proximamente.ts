@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, effect, signal } from '@angular/core';
 import { Pelicula } from '../../../core/models/pelicula.interface';
 import { Auth } from '../../../core/services/auth';
 import { AlertaPeliculaService } from '../../../core/services/alerta-pelicula';
@@ -23,26 +23,41 @@ export class Proximamente implements OnInit {
   readonly suscripciones = signal<Set<string>>(new Set());
   readonly alertaEnCurso = signal<string | null>(null);
   readonly mensajeAlerta = signal('');
-  
+  readonly user: Auth['currentUser'];
+
   constructor(
     private readonly peliculaService: PeliculaService,
     private readonly alertaService: AlertaPeliculaService,
     private readonly auth: Auth,
-  ) {}
+  ) {
+    this.user = this.auth.currentUser;
+    effect(() => {
+      const usuario = this.user();
+      const peliculas = this.peliculas();
 
-  
+      if (!usuario || !peliculas.length) {
+        this.suscripciones.set(new Set());
+        return;
+      }
+
+      void this.cargarSuscripciones(usuario.id, peliculas.map((pelicula) => pelicula.id));
+    });
+  }
+
   ngOnInit(): void {
     this.peliculaService.listar('proximamente').then(
-      async (peliculas) => {
+      (peliculas) => {
         this.peliculas.set(peliculas);
-        const usuario = await this.auth.getUser();
-        if (usuario) {
-          const ids = await this.alertaService.listarSuscripciones(usuario.id, peliculas.map((pelicula) => pelicula.id));
-          this.suscripciones.set(new Set(ids));
-        }
       },
       () => this.error.set('No pudimos cargar los próximos estrenos.'),
     ).finally(() => this.cargando.set(false));
+  }
+
+  private async cargarSuscripciones(usuarioId: string, peliculaIds: string[]): Promise<void> {
+    const ids = await this.alertaService.listarSuscripciones(usuarioId, peliculaIds);
+    if (this.user()?.id === usuarioId) {
+      this.suscripciones.set(new Set(ids));
+    }
   }
 
   tieneAlerta(peliculaId: string): boolean {

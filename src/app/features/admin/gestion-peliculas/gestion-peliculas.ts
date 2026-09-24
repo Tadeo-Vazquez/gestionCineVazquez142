@@ -1,21 +1,22 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { AuditoriaService } from '../../../core/services/auditoria';
 import { EstadoPelicula, Genero, Pelicula } from '../../../core/models/pelicula.interface';
 import { PeliculaDraft, PeliculaService } from '../../../core/services/pelicula';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 const RESTRICCIONES = ['ATP', '+13', '+18'] as const;
 type VistaPeliculas = 'menu' | 'crear' | 'ver';
 
 @Component({
-  imports: [FormsModule, AdminHeading, ConfirmDialog],
+  imports: [FormsModule, AdminHeading, ConfirmDialog, ConfirmModal],
   selector: 'app-gestion-peliculas',
   styleUrls: ['../../../shared/admin/admin-shared.css', './gestion-peliculas.css'],
   templateUrl: './gestion-peliculas.html',
 })
-export class GestionPeliculas implements OnInit {
+export class GestionPeliculas implements OnInit, OnDestroy {
   readonly vista = signal<VistaPeliculas>('menu');
   readonly peliculas = signal<Pelicula[]>([]);
   readonly pagina = signal(1);
@@ -31,6 +32,8 @@ export class GestionPeliculas implements OnInit {
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  readonly modalVisible = signal(false);
+  readonly modalMessage = signal('');
   readonly confirmandoEliminacion = signal(false);
   readonly peliculaPendienteNombre = signal('');
   private peliculaPendiente: Pelicula | null = null;
@@ -38,6 +41,9 @@ export class GestionPeliculas implements OnInit {
   readonly rankingVentas = signal<{ pelicula_id: string; titulo: string; entradas: number }[]>([]);
   readonly estados: EstadoPelicula[] = ['cartelera', 'proximamente', 'finalizada'];
   readonly restricciones = RESTRICCIONES;
+  posterSeleccionado: File | null = null;
+  posterPreviewUrl = '';
+  isDragging = false;
   readonly formularioInicial: PeliculaDraft = {
     titulo: '',
     sinopsis: '',
@@ -68,6 +74,10 @@ export class GestionPeliculas implements OnInit {
     this.peliculaService.obtenerRankingVentas().then((ranking) => this.rankingVentas.set(ranking.slice(0, 3)));
   }
 
+  ngOnDestroy(): void {
+    this.limpiarPosterPreview();
+  }
+
   cargar(): void {
     this.cargando.set(true);
 		this.pagina.set(1);
@@ -83,12 +93,14 @@ export class GestionPeliculas implements OnInit {
 
   mostrarVista(vista: VistaPeliculas): void {
     this.vista.set(vista);
-    if (vista !== 'crear') this.editandoId = null;
+    this.reiniciarFormulario();
+    this.mensaje.set('');
+    this.error.set('');
   }
 
   volverAlMenu(): void {
     this.vista.set('menu');
-    this.editandoId = null;
+    this.reiniciarFormulario();
   }
 
   paginaAnterior(): void {
@@ -125,18 +137,90 @@ export class GestionPeliculas implements OnInit {
   }
 
   editar(pelicula: Pelicula): void {
-    this.vista.set('ver');
+    this.vista.set('crear');
     this.editandoId = pelicula.id;
-    this.formulario = { ...pelicula };
+    this.formulario = {
+      titulo: pelicula.titulo,
+      sinopsis: pelicula.sinopsis,
+      poster_url: pelicula.poster_url,
+      duracion_minutos: pelicula.duracion_minutos,
+      fecha_estreno: pelicula.fecha_estreno,
+      estado: pelicula.estado,
+      restriccion_edad: pelicula.restriccion_edad,
+      preventa_habilitada: pelicula.preventa_habilitada,
+      dias_preventa: pelicula.dias_preventa,
+      precio_regular: pelicula.precio_regular,
+      precio_preventa: pelicula.precio_preventa,
+      visible: pelicula.visible,
+      destacada: pelicula.destacada,
+    };
+    this.posterSeleccionado = null;
+    this.limpiarPosterPreview();
     this.generosSeleccionados = (pelicula.generos ?? []).map((genero) => genero.id);
     this.mensaje.set('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   cancelar(): void {
+    this.reiniciarFormulario();
+  }
+
+  private reiniciarFormulario(): void {
     this.editandoId = null;
     this.formulario = { ...this.formularioInicial };
+    this.posterSeleccionado = null;
+    this.limpiarPosterPreview();
     this.generosSeleccionados = [];
+    this.isDragging = false;
+  }
+
+  seleccionarPoster(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
+    this.procesarPoster(archivo, input);
+  }
+
+  onDragOver(evento: DragEvent): void {
+    evento.preventDefault();
+    this.isDragging = true;
+  }
+
+  onDragLeave(evento: DragEvent): void {
+    evento.preventDefault();
+    this.isDragging = false;
+  }
+
+  onDrop(evento: DragEvent): void {
+    evento.preventDefault();
+    this.isDragging = false;
+    const archivo = evento.dataTransfer?.files[0];
+    if (archivo) this.procesarPoster(archivo);
+  }
+
+  private procesarPoster(archivo: File, input?: HTMLInputElement): void {
+    if (!archivo.type.startsWith('image/')) {
+      this.error.set('El póster debe ser una imagen válida.');
+      if (input) input.value = '';
+      return;
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+      this.error.set('El póster no puede superar los 5 MB.');
+      if (input) input.value = '';
+      return;
+    }
+
+    this.error.set('');
+    this.posterSeleccionado = archivo;
+    this.limpiarPosterPreview();
+    this.posterPreviewUrl = URL.createObjectURL(archivo);
+  }
+
+  private limpiarPosterPreview(): void {
+    if (this.posterPreviewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(this.posterPreviewUrl);
+    }
+    this.posterPreviewUrl = '';
   }
 
   alternarGenero(id: string, marcado: boolean): void {
@@ -145,27 +229,71 @@ export class GestionPeliculas implements OnInit {
       : this.generosSeleccionados.filter((generoId) => generoId !== id);
   }
 
-  guardar(): void {
+  async guardar(): Promise<void> {
+    const errorValidacion = this.validarFormulario();
+    if (errorValidacion) {
+      this.error.set(errorValidacion);
+      return;
+    }
+
     this.guardando.set(true);
     this.error.set('');
-    const operacion = this.editandoId
-      ? this.peliculaService.actualizar(this.editandoId, this.formulario)
-      : this.peliculaService.crear(this.formulario);
+    this.modalMessage.set(this.editandoId ? 'Actualizando película...' : 'Creando película...');
+    this.modalVisible.set(true);
 
-    operacion.then(async (pelicula) => {
+    try {
+      const posterUrl = this.posterSeleccionado
+        ? await this.peliculaService.subirPoster(this.posterSeleccionado)
+        : this.formulario.poster_url;
+      if (!posterUrl) {
+        this.error.set('Selecciona un póster para la película.');
+        return;
+      }
+
+      const datos = { ...this.formulario, poster_url: posterUrl };
+      const pelicula = this.editandoId
+        ? await this.peliculaService.actualizar(this.editandoId, datos)
+        : await this.peliculaService.crear(datos);
       await this.peliculaService.asignarGeneros(pelicula.id, this.generosSeleccionados);
       await this.auditoria.registrar(
         this.editandoId ? 'Actualización de película' : 'Creación de película',
         pelicula.titulo,
       );
       this.mensaje.set(this.editandoId ? 'Película actualizada.' : 'Película creada.');
+        this.modalMessage.set(this.editandoId ? 'Película actualizada.' : 'Película creada.');
       this.cancelar();
       this.cargar();
-    }, () => this.error.set('No se pudo guardar la película. Revisa los datos e intenta nuevamente.'))
-      .finally(() => this.guardando.set(false));
+        window.setTimeout(() => this.modalVisible.set(false), 1200);
+    } catch (error) {
+        this.modalVisible.set(false);
+      this.error.set(error instanceof Error
+        ? error.message
+        : 'No se pudo guardar la película. Revisa los datos e intenta nuevamente.');
+    } finally {
+      this.guardando.set(false);
+    }
   }
 
-  async eliminar(pelicula: Pelicula): Promise<void> {
+  private validarFormulario(): string | null {
+    if (!this.formulario.titulo.trim()) return 'El título es obligatorio.';
+    if (!this.formulario.sinopsis.trim()) return 'La sinopsis es obligatoria.';
+    if (!this.formulario.fecha_estreno) return 'La fecha de estreno es obligatoria.';
+    if (!this.posterSeleccionado && !this.formulario.poster_url) return 'El póster es obligatorio.';
+    if (this.formulario.duracion_minutos <= 0) return 'La duración debe ser mayor a cero.';
+    if (this.formulario.precio_regular < 0) return 'El precio regular no puede ser negativo.';
+    if (!this.generosSeleccionados.length) return 'Selecciona al menos un género.';
+    if (this.formulario.preventa_habilitada) {
+      if (!this.formulario.dias_preventa || this.formulario.dias_preventa <= 0) {
+        return 'Los días de preventa son obligatorios.';
+      }
+      if (this.formulario.precio_preventa === null || this.formulario.precio_preventa < 0) {
+        return 'El precio de preventa es obligatorio.';
+      }
+    }
+    return null;
+  }
+
+  eliminar(pelicula: Pelicula): void {
     this.peliculaPendiente = pelicula;
     this.peliculaPendienteNombre.set(pelicula.titulo);
     this.confirmandoEliminacion.set(true);
