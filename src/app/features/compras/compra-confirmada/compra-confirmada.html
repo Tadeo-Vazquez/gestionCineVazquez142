@@ -36,7 +36,18 @@
         } @else {
           <p>Sin productos</p>
         }
-        <p class="total">Total {{ compraActual.total | number: '1.0-2' }} $</p>
+        <p class="total">
+          <span>Total {{ compraActual.total | number: '1.0-2' }} $</span>
+          @if (compraActual.puntosCanjeados) {
+            <small>Canjeaste {{ compraActual.puntosCanjeados }} puntos</small>
+          }
+        </p>
+        @if (compraActual.puntosSumados !== undefined) {
+          <p class="points-earned">Sumaste {{ compraActual.puntosSumados }} puntos</p>
+        }
+        @if (compraActual.puntosTotales !== undefined) {
+          <p class="points-total">Tenés {{ compraActual.puntosTotales }} puntos</p>
+        }
       </div>
       <div class="qr-block">
         @if (qrDataUrl()) {

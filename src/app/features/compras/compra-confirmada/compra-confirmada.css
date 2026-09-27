@@ -9,7 +9,10 @@
 .independent-label { color: #f5c078; font-weight: 700; }
 h2 { margin-top: 2rem; }
 h3 { margin-top: 1.7rem; }
-.total { margin-top: 1.5rem; font-size: 1.25rem; color: #f5c078; }
+.total { display: flex;; align-items: baseline; gap: 1rem; margin-top: 1.5rem; font-size: 1.25rem; color: #f5c078; }
+.total small { color: #bdcfce; font-size: .75rem; font-weight: 700; }
+.points-earned { color: #8fe3a8; font-weight: 800; }
+.points-total { color: #cbd4d4; font-weight: 700; }
 .qr-block { display: grid; justify-items: center; align-content: center; gap: .75rem; border-left: 1px dashed #57727c; padding-left: 2rem; }
 .qr-block img { width: 180px; height: 180px; image-rendering: pixelated; }
 .qr-block small { color: #9fb0b4; }

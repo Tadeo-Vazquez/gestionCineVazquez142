@@ -39,6 +39,15 @@ h2 small, .product-row small { color: #9fb0b4; font-weight: 400; }
 hr { border: 0; border-top: 1px solid #294c5a; }
 .grand-total { margin: 1.5rem 0; font-size: 1.35rem; }
 .grand-total strong { color: #b8eefa; }
+.points-redemption { display: grid; gap: .7rem; margin-top: 1.25rem; padding: .9rem; border: 1px solid #294c5a; border-radius: .3rem; background: #071b35; }
+.points-toggle { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
+.points-toggle input { min-width: auto; padding: 0; accent-color: #37cdfb; }
+.points-slider-details, .points-redemption-line { display: flex; justify-content: space-between; gap: 1rem; color: #bdcfce; font-size: .9rem; }
+.points-slider-details strong, .points-redemption-line strong { color: #f5c078; }
+.points-slider { width: 100%; padding: 0; accent-color: #37cdfb; }
+.points-redemption-line { margin: -1rem 0 1rem !important; }
+.final-total { margin-top: 1rem; }
+.points-earned { margin: -1rem 0 1.5rem; color: #8fe3a8; font-weight: 700; }
 .continue-button { width: 100%; border: 0; border-radius: .3rem; background: #37cdfb; color: #001343; padding: .95rem 1.2rem; font: inherit; font-weight: 800; cursor: pointer; transition: background .15s ease, transform .15s ease; }
 .continue-button:hover:not(:disabled) { background: #b8eefa; transform: translateY(-1px); }
 .continue-button:disabled { opacity: .45; cursor: not-allowed; }

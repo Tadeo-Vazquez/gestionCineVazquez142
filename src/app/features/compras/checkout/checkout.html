@@ -146,9 +146,44 @@
             <p class="empty-candy">No agregaste productos al carrito.</p>
           }
         </div>
+        @if (userId()) {
+          <div class="points-redemption">
+            <label class="points-toggle">
+              <input type="checkbox" [checked]="canjearPuntos()" (change)="alternarCanjePuntos()" />
+              Canjear puntos
+            </label>
+            @if (canjearPuntos()) {
+              <div class="points-slider-details">
+                <span>Tus puntos: <strong>{{ puntosDisponibles() }}</strong></span>
+                <span>{{ puntosAplicados() }} puntos</span>
+              </div>
+              <input
+                class="points-slider"
+                type="range"
+                min="0"
+                [max]="puntosMaximos()"
+                step="5"
+                [value]="puntosAplicados()"
+                (input)="actualizarPuntosCanjeados(+$any($event.target).value)"
+                aria-label="Puntos a canjear"
+              />
+            }
+          </div>
+        }
         <div class="grand-total">
-          <span>Total</span><strong>{{ total() | number: '1.0-2' }} $</strong>
+          <span>Subtotal</span><strong>{{ total() | number: '1.0-2' }} $</strong>
         </div>
+        @if (puntosAplicados()) {
+          <p class="points-redemption-line">
+            <span>Canje por puntos</span><strong>-{{ descuentoPorPuntos() | number: '1.0-2' }} $</strong>
+          </p>
+        }
+        <div class="grand-total final-total">
+          <span>Total</span><strong>{{ totalFinal() | number: '1.0-2' }} $</strong>
+        </div>
+        @if (puntosASumar()) {
+          <p class="points-earned">Sumarás {{ puntosASumar() }} puntos</p>
+        }
         <button
           class="continue-button"
           type="button"

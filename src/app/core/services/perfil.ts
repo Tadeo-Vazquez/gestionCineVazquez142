@@ -24,6 +24,68 @@ export class PerfilService {
   private readonly supabase = inject(Supabase).client;
   private readonly auth = inject(Auth);
 
+  async obtenerPuntos(userId: string): Promise<number> {
+    const { data: perfil, error } = await this.supabase
+      .from('perfiles')
+      .select('puntos')
+      .eq('id', userId)
+      .single();
+    if (error) throw new Error(`No se pudieron consultar los puntos: ${error.message}`);
+
+    return Number(perfil.puntos ?? 0);
+  }
+
+  async procesarPuntosCompra(
+    userId: string,
+    montoPagado: number,
+    puntosCanjeados: number,
+  ): Promise<{ sumados: number; total: number }> {
+    const saldoActual = await this.obtenerPuntos(userId);
+    const puntosAGastar = Math.max(0, Math.floor(puntosCanjeados));
+    if (puntosAGastar > saldoActual) {
+      throw new Error('No tenés puntos suficientes para realizar este canje.');
+    }
+
+    const puntosASumar = Math.floor(montoPagado);
+    const puntosTotales = saldoActual - puntosAGastar + puntosASumar;
+    const { data: perfilActualizado, error } = await this.supabase
+      .from('perfiles')
+      .update({ puntos: puntosTotales })
+      .eq('id', userId)
+      .select('puntos')
+      .single();
+    if (error) throw new Error(`No se pudieron actualizar los puntos: ${error.message}`);
+
+    const total = Number(perfilActualizado.puntos ?? puntosTotales);
+    this.puntos.set(total);
+    return { sumados: puntosASumar, total };
+  }
+
+  async sumarPuntos(userId: string, monto: number): Promise<{ sumados: number; total: number }> {
+    const puntosASumar = Math.floor(monto);
+    if (puntosASumar <= 0) return { sumados: 0, total: 0 };
+
+    const { data: perfil, error: perfilError } = await this.supabase
+      .from('perfiles')
+      .select('puntos')
+      .eq('id', userId)
+      .single();
+    if (perfilError) throw new Error(`No se pudieron acreditar los puntos: ${perfilError.message}`);
+
+    const puntosTotales = Number(perfil.puntos ?? 0) + puntosASumar;
+    const { data: perfilActualizado, error } = await this.supabase
+      .from('perfiles')
+      .update({ puntos: puntosTotales })
+      .eq('id', userId)
+      .select('puntos')
+      .single();
+    if (error) throw new Error(`No se pudieron acreditar los puntos: ${error.message}`);
+
+    const total = Number(perfilActualizado.puntos ?? puntosTotales);
+    this.puntos.set(total);
+    return { sumados: puntosASumar, total };
+  }
+
   async cargar(): Promise<void> {
     if (this.cargando()) return;
     this.cargando.set(true);
@@ -43,6 +105,7 @@ export class PerfilService {
         color_ojos: metadata.color_ojos ?? '',
         dias_vacaciones: Number(metadata.dias_vacaciones ?? 0),
       });
+      this.puntos.set(await this.obtenerPuntos(user.id));
 
       const { data: ventas, error: ventasError } = await this.supabase
         .from('ventas')
@@ -50,17 +113,8 @@ export class PerfilService {
         .eq('user_id', user.id)
         .order('vendida_en', { ascending: false });
       if (ventasError) throw new Error(`No pudimos cargar tu historial: ${ventasError.message}`);
-      const puntosGanados = Math.floor(
-        (ventas ?? []).reduce((total, venta) => total + Number(venta.monto_total ?? 0), 0),
-      );
       await this.cargarPeliculasVistas(ventas ?? [], user.id);
       await Promise.all([this.cargarCanjes(user.id), this.cargarCredito(user.id)]);
-      this.puntos.set(
-        Math.max(
-          0,
-          puntosGanados - this.canjes().reduce((total, canje) => total + canje.puntos, 0),
-        ),
-      );
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No pudimos cargar tu perfil.');
     } finally {

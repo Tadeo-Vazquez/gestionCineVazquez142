@@ -13,6 +13,7 @@ import { CompraService } from '../../../core/services/compra';
 import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
 import { PeliculaService } from '../../../core/services/pelicula';
+import { PerfilService } from '../../../core/services/perfil';
 
 @Component({
   imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
@@ -37,9 +38,17 @@ export class Checkout implements OnInit {
   readonly ordenId = signal('');
   readonly qrToken = signal('');
   readonly userId = signal<string | null>(null);
+  readonly puntosDisponibles = signal(0);
+  readonly canjearPuntos = signal(false);
+  readonly puntosCanjeados = signal(0);
   readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
   readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
   readonly total = computed(() => this.totalEntradas() + this.totalCandy());
+  readonly puntosMaximos = computed(() => Math.min(this.puntosDisponibles(), Math.floor(this.total() * 5)));
+  readonly puntosAplicados = computed(() => this.canjearPuntos() ? Math.min(this.puntosCanjeados(), this.puntosMaximos()) : 0);
+  readonly descuentoPorPuntos = computed(() => this.puntosAplicados() / 5);
+  readonly totalFinal = computed(() => Math.max(0, this.total() - this.descuentoPorPuntos()));
+  readonly puntosASumar = computed(() => this.userId() ? Math.floor(this.totalFinal()) : 0);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -49,6 +58,7 @@ export class Checkout implements OnInit {
   private readonly compraService = inject(CompraService);
   private readonly ordenService = inject(OrdenService);
   private readonly auth = inject(Auth);
+  private readonly perfilService = inject(PerfilService);
 
   async ngOnInit(): Promise<void> {
     // Checkout reconstruye el contexto usando los parámetros de navegación:
@@ -75,6 +85,7 @@ export class Checkout implements OnInit {
       this.peliculaTitulo.set(pelicula.titulo);
       const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
       this.userId.set(userId);
+      if (userId) this.puntosDisponibles.set(await this.perfilService.obtenerPuntos(userId));
       // La orden pendiente se crea antes del pago para disponer de un id y QR
       // estables durante todo el proceso de confirmación.
       const orden = await this.ordenService.obtenerOCrearPendiente(funcion.id, this.totalEntradas(), userId);
@@ -107,6 +118,17 @@ export class Checkout implements OnInit {
     this.candyBar.quitar(id);
   }
 
+  alternarCanjePuntos(): void {
+    const activo = !this.canjearPuntos();
+    this.canjearPuntos.set(activo);
+    if (!activo) this.puntosCanjeados.set(0);
+  }
+
+  actualizarPuntosCanjeados(puntos: number): void {
+    const puntosValidos = Math.max(0, Math.min(Math.floor(puntos), this.puntosMaximos()));
+    this.puntosCanjeados.set(Math.floor(puntosValidos / 5) * 5);
+  }
+
   precioDe(butaca: Butaca): number {
     const esVip = butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
     return (this.funcion()?.precio_base ?? 0) * (esVip ? 1.5 : 1);
@@ -123,10 +145,12 @@ export class Checkout implements OnInit {
     this.confirmando.set(true);
     this.error.set('');
     try {
+      const puntosCanjeados = this.puntosAplicados();
+      const montoFinal = this.totalFinal();
       // El orden es importante: primero se validan los bloqueos en la RPC,
       // luego se confirma la orden y finalmente se registra la venta completa.
       await this.butacaService.confirmarCompra(funcion.id, this.butacas().map((butaca) => butaca.id));
-      await this.ordenService.confirmar(this.ordenId(), this.total());
+      await this.ordenService.confirmar(this.ordenId(), montoFinal);
       const productos = this.productos().filter((producto) => producto.cantidad > 0);
       await this.ordenService.registrarVenta({
         ordenId: this.ordenId(),
@@ -140,8 +164,11 @@ export class Checkout implements OnInit {
         metodoPago: this.metodoPago(),
         montoEntradas: this.totalEntradas(),
         montoCandy: this.totalCandy(),
-        montoTotal: this.total(),
+        montoTotal: montoFinal,
       });
+      const puntos = this.userId()
+        ? await this.perfilService.procesarPuntosCompra(this.userId()!, montoFinal, puntosCanjeados)
+        : null;
       const compra: CompraModel = {
         id: this.ordenId(),
         qr: this.qrToken(),
@@ -151,7 +178,10 @@ export class Checkout implements OnInit {
         productos,
         comprador,
         metodoPago: this.metodoPago(),
-        total: this.total(),
+        total: montoFinal,
+        puntosCanjeados: puntosCanjeados || undefined,
+        puntosSumados: puntos?.sumados,
+        puntosTotales: puntos?.total,
         fechaCompra: new Date().toISOString(),
       };
       this.compraService.guardar(compra);
