@@ -1,7 +1,7 @@
 # DETALLES PARA CORRECCION ENTREGA PRELIMINAR 
 ## Acceso oculto para admin : click 5 veces sobre "cineverse" ubicado luego de "Bienvenido a" en el formulario de login.
 ## ToDo:
-### Funcionalidad de canjear puntos para reducir precio de compra. (Ya esta implementado que al hacer una compra el usuario reciba puntos segun los pesos gastados)
+### Funcionalidad de reembolsar entrada , obtener saldo a favor y posibilidad de usarlo para reducir el precio
 ### Funcionalidad de canjear cupones de bienvenida y para +50 por descuentos 
 ### Módulo Empleado: 
 - Implementar interfaz de validación de códigos QR (escaneo por cámara e ingreso manual) para acceso a salas y entrega en Candy Bar.

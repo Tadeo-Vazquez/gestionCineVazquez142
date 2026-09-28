@@ -146,9 +146,11 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   private actualizarBloqueo(cambio: ButacaOcupada, evento: string): void {
 	// Replica en memoria el cambio recibido desde Supabase Realtime.
     if (evento === 'DELETE') {
+      const bloqueoEliminado = this.bloqueos().find((bloqueo) => bloqueo.id === cambio.id);
+      const butacaId = cambio.butaca_id ?? bloqueoEliminado?.butaca_id;
       this.bloqueos.update((bloqueos) => bloqueos.filter((bloqueo) => bloqueo.id !== cambio.id));
-      if (this.butacaService.esMiBloqueo(cambio) && cambio.butaca_id !== null) {
-        this.seleccionadas.update((ids) => ids.filter((id) => id !== cambio.butaca_id));
+      if (bloqueoEliminado && this.butacaService.esMiBloqueo(bloqueoEliminado) && butacaId !== null && butacaId !== undefined) {
+        this.seleccionadas.update((ids) => ids.filter((id) => id !== butacaId));
       }
       return;
     }

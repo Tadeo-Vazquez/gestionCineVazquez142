@@ -97,12 +97,15 @@ export class ButacaService {
 				event: '*',
 				schema: 'public',
 				table: 'butacas_ocupadas',
-				filter: `funcion_id=eq.${funcionId}`,
 			}, (payload) => {
 				const registro = payload.eventType === 'DELETE' ? payload.old : payload.new;
-				const cambio = registro as ButacaOcupada;
-				if (cambio?.butaca_id !== null && cambio?.butaca_id !== undefined) {
-					alCambiar(cambio, payload.eventType);
+				const cambio = registro as Partial<ButacaOcupada>;
+				if (payload.eventType === 'DELETE') {
+					if (typeof cambio.id === 'string') alCambiar(cambio as ButacaOcupada, payload.eventType);
+					return;
+				}
+				if (cambio?.funcion_id === funcionId && cambio.butaca_id !== null && cambio.butaca_id !== undefined) {
+					alCambiar(cambio as ButacaOcupada, payload.eventType);
 				}
 			})
 			.subscribe();
