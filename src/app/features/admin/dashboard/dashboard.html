@@ -61,34 +61,20 @@
 
 	<section class="catalogue">
 		<div class="section-heading"><h2>Películas más vistas</h2></div>
-		@if (rankingPeliculas().length) {
-			<div class="bar-chart">
-				@for (fila of rankingPeliculas(); track fila.pelicula_id) {
-					<div class="bar-col">
-						<span class="bar-value">{{ fila.entradas }}</span>
-						<div class="bar" [style.height.%]="(fila.entradas / maxEntradas()) * 100"></div>
-						<span class="bar-label">{{ fila.titulo }}</span>
-					</div>
-				}
-			</div>
-		} @else {
+		<div class="dashboard-chart">
+			<canvas #peliculasCanvas role="img" aria-label="Entradas vendidas por película"></canvas>
+		</div>
+		@if (!rankingPeliculas().length) {
 			<p class="status">Sin ventas registradas en el período.</p>
 		}
 	</section>
 
 	<section class="catalogue">
 		<div class="section-heading"><h2>Candy Bar más vendido</h2></div>
-		@if (rankingCandy().length) {
-			<div class="bar-chart">
-				@for (fila of rankingCandy(); track fila.nombre) {
-					<div class="bar-col">
-						<span class="bar-value">{{ fila.cantidad }}</span>
-						<div class="bar" [style.height.%]="(fila.cantidad / maxCandy()) * 100"></div>
-						<span class="bar-label">{{ fila.nombre }}</span>
-					</div>
-				}
-			</div>
-		} @else {
+		<div class="dashboard-chart">
+			<canvas #candyCanvas role="img" aria-label="Unidades vendidas por producto de Candy Bar"></canvas>
+		</div>
+		@if (!rankingCandy().length) {
 			<p class="status">Sin ventas de Candy Bar en el período.</p>
 		}
 	</section>

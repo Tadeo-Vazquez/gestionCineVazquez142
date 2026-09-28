@@ -1,6 +1,7 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import type { Chart as ChartInstance, ChartConfiguration } from 'chart.js';
 import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { AccesoRapido } from '../../../core/models/acceso-rapido.interface';
 import { AccesoRapidoService } from '../../../core/services/acceso-rapido';
@@ -17,7 +18,9 @@ type Rango = 'semana' | 'mes';
   styleUrls: ['../../../shared/admin/admin-shared.css', './dashboard.css'],
   templateUrl: './dashboard.html',
 })
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('peliculasCanvas') private peliculasCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('candyCanvas') private candyCanvas!: ElementRef<HTMLCanvasElement>;
   private readonly accesoRapidoService = inject(AccesoRapidoService);
   readonly rango = signal<Rango>('semana');
   readonly cargando = signal(true);
@@ -28,9 +31,10 @@ export class Dashboard implements OnInit {
   readonly editarAccesos = signal(false);
   readonly actualizandoAcceso = signal('');
   readonly errorAccesos = signal('');
+  private peliculasChart?: ChartInstance;
+  private candyChart?: ChartInstance;
+  private destruido = false;
   readonly accesosActivos = computed(() => this.accesosRapidos().filter((acceso) => acceso.activo));
-  readonly maxEntradas = computed(() => Math.max(1, ...this.rankingPeliculas().map((fila) => fila.entradas)));
-  readonly maxCandy = computed(() => Math.max(1, ...this.rankingCandy().map((fila) => fila.cantidad)));
 
   constructor(
     private readonly peliculaService: PeliculaService,
@@ -40,6 +44,16 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+  }
+
+  ngAfterViewInit(): void {
+    void this.inicializarGraficos();
+  }
+
+  ngOnDestroy(): void {
+    this.destruido = true;
+    this.peliculasChart?.destroy();
+    this.candyChart?.destroy();
   }
 
   cambiarRango(rango: Rango): void {
@@ -84,7 +98,48 @@ export class Dashboard implements OnInit {
         facturacion: totalHoy?.facturacionTotal ?? 0,
       });
       this.accesosRapidos.set(accesos);
+      this.actualizarGraficos();
     }).finally(() => this.cargando.set(false));
+  }
+
+  private async inicializarGraficos(): Promise<void> {
+    const { default: Chart } = await import('chart.js/auto');
+    if (this.destruido) return;
+
+    this.peliculasChart = new Chart(this.peliculasCanvas.nativeElement, this.configuracionGrafico('Entradas vendidas', '#18252b'));
+    this.candyChart = new Chart(this.candyCanvas.nativeElement, this.configuracionGrafico('Unidades vendidas', '#18252b'));
+    this.actualizarGraficos();
+  }
+
+  private configuracionGrafico(etiqueta: string, color: string): ChartConfiguration<'bar', number[], string> {
+    return {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: etiqueta, data: [], backgroundColor: color, borderRadius: 3 }] },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e5e8e5' } },
+          y: { grid: { display: false } },
+        },
+      },
+    };
+  }
+
+  private actualizarGraficos(): void {
+    if (this.peliculasChart) {
+      this.peliculasChart.data.labels = this.rankingPeliculas().map((fila) => fila.titulo);
+      this.peliculasChart.data.datasets[0].data = this.rankingPeliculas().map((fila) => fila.entradas);
+      this.peliculasChart.update();
+    }
+
+    if (this.candyChart) {
+      this.candyChart.data.labels = this.rankingCandy().map((fila) => fila.nombre);
+      this.candyChart.data.datasets[0].data = this.rankingCandy().map((fila) => fila.cantidad);
+      this.candyChart.update();
+    }
   }
 
   private calcularDesde(): string {

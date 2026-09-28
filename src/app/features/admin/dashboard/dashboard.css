@@ -10,6 +10,12 @@
 	min-width: 120px;
 }
 
+.dashboard-chart {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
 .botones-accesos {
     display: flex;
     flex-wrap: wrap;
@@ -53,14 +59,14 @@
 .boton-acceso {
     /* flex: flex-grow | flex-shrink | flex-basis */
     flex: 0 0 80px;        /* Mantiene un ancho fijo base de 100px para cada botón */
-    height: 80px;          /* Altura del botón para hacer un cuadrado */
+    height: 80px;    
 
     display: flex;
     flex-direction: column; /* Alinea ícono y texto verticalmente */
     justify-content: center;/* Centra el contenido verticalmente */
     align-items: center;    /* Centra el contenido horizontalmente */
 
-    background-color: #37cdfb67;
+    background-color: #b8e8ffa7;
     border-radius: 12px;
     box-sizing: border-box; /* Asegura que el padding no incremente el tamaño total */
     text-decoration: none;  /* Quita el subrayado del enlace */
@@ -69,8 +75,8 @@
 }
 
 /* Efecto Hover */
-.boton-acceso:hover {
-    background-color: #37cdfb;
+.boton-acceso:hover  {
+    background-color: #55c9ff;
     transform: translateY(-3px);
 }
 
