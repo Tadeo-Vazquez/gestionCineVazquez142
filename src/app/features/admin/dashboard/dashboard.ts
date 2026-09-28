@@ -7,11 +7,12 @@ import { AccesoRapidoService } from '../../../core/services/acceso-rapido';
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { ReporteService } from '../../../core/services/reporte';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 type Rango = 'semana' | 'mes';
 
 @Component({
-  imports: [AdminHeading, RouterLink, DecimalPipe],
+  imports: [AdminHeading, RouterLink, DecimalPipe, ConfirmModal],
   selector: 'app-dashboard',
   styleUrls: ['../../../shared/admin/admin-shared.css', './dashboard.css'],
   templateUrl: './dashboard.html',

@@ -1,3 +1,4 @@
+<app-confirm-modal [visible]="cargando()" message="Cargando actividad..." />
 <app-admin-heading eyebrow="Administración / Seguridad" title="Auditoría" description="Consulta cronológicamente las acciones realizadas por usuarios administrativos y empleados." />
 <section class="admin-form">
   <div class="form-grid">
@@ -35,9 +36,7 @@
 @if (error()) {
   <p class="status status-error">{{ error() }}</p>
 }
-@if (cargando()) {
-  <p class="status">Cargando actividad...</p>
-} @else {
+@if (!cargando()) {
   <section class="catalogue">
     <div class="section-heading">
       <h2>Log de actividad</h2>

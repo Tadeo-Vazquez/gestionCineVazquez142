@@ -1,6 +1,5 @@
-@if (cargando()) {
-	<p class="status">Cargando mapa de butacas...</p>
-} @else if (error()) {
+<app-confirm-modal [visible]="cargando()" message="Cargando el mapa de butacas..." />
+@if (error()) {
 	<p class="status status-error">{{ error() }}</p>
 } @else if (funcion(); as funcionActual) {
 	<main class="seat-page">

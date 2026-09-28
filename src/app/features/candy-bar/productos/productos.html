@@ -1,3 +1,4 @@
+<app-confirm-modal [visible]="candyBar.cargando()" message="Cargando los productos disponibles..." />
 <main class="candy-page">
   <header class="candy-header">
     <div>
@@ -11,9 +12,7 @@
     </nav>
   </header>
 
-  @if (candyBar.cargando()) {
-    <p class="status">Cargando el catálogo...</p>
-  } @else if (candyBar.error()) {
+  @if (candyBar.error()) {
     <p class="status status-error" role="alert">{{ candyBar.error() }}</p>
   } @else {
     <div class="candy-layout">

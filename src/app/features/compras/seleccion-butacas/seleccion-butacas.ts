@@ -3,20 +3,15 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { Butaca, ButacaOcupada } from '../../../core/models/butaca.interface';
+import { calcularPrecioButaca, construirMapaButacas, esButacaAdaptada, esButacaVip } from '../../../core/utils/butaca';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { Funcion } from '../../../core/services/funcion';
-
-interface FilaMapa {
-  clave: string;
-  etiqueta: string;
-  columnas: Butaca[][];
-  tipo: 'estandar' | 'adaptada' | 'vip';
-}
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, ConfirmModal],
   selector: 'app-seleccion-butacas',
   styleUrl: './seleccion-butacas.css',
   templateUrl: './seleccion-butacas.html',
@@ -32,7 +27,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   readonly error = signal('');
   readonly aviso = signal('');
   readonly peliculaId = signal('');
-  readonly filas = computed(() => this.construirMapa(this.butacas()));
+  readonly filas = computed(() => construirMapaButacas(this.butacas()));
   readonly butacasSeleccionadas = computed(() =>
     this.butacas().filter((butaca) => this.seleccionadas().includes(butaca.id)),
   );
@@ -133,17 +128,15 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   }
 
   precioDe(butaca: Butaca): number {
-    // Las filas R, S y T representan butacas VIP con recargo del 50%.
-    const esVip = butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
-    return (this.funcion()?.precio_base ?? 0) * (esVip ? 1.5 : 1);
+    return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
   }
 
   esVip(butaca: Butaca): boolean {
-    return butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
+    return esButacaVip(butaca);
   }
 
   esAdaptada(butaca: Butaca): boolean {
-    return ['J', 'K'].includes(butaca.fila) || butaca.tipo?.toLowerCase() === 'adaptada';
+    return esButacaAdaptada(butaca);
   }
 
   private bloqueoDe(butacaId: number): ButacaOcupada | undefined {
@@ -172,26 +165,4 @@ export class SeleccionButacas implements OnInit, OnDestroy {
     }
   }
 
-  private construirMapa(butacas: Butaca[]): FilaMapa[] {
-	// Agrupa las butacas por fila y las separa en las tres columnas visuales.
-    const filas = new Map<string, Butaca[]>();
-    for (const butaca of butacas) {
-      const clave = ['J', 'K'].includes(butaca.fila) ? 'JK' : butaca.fila;
-      filas.set(clave, [...(filas.get(clave) ?? []), butaca]);
-    }
-    return [...filas.entries()]
-      .sort(([a], [b]) => this.ordenFila(a) - this.ordenFila(b))
-      .map(([clave, asientos]) => ({
-        clave,
-        etiqueta: clave === 'JK' ? 'J-K' : clave,
-        columnas: [1, 2, 3].map((columna) => asientos
-          .filter((butaca) => butaca.columna === columna)
-          .sort((a, b) => a.numero_asiento - b.numero_asiento)),
-        tipo: (clave === 'JK' ? 'adaptada' : ['R', 'S', 'T'].includes(clave) ? 'vip' : 'estandar') as FilaMapa['tipo'],
-      }));
-  }
-
-  private ordenFila(fila: string): number {
-    return fila === 'JK' ? 9 : fila.charCodeAt(0) - 65;
-  }
 }

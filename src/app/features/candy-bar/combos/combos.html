@@ -1,11 +1,11 @@
+<app-confirm-modal [visible]="candyBar.cargando()" message="Cargando los combos disponibles..." />
 <main class="candy-page">
 	<header class="candy-header">
 		<div><p class="eyebrow">CineVerse Candy Bar</p><h1>Combos para compartir la función</h1><p>Elegí una combinación y sumala a tu compra.</p></div>
 		<nav class="candy-tabs" aria-label="Secciones del Candy Bar"><a routerLink="/candy-bar/productos">Productos</a><a class="active" routerLink="/candy-bar/combos">Combos</a></nav>
 	</header>
 
-	@if (candyBar.cargando()) { <p class="status">Cargando el catálogo...</p> }
-	@else if (candyBar.error()) { <p class="status status-error" role="alert">{{ candyBar.error() }}</p> }
+    @if (candyBar.error()) { <p class="status status-error" role="alert">{{ candyBar.error() }}</p> }
 	@else {
 		<div class="candy-layout">
 			<section class="catalog" aria-labelledby="combos-titulo"><div class="section-heading"><h2 id="combos-titulo">Combos destacados</h2><span>{{ combos().length }} opciones</span></div><div class="combo-grid">

@@ -2,9 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PerfilService } from '../../../core/services/perfil';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ConfirmModal],
   selector: 'app-mis-peliculas',
   styleUrl: './mis-peliculas.css',
   templateUrl: './mis-peliculas.html',

@@ -42,7 +42,7 @@
 	[message]="'¿Eliminar ' + (peliculaPendienteNombre() || 'esta película') + '? Esta acción no se puede deshacer.'"
 	(confirmed)="confirmarEliminacion()"
 	(cancelled)="cancelarEliminacion()" />
-<app-confirm-modal [visible]="modalVisible()" [message]="modalMessage()" />
+<app-confirm-modal [visible]="modalVisible() || cargando()" [message]="cargando() || !modalMessage() ? 'Cargando catálogo...' : modalMessage()" />
 
 @if (vista() === 'crear') {
 	<div class="view-toolbar">
@@ -134,9 +134,7 @@
 	</div>
 <section class="catalogue">
 	<div class="section-heading"><h2>Películas registradas</h2><span>{{ peliculas().length }} títulos</span></div>
-	@if (cargando()) {
-		<p class="status">Cargando catálogo...</p>
-	} @else {
+	@if (!cargando()) {
 		<div class="table-wrap">
 			<table>
 				<thead><tr><th>Película</th><th>Estado</th><th>Estreno</th><th>Visible</th><th>Destacada</th><th></th></tr></thead>

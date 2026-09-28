@@ -6,6 +6,7 @@ import { EstadoPelicula, Genero, Pelicula } from '../../../core/models/pelicula.
 import { PeliculaDraft, PeliculaService } from '../../../core/services/pelicula';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
+import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
 const RESTRICCIONES = ['ATP', '+13', '+18'] as const;
 type VistaPeliculas = 'menu' | 'crear' | 'ver';
@@ -21,12 +22,9 @@ export class GestionPeliculas implements OnInit, OnDestroy {
   readonly peliculas = signal<Pelicula[]>([]);
   readonly pagina = signal(1);
   readonly elementosPorPagina = 8;
-  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.peliculas().length / this.elementosPorPagina)));
-  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
-  readonly peliculasVisibles = computed(() => {
-    const inicio = (this.pagina() - 1) * this.elementosPorPagina;
-    return this.peliculas().slice(inicio, inicio + this.elementosPorPagina);
-  });
+  readonly totalPaginas = computed(() => calcularTotalPaginas(this.peliculas().length, this.elementosPorPagina));
+  readonly paginas = computed(() => crearNumerosPagina(this.totalPaginas()));
+  readonly peliculasVisibles = computed(() => obtenerElementosPagina(this.peliculas(), this.pagina(), this.elementosPorPagina));
   readonly generosDisponibles = signal<Genero[]>([]);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -88,7 +86,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
   }
 
   irA(pagina: number): void {
-    this.pagina.set(Math.min(Math.max(1, pagina), this.totalPaginas()));
+    this.pagina.set(limitarPagina(pagina, this.totalPaginas()));
   }
 
   mostrarVista(vista: VistaPeliculas): void {

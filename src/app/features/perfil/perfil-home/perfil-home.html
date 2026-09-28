@@ -1,6 +1,6 @@
+<app-confirm-modal [visible]="perfil.cargando()" message="Cargando tu perfil..." />
 <main class="profile-page">
-	@if (perfil.cargando()) { <p class="status">Cargando tu perfil...</p> }
-	@else if (perfil.error()) { <p class="status status-error" role="alert">{{ perfil.error() }}</p> }
+	@if (perfil.error()) { <p class="status status-error" role="alert">{{ perfil.error() }}</p> }
 	@else if (perfil.datos(); as datos) {
 		<header class="profile-header"><div><p class="eyebrow">Mi cuenta</p><h1>{{ datos.nombre }} {{ datos.apellido }}</h1><p>{{ perfil.email() }}</p></div><nav class="profile-nav"><a class="active" routerLink="/perfil">Perfil</a><a routerLink="/perfil/mis-peliculas">Mis películas</a><a routerLink="/perfil/puntos">Puntos</a><a routerLink="/perfil/credito">Crédito</a></nav></header>
 		<section class="profile-grid" aria-label="Datos personales">

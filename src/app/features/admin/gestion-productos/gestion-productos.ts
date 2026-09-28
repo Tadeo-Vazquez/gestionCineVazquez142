@@ -4,6 +4,7 @@ import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
+import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog],
@@ -19,17 +20,17 @@ export class GestionProductos implements OnInit {
   readonly paginaProductos = signal(1);
   readonly paginaCombos = signal(1);
   readonly elementosPorPagina = 8;
-  readonly productosVisibles = computed(() => this.productos().slice((this.paginaProductos() - 1) * this.elementosPorPagina, this.paginaProductos() * this.elementosPorPagina));
-  readonly combosVisibles = computed(() => this.combos().slice((this.paginaCombos() - 1) * this.elementosPorPagina, this.paginaCombos() * this.elementosPorPagina));
-  readonly totalPaginasProductos = computed(() => Math.max(1, Math.ceil(this.productos().length / this.elementosPorPagina)));
-  readonly totalPaginasCombos = computed(() => Math.max(1, Math.ceil(this.combos().length / this.elementosPorPagina)));
-  readonly paginasProductos = computed(() => Array.from({ length: this.totalPaginasProductos() }, (_, i) => i + 1));
-  readonly paginasCombos = computed(() => Array.from({ length: this.totalPaginasCombos() }, (_, i) => i + 1));
+  readonly productosVisibles = computed(() => obtenerElementosPagina(this.productos(), this.paginaProductos(), this.elementosPorPagina));
+  readonly combosVisibles = computed(() => obtenerElementosPagina(this.combos(), this.paginaCombos(), this.elementosPorPagina));
+  readonly totalPaginasProductos = computed(() => calcularTotalPaginas(this.productos().length, this.elementosPorPagina));
+  readonly totalPaginasCombos = computed(() => calcularTotalPaginas(this.combos().length, this.elementosPorPagina));
+  readonly paginasProductos = computed(() => crearNumerosPagina(this.totalPaginasProductos()));
+  readonly paginasCombos = computed(() => crearNumerosPagina(this.totalPaginasCombos()));
   mostrarVista(vista: 'menu' | 'crear' | 'ver'): void { this.vista.set(vista); }
   volverAlMenu(): void { this.vista.set('menu'); }
   seleccionarPestana(valor: 'productos' | 'combos'): void { this.pestana.set(valor); }
-  irAProducto(pagina: number): void { this.paginaProductos.set(Math.min(Math.max(1, pagina), this.totalPaginasProductos())); }
-  irACombo(pagina: number): void { this.paginaCombos.set(Math.min(Math.max(1, pagina), this.totalPaginasCombos())); }
+  irAProducto(pagina: number): void { this.paginaProductos.set(limitarPagina(pagina, this.totalPaginasProductos())); }
+  irACombo(pagina: number): void { this.paginaCombos.set(limitarPagina(pagina, this.totalPaginasCombos())); }
   readonly error = signal('');
   readonly mensaje = signal('');
   readonly confirmandoEliminacion = signal(false);

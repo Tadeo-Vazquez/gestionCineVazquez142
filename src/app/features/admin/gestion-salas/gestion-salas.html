@@ -1,3 +1,4 @@
+<app-confirm-modal [visible]="cargando()" message="Cargando salas..." />
 <app-admin-heading
   eyebrow="Administración"
   title="Gestión de salas"
@@ -95,9 +96,7 @@
       <h2>Salas registradas</h2>
       <span>{{ salas().length }} salas</span>
     </div>
-    @if (cargando()) {
-      <p class="status">Cargando salas...</p>
-    } @else {
+    @if (!cargando()) {
       <div class="table-wrap">
         <table>
           <thead>

@@ -1,6 +1,5 @@
-@if (cargando()) {
-  <p class="status">Cargando tu compra...</p>
-} @else if (error() && !funcion()) {
+<app-confirm-modal [visible]="cargando()" message="Cargando el resumen de tu compra..." />
+@if (error() && !funcion()) {
   <p class="status status-error">{{ error() }}</p>
 } @else if (funcion(); as funcionActual) {
   <main class="checkout-page">

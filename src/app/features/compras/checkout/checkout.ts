@@ -6,6 +6,7 @@ import { Butaca } from '../../../core/models/butaca.interface';
 import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
+import { calcularPrecioButaca } from '../../../core/utils/butaca';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { CandyBarService } from '../../../core/services/candy-bar';
@@ -14,9 +15,10 @@ import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { PerfilService } from '../../../core/services/perfil';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, ConfirmModal],
   selector: 'app-checkout',
   styleUrl: './checkout.css',
   templateUrl: './checkout.html',
@@ -130,8 +132,7 @@ export class Checkout implements OnInit {
   }
 
   precioDe(butaca: Butaca): number {
-    const esVip = butaca.tipo?.toLowerCase() === 'vip' || ['R', 'S', 'T'].includes(butaca.fila);
-    return (this.funcion()?.precio_base ?? 0) * (esVip ? 1.5 : 1);
+    return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
   }
 
   async confirmar(): Promise<void> {

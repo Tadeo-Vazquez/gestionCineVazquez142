@@ -1,3 +1,4 @@
+<app-confirm-modal [visible]="cargando()" message="Cargando indicadores..." />
 <app-admin-heading eyebrow="Administración" title="Dashboard" description="Resumen de desempeño de películas, Candy Bar y accesos rápidos a reportes." />
 
 <div class="kpi-grid">
@@ -56,9 +57,8 @@
 	<button type="button" [class.activo]="rango() === 'mes'" (click)="cambiarRango('mes')">Último mes</button>
 </div>
 
-@if (cargando()) {
-	<p class="status">Cargando indicadores...</p>
-} @else {
+
+
 	<section class="catalogue">
 		<div class="section-heading"><h2>Películas más vistas</h2></div>
 		@if (rankingPeliculas().length) {
@@ -92,5 +92,4 @@
 			<p class="status">Sin ventas de Candy Bar en el período.</p>
 		}
 	</section>
-}
 

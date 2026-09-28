@@ -2,9 +2,10 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PerfilService } from '../../../core/services/perfil';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmModal],
   selector: 'app-credito',
   styleUrl: './credito.css',
   templateUrl: './credito.html',

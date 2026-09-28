@@ -5,6 +5,7 @@ import { CuponDraft, CuponService } from '../../../core/services/cupon';
 import { Cupon as CuponModel } from '../../../core/models/cupon.interface';
 import { convertirFecha, formatearFecha } from '../../../shared/utils/fecha-format';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
+import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog],
@@ -17,9 +18,9 @@ export class GestionCupones implements OnInit {
   readonly cupones = signal<CuponModel[]>([]);
   readonly pagina = signal(1);
   readonly elementosPorPagina = 8;
-  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.cupones().length / this.elementosPorPagina)));
-  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
-  readonly cuponesVisibles = computed(() => this.cupones().slice((this.pagina() - 1) * this.elementosPorPagina, this.pagina() * this.elementosPorPagina));
+  readonly totalPaginas = computed(() => calcularTotalPaginas(this.cupones().length, this.elementosPorPagina));
+  readonly paginas = computed(() => crearNumerosPagina(this.totalPaginas()));
+  readonly cuponesVisibles = computed(() => obtenerElementosPagina(this.cupones(), this.pagina(), this.elementosPorPagina));
   readonly error = signal('');
   readonly mensaje = signal('');
   readonly confirmandoEliminacion = signal(false);
@@ -32,7 +33,7 @@ export class GestionCupones implements OnInit {
   ngOnInit(): void { this.cargar(); }
   mostrarVista(vista: 'menu' | 'crear' | 'ver'): void { this.vista.set(vista); }
   volverAlMenu(): void { this.vista.set('menu'); }
-  irA(pagina: number): void { this.pagina.set(Math.min(Math.max(1, pagina), this.totalPaginas())); }
+  irA(pagina: number): void { this.pagina.set(limitarPagina(pagina, this.totalPaginas())); }
   cargar(): void { this.cuponService.listar().then((datos) => { this.cupones.set(datos); this.irA(1); }, () => this.error.set('No se pudieron cargar los cupones.')); }
   guardar(): void {
     const datos = { ...this.formulario, fecha_inicio: convertirFecha(this.fechaInicioInput), fecha_fin: convertirFecha(this.fechaFinInput) };

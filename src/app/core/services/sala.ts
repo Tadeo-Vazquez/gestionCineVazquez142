@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Sala as SalaModel, SalaConCapacidad } from '../models/sala.interface';
 import { Butaca } from '../models/butaca.interface';
+import { FILAS_VIP } from '../utils/butaca';
 import { Supabase } from './supabase';
 
 export type SalaDraft = Omit<SalaModel, 'id' | 'capacidad_total'>;
@@ -9,7 +10,6 @@ export type SalaDraft = Omit<SalaModel, 'id' | 'capacidad_total'>;
 const FILAS_ESTANDAR = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'Q'];
 // En la base se almacena como J; la interfaz la presenta como J-K porque representa ambas filas unificadas.
 const FILA_ADAPTADA = 'J';
-const FILAS_VIP = ['R', 'S', 'T'];
 const CAPACIDAD_COLUMNAS = [4, 20, 4];
 const CAPACIDAD_COLUMNAS_ADAPTADA = [2, 10, 2];
 

@@ -10,6 +10,7 @@ import { SalaService } from '../../../core/services/sala';
 import { convertirFecha, convertirFechaHora, formatearFecha, formatearFechaHora } from '../../../shared/utils/fecha-format';
 import { MostrarFechaHoraPipe } from '../../../shared/pipes/mostrar-fecha-hora.pipe';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
+import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
 type VistaFunciones = 'menu' | 'crear' | 'patron' | 'ver';
 
@@ -24,12 +25,9 @@ export class GestionFunciones implements OnInit {
   readonly funciones = signal<FuncionAdmin[]>([]);
   readonly pagina = signal(1);
   readonly elementosPorPagina = 10;
-  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.funciones().length / this.elementosPorPagina)));
-  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
-  readonly funcionesVisibles = computed(() => {
-    const inicio = (this.pagina() - 1) * this.elementosPorPagina;
-    return this.funciones().slice(inicio, inicio + this.elementosPorPagina);
-  });
+  readonly totalPaginas = computed(() => calcularTotalPaginas(this.funciones().length, this.elementosPorPagina));
+  readonly paginas = computed(() => crearNumerosPagina(this.totalPaginas()));
+  readonly funcionesVisibles = computed(() => obtenerElementosPagina(this.funciones(), this.pagina(), this.elementosPorPagina));
   readonly peliculas = signal<Pelicula[]>([]);
   readonly salas = signal<SalaConCapacidad[]>([]);
   readonly cargando = signal(true);
@@ -81,7 +79,7 @@ export class GestionFunciones implements OnInit {
     this.funcionService.listarTodas().then((datos) => this.funciones.set(datos), () => this.error.set('No se pudieron cargar las funciones.')).finally(() => this.cargando.set(false));
   }
 
-  irA(pagina: number): void { this.pagina.set(Math.min(Math.max(1, pagina), this.totalPaginas())); }
+  irA(pagina: number): void { this.pagina.set(limitarPagina(pagina, this.totalPaginas())); }
 
   paginaAnterior(): void { this.irA(this.pagina() - 1); }
 

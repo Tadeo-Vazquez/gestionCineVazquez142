@@ -4,9 +4,10 @@ import { AdminHeading } from '../../../shared/admin/admin-heading';
 import { SalaConCapacidad, Sala } from '../../../core/models/sala.interface';
 import { SalaService, SalaDraft } from '../../../core/services/sala';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [FormsModule, AdminHeading, ConfirmDialog],
+  imports: [FormsModule, AdminHeading, ConfirmDialog, ConfirmModal],
   selector: 'app-gestion-salas',
   styleUrls: ['../../../shared/admin/admin-shared.css', './gestion-salas.css'],
   templateUrl: './gestion-salas.html',

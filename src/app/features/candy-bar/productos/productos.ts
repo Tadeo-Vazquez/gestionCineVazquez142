@@ -3,9 +3,10 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CandyProducto } from '../../../core/models/candy.interface';
 import { CandyBarService } from '../../../core/services/candy-bar';
+import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 @Component({
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, ConfirmModal],
   selector: 'app-productos',
   styleUrl: './productos.css',
   templateUrl: './productos.html',
