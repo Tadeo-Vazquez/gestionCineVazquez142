@@ -16,7 +16,7 @@ export class CarruselService {
 
 	configurar(peliculas: Pelicula[]): void {
 		this.detener();
-		this.peliculas.set(this.mezclar(peliculas).slice(0, 5));
+		this.peliculas.set(peliculas.slice(0, 3));
 		this.indice.set(0);
 		this.progreso.set(0);
 		this.iniciar();
@@ -65,9 +65,5 @@ export class CarruselService {
 			}
 			this.progreso.update((progreso) => progreso + incremento);
 		}, 100);
-	}
-
-	private mezclar(peliculas: Pelicula[]): Pelicula[] {
-		return [...peliculas].sort(() => Math.random() - 0.5);
 	}
 }

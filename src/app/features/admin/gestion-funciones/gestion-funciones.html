@@ -103,7 +103,7 @@
   </div>
 <section class="admin-form">
   <div class="form-title">
-    <h2>Asignación automática</h2>
+    <h2>Crear funciones por patrón</h2>
     <span class="badge badge-neutral">Patrón recurrente</span>
   </div>
   <div class="form-grid">
@@ -127,6 +127,28 @@
     <label>Hora
       <input name="patron-hora" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" [(ngModel)]="horaPatronInput" (input)="formatearHora($event)" />
     </label>
+    <label>Formato
+      <select name="patron-formato" [(ngModel)]="patron.formato">
+        <option value="2D">2D</option>
+        <option value="3D">3D</option>
+        <option value="4D">4D</option>
+        <option value="5D">5D</option>
+      </select>
+    </label>
+    <label>Idioma
+      <select name="patron-idioma" [(ngModel)]="patron.audio">
+        <option value="Castellano">Castellano</option>
+        <option value="Subtitulada">Subtitulada</option>
+      </select>
+    </label>
+    <label>Sala
+      <select name="patron-sala" [(ngModel)]="patron.sala_id">
+        <option [ngValue]="null">Asignación automática</option>
+        @for (sala of salas(); track sala.id) {
+          <option [ngValue]="sala.id">{{ sala.nombre }}</option>
+        }
+      </select>
+    </label>
     <label>Desde
       <input name="desde" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="fechaDesdeInput" (input)="formatearFechaInput('desde', $event)" maxlength="14"/>
     </label>
@@ -147,7 +169,7 @@
       </div>
     </label>
   </div>
-  <button type="button" (click)="asignarAutomaticamente()">Resolver y asignar salas</button>
+  <button type="button" (click)="crearDesdePatron()">Crear funciones</button>
 </section>
 }
 @if (editandoId()) {

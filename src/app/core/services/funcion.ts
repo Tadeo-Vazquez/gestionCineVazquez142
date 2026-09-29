@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Funcion as FuncionModel } from '../models/funcion.interface';
+import { HorarioSala, PAUSA_TECNICA_MINUTOS, SalaAsignable, seleccionarSalaDisponible } from '../utils/disponibilidad-salas';
 import { Pelicula } from './pelicula';
-import { Sala } from './sala';
 import { Supabase } from './supabase';
 
 export type FuncionDraft = Omit<FuncionModel, 'id' | 'created_at'>;
@@ -13,6 +13,7 @@ export interface FuncionAdmin extends FuncionModel {
 
 export interface PatronAsignacion {
 	pelicula_id: string;
+	sala_id: number | null;
 	diasSemana: number[]; // 0 = domingo ... 6 = sábado
 	hora: string; // 'HH:mm'
 	formato: FuncionModel['formato'];
@@ -27,14 +28,14 @@ export interface ResultadoAsignacion {
 	conflictos: string[];
 }
 
-// Margen obligatorio entre el fin de una función y el inicio de la siguiente en la misma sala.
-const PAUSA_TECNICA_MINUTOS = 30;
+interface SalaDisponible extends SalaAsignable {
+	nombre: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class Funcion {
 	private readonly supabase = inject(Supabase);
 	private readonly peliculaService = inject(Pelicula);
-	private readonly salaService = inject(Sala);
 
 	// Las funciones se ordenan cronológicamente para mostrarlas en la selección de horario.
 	async listarPorPelicula(peliculaId: string): Promise<FuncionModel[]> {
@@ -76,11 +77,15 @@ export class Funcion {
 	}
 
 	async crear(datos: FuncionDraft): Promise<FuncionModel> {
-		await this.validarPausaTecnica(datos.sala_id, datos.fecha_hora_inicio, datos.fecha_hora_fin);
+		// sala_id null significa "automática": elegir una sala activa antes de guardar.
+		const datosAsignados = datos.sala_id === null
+			? await this.asignarSalaAutomatica(datos)
+			: datos;
+		await this.validarPausaTecnica(datosAsignados.sala_id, datosAsignados.fecha_hora_inicio, datosAsignados.fecha_hora_fin);
 
 		const { data, error } = await this.supabase.client
 			.from('funciones')
-			.insert(datos)
+			.insert(datosAsignados)
 			.select()
 			.single();
 
@@ -142,53 +147,98 @@ export class Funcion {
 		}
 	}
 
-	// Genera funciones para un patrón recurrente y asigna automáticamente la primera sala libre.
-	async asignacionAutomatica(patron: PatronAsignacion): Promise<ResultadoAsignacion> {
-		const [pelicula, salas] = await Promise.all([
-			this.peliculaService.obtenerPorId(patron.pelicula_id).catch(() => null),
-			this.salaService.listar(),
-		]);
+	// Valida el patrón completo en memoria antes de insertarlo; un solo conflicto cancela todo el lote.
+	async crearDesdePatron(patron: PatronAsignacion): Promise<ResultadoAsignacion> {
+		const pelicula = await this.peliculaService.obtenerPorId(patron.pelicula_id).catch(() => null);
 
 		const duracion = pelicula?.duracion_minutos ?? 120;
 		const fechas = this.generarFechas(patron.fecha_desde, patron.fecha_hasta, patron.diasSemana);
+		if (!fechas.length) throw new Error('El patrón no genera fechas con los días seleccionados.');
 
-		const creadas: FuncionModel[] = [];
+		const salas = await this.obtenerSalasActivas();
+		if (!salas.length) throw new Error('No se pudieron crear las funciones: no hay salas activas para asignar.');
+		if (patron.sala_id !== null && !salas.some((sala) => sala.id === patron.sala_id)) {
+			throw new Error('No se pudieron crear las funciones: la sala seleccionada no existe o está inactiva.');
+		}
+
+		const horarios = await this.obtenerHorariosSalas(salas.map((sala) => sala.id));
+		const asignaciones: FuncionDraft[] = [];
 		const conflictos: string[] = [];
 
 		for (const fecha of fechas) {
 			const [hora, minuto] = patron.hora.split(':').map(Number);
 			const inicio = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), hora, minuto));
 			const fin = new Date(inicio.getTime() + duracion * 60_000);
+			const sala = seleccionarSalaDisponible(salas, inicio, fin, horarios, patron.sala_id);
 
-			let salaAsignada: number | null = null;
-			for (const sala of salas) {
-				try {
-					await this.validarPausaTecnica(sala.id, inicio.toISOString(), fin.toISOString());
-					salaAsignada = sala.id;
-					break;
-				} catch {
-					continue;
-				}
-			}
-
-			if (!salaAsignada) {
-				conflictos.push(`${inicio.toLocaleDateString('es-AR', { timeZone: 'UTC' })} ${patron.hora}: sin salas disponibles`);
+			if (!sala) {
+				const motivo = patron.sala_id === null
+					? 'no hay una sala activa disponible respetando la pausa técnica de 30 minutos'
+					: `la sala ${patron.sala_id} está ocupada o no respeta la pausa técnica de 30 minutos`;
+				conflictos.push(`${inicio.toLocaleDateString('es-AR', { timeZone: 'UTC' })} ${patron.hora}: ${motivo}`);
 				continue;
 			}
 
-			const nuevaFuncion = await this.crear({
-				pelicula_id: patron.pelicula_id,
-				sala_id: salaAsignada,
+			const horarioAsignado: HorarioSala = {
+				sala_id: sala.id,
 				fecha_hora_inicio: inicio.toISOString(),
 				fecha_hora_fin: fin.toISOString(),
+			};
+			// Reserva en memoria para que las siguientes fechas del lote vean esta asignación.
+			horarios.push(horarioAsignado);
+			asignaciones.push({
+				pelicula_id: patron.pelicula_id,
+				sala_id: sala.id,
+				fecha_hora_inicio: horarioAsignado.fecha_hora_inicio,
+				fecha_hora_fin: horarioAsignado.fecha_hora_fin,
 				formato: patron.formato,
 				audio: patron.audio,
 				precio_base: patron.precio_base,
 			});
-			creadas.push(nuevaFuncion);
 		}
 
-		return { creadas, conflictos };
+		if (conflictos.length) {
+			throw new Error(`No se crearon funciones porque no fue posible asignar sala a todas las fechas:\n${conflictos.join('\n')}`);
+		}
+
+		// El insert único evita crear solo una parte del patrón si falla una fecha.
+		const { data, error } = await this.supabase.client.from('funciones').insert(asignaciones).select();
+		if (error) throw new Error(`No se pudieron crear las funciones del patrón: ${error.message}`);
+		return { creadas: (data ?? []) as FuncionModel[], conflictos: [] };
+	}
+
+	private async asignarSalaAutomatica(datos: FuncionDraft): Promise<FuncionDraft> {
+		const salas = await this.obtenerSalasActivas();
+		if (!salas.length) throw new Error('No se pudo crear la función: no hay salas activas para asignar.');
+
+		const horarios = await this.obtenerHorariosSalas(salas.map((sala) => sala.id));
+		const inicio = new Date(datos.fecha_hora_inicio);
+		const fin = new Date(datos.fecha_hora_fin);
+		const sala = seleccionarSalaDisponible(salas, inicio, fin, horarios);
+		if (!sala) throw new Error('No se pudo crear la función: no hay una sala activa disponible en ese horario respetando la pausa técnica de 30 minutos.');
+
+		return { ...datos, sala_id: sala.id };
+	}
+
+	private async obtenerSalasActivas(): Promise<SalaDisponible[]> {
+		const { data, error } = await this.supabase.client
+			.from('salas')
+			.select('id, nombre')
+			.eq('activa', true)
+			.order('nombre');
+
+		if (error) throw new Error(`No se pudieron consultar las salas activas: ${error.message}`);
+		return (data ?? []) as SalaDisponible[];
+	}
+
+	private async obtenerHorariosSalas(salaIds: number[]): Promise<HorarioSala[]> {
+		const { data, error } = await this.supabase.client
+			.from('funciones')
+			.select('sala_id, fecha_hora_inicio, fecha_hora_fin')
+			.in('sala_id', salaIds);
+
+		if (error) throw new Error(`No se pudo consultar la disponibilidad de las salas: ${error.message}`);
+		return (data ?? []) as HorarioSala[];
 	}
 
 	private generarFechas(desde: string, hasta: string, diasSemana: number[]): Date[] {

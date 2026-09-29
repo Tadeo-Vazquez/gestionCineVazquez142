@@ -24,7 +24,7 @@
         @if (compraActual.funcion; as funcionActual) {
           <p>{{ funcionActual.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm':'UTC' }}</p>
           <p>{{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
-          <p><strong>Butacas:</strong> {{ compraActual.butacas.join(', ') }}</p>
+          <p><strong>Butacas:</strong> {{ butacasFormateadas(compraActual).join(', ') }}</p>
         } @else {
           <p class="independent-label">Compra independiente</p>
         }

@@ -11,57 +11,11 @@
   }
   <div class="checkout-layout">
     <section class="checkout-panel">
-      <h2>Datos del comprador</h2>
-      <div class="form-grid">
-        <label
-          >Nombre<input
-            required
-            [value]="comprador().nombre"
-            (input)="actualizarComprador('nombre', $any($event.target).value)"
-        /></label>
-        <label
-          >Apellido<input
-            required
-            [value]="comprador().apellido"
-            (input)="actualizarComprador('apellido', $any($event.target).value)"
-        /></label>
-        <label
-          >Email<input
-            required
-            type="email"
-            [value]="comprador().email"
-            (input)="actualizarComprador('email', $any($event.target).value)"
-        /></label>
-        <label
-          >Teléfono<input
-            required
-            type="tel"
-            [value]="comprador().telefono"
-            (input)="actualizarComprador('telefono', $any($event.target).value)"
-        /></label>
-      </div>
-      <h2>Medio de pago</h2>
-      <div class="payment-options">
-        <label
-          ><input
-            type="radio"
-            name="pago-candy"
-            value="tarjeta"
-            [checked]="metodoPago() === 'tarjeta'"
-            (change)="metodoPago.set('tarjeta')"
-          />
-          Tarjeta de crédito o débito</label
-        ><label
-          ><input
-            type="radio"
-            name="pago-candy"
-            value="transferencia"
-            [checked]="metodoPago() === 'transferencia'"
-            (change)="metodoPago.set('transferencia')"
-          />
-          Transferencia bancaria</label
-        >
-      </div>
+      <app-checkout-datos-comprador
+        [comprador]="comprador()"
+        [metodoPago]="metodoPago()"
+        (compradorChange)="comprador.set($event)"
+        (metodoPagoChange)="metodoPago.set($event)" />
       <h2>Pedido</h2>
       <div class="products">
         @if (productos().length) {
@@ -113,12 +67,13 @@
               <span>Tus puntos: <strong>{{ puntosDisponibles() }}</strong></span>
               <span>{{ puntosAplicados() }} puntos</span>
             </div>
+            <small>1 punto = 1 $</small>
             <input
               class="points-slider"
               type="range"
               min="0"
               [max]="puntosMaximos()"
-              step="5"
+              step="1"
               [value]="puntosAplicados()"
               (input)="actualizarPuntosCanjeados(+$any($event.target).value)"
               aria-label="Puntos a canjear"

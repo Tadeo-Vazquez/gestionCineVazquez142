@@ -9,10 +9,15 @@ export class CompraService {
 		sessionStorage.setItem(this.clave, JSON.stringify(compra));
 	}
 
-	guardarCompraCandy(productos: ProductoCompra[], comprador: DatosComprador, metodoPago: CompraModel['metodoPago']): CompraModel {
+	guardarCompraCandy(
+		productos: ProductoCompra[],
+		comprador: DatosComprador,
+		metodoPago: CompraModel['metodoPago'],
+		identificadores?: { id: string; qr: string },
+	): CompraModel {
 		const compra: CompraModel = {
-			id: crypto.randomUUID(),
-			qr: crypto.randomUUID(),
+			id: identificadores?.id ?? crypto.randomUUID(),
+			qr: identificadores?.qr ?? crypto.randomUUID(),
 			funcion: null,
 			peliculaTitulo: 'Compra independiente de Candy Bar',
 			butacas: [],

@@ -172,6 +172,16 @@ export class Pelicula {
 		if (error) throw new Error(error.message);
 	}
 
+	async obtenerTopVendidasEnCartelera(peliculas: PeliculaModel[], limite = 3): Promise<PeliculaModel[]> {
+		const ranking = await this.obtenerRankingVentas().catch(() => []);
+		const entradasPorPelicula = new Map(ranking.map(({ pelicula_id, entradas }) => [pelicula_id, entradas]));
+
+		return peliculas
+			.filter((pelicula) => pelicula.estado === 'cartelera')
+			.sort((a, b) => (entradasPorPelicula.get(b.id) ?? 0) - (entradasPorPelicula.get(a.id) ?? 0))
+			.slice(0, limite);
+	}
+
 	// Actualiza la marca de "destacada" (usada en portada) para exactamente las películas indicadas.
 	async marcarDestacadas(idsDestacados: string[]): Promise<void> {
 		const { error: limpiarError } = await this.supabase.client

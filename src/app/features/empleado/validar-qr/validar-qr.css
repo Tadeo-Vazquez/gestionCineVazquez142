@@ -254,14 +254,20 @@ p {
 	align-items: center;
 	justify-content: center;
 	gap: 1.25rem;
+	width: fit-content;
 	margin-top: 1rem;
-	padding-left: 10px;
-    padding-right: 10px;
+	padding-left: 15px;
+    padding-right: 15px;
     padding-bottom: 10px;
     padding-top:15px;
 	border: 1px solid #d4dcd7;
     border-radius: 22px;
 	background: #6e6f6e;
+	cursor: pointer;
+}
+
+.camera-section:has(.toggle-input:disabled) {
+	cursor: wait;
 }
 
 .camera-icon{

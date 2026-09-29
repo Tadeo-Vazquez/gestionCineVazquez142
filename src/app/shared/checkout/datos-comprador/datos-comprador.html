@@ -1,0 +1,54 @@
+<h2>Datos del comprador</h2>
+<div class="form-grid">
+  <label
+    >Nombre<input
+      required
+      autocomplete="given-name"
+      [value]="comprador().nombre"
+      (input)="actualizarComprador('nombre', $any($event.target).value)"
+  /></label>
+  <label
+    >Apellido<input
+      required
+      autocomplete="family-name"
+      [value]="comprador().apellido"
+      (input)="actualizarComprador('apellido', $any($event.target).value)"
+  /></label>
+  <label
+    >Email<input
+      required
+      type="email"
+      autocomplete="email"
+      [value]="comprador().email"
+      (input)="actualizarComprador('email', $any($event.target).value)"
+  /></label>
+  <label
+    >Teléfono<input
+      required
+      type="tel"
+      autocomplete="tel"
+      [value]="comprador().telefono"
+      (input)="actualizarComprador('telefono', $any($event.target).value)"
+  /></label>
+</div>
+<h2>Medio de pago</h2>
+<div class="payment-options">
+  <label
+    ><input
+      type="radio"
+      name="metodo-pago"
+      value="tarjeta"
+      [checked]="metodoPago() === 'tarjeta'"
+      (change)="metodoPagoChange.emit('tarjeta')"
+    />Tarjeta de crédito o débito</label
+  >
+  <label
+    ><input
+      type="radio"
+      name="metodo-pago"
+      value="transferencia"
+      [checked]="metodoPago() === 'transferencia'"
+      (change)="metodoPagoChange.emit('transferencia')"
+    />Transferencia bancaria</label
+  >
+</div>

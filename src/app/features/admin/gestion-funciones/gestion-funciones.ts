@@ -61,7 +61,7 @@ export class GestionFunciones implements OnInit {
   fechaDesdeInput = '';
   fechaHastaInput = '';
   patron: PatronAsignacion = {
-    pelicula_id: '', diasSemana: [1, 2, 5], hora: '18:00', formato: '2D', audio: 'Castellano',
+    pelicula_id: '', sala_id: null, diasSemana: [1, 2, 5], hora: '18:00', formato: '2D', audio: 'Castellano',
     precio_base: 5000, fecha_desde: new Date().toISOString().slice(0, 10), fecha_hasta: new Date().toISOString().slice(0, 10),
   };
 
@@ -70,7 +70,7 @@ export class GestionFunciones implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.peliculaService.listar(undefined, false).then((datos) => this.peliculas.set(datos));
-    this.salaService.listar().then((datos) => this.salas.set(datos));
+    this.salaService.listar().then((datos) => this.salas.set(datos.filter((sala) => sala.activa)));
   }
 
   cargar(): void {
@@ -214,10 +214,10 @@ export class GestionFunciones implements OnInit {
 
   seleccionarDia(dia: number, marcado: boolean): void { this.patron.diasSemana = marcado ? [...this.patron.diasSemana, dia] : this.patron.diasSemana.filter((actual) => actual !== dia); }
 
-  asignarAutomaticamente(): void {
+  crearDesdePatron(): void {
     this.error.set('');
     if (!this.patron.pelicula_id) {
-      this.error.set('Seleccioná una película para la asignación automática.');
+      this.error.set('Seleccioná una película para crear el patrón.');
       return;
     }
     if (!this.horaValida(this.horaPatronInput)) {
@@ -231,7 +231,7 @@ export class GestionFunciones implements OnInit {
       return;
     }
     this.procesando.set(true);
-    this.funcionService.asignacionAutomatica({ ...this.patron, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones asignadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message)).finally(() => this.procesando.set(false));
+    this.funcionService.crearDesdePatron({ ...this.patron, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones creadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message)).finally(() => this.procesando.set(false));
   }
 
   private nuevoFormulario(): FuncionDraft { return { pelicula_id: '', sala_id: null, fecha_hora_inicio: '', fecha_hora_fin: '', formato: '2D', audio: 'Castellano', precio_base: 5000 }; }

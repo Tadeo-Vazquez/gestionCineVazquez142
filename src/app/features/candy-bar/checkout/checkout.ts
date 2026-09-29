@@ -1,6 +1,5 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { CandyBarService } from '../../../core/services/candy-bar';
@@ -8,9 +7,11 @@ import { CompraService } from '../../../core/services/compra';
 import { Auth } from '../../../core/services/auth';
 import { OrdenService } from '../../../core/services/orden';
 import { PerfilService } from '../../../core/services/perfil';
+import { calcularResumenCanjePuntos, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
+import { DatosCompradorCheckout } from '../../../shared/checkout/datos-comprador/datos-comprador';
 
 @Component({
-	imports: [DecimalPipe, FormsModule, RouterLink],
+	imports: [DecimalPipe, RouterLink, DatosCompradorCheckout],
 	selector: 'app-candy-checkout',
 	styleUrl: './checkout.css',
 	templateUrl: './checkout.html',
@@ -26,12 +27,15 @@ export class CandyCheckout implements OnInit {
 	readonly puntosDisponibles = signal(0);
 	readonly canjearPuntos = signal(false);
 	readonly puntosCanjeados = signal(0);
+	readonly resumenPuntos = computed(() => calcularResumenCanjePuntos(
+		this.puntosDisponibles(), this.total(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
+	));
 	readonly total = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
-	readonly puntosMaximos = computed(() => Math.min(this.puntosDisponibles(), Math.floor(this.total() * 5)));
-	readonly puntosAplicados = computed(() => this.canjearPuntos() ? Math.min(this.puntosCanjeados(), this.puntosMaximos()) : 0);
-	readonly descuentoPorPuntos = computed(() => this.puntosAplicados() / 5);
-	readonly totalFinal = computed(() => Math.max(0, this.total() - this.descuentoPorPuntos()));
-	readonly puntosASumar = computed(() => this.userId() ? Math.floor(this.totalFinal()) : 0);
+	readonly puntosMaximos = computed(() => this.resumenPuntos().puntosMaximos);
+	readonly puntosAplicados = computed(() => this.resumenPuntos().puntosAplicados);
+	readonly descuentoPorPuntos = computed(() => this.resumenPuntos().descuento);
+	readonly totalFinal = computed(() => this.resumenPuntos().totalFinal);
+	readonly puntosASumar = computed(() => this.resumenPuntos().puntosASumar);
 
 	private readonly compraService = inject(CompraService);
 	private readonly auth = inject(Auth);
@@ -43,10 +47,6 @@ export class CandyCheckout implements OnInit {
 		const userId = (await this.auth.getUser())?.id ?? null;
 		this.userId.set(userId);
 		if (userId) this.puntosDisponibles.set(await this.perfilService.obtenerPuntos(userId));
-	}
-
-	actualizarComprador(campo: keyof DatosComprador, valor: string): void {
-		this.comprador.update((datos) => ({ ...datos, [campo]: valor }));
 	}
 
 	actualizarCantidad(producto: ProductoCompra, cantidad: number): void {
@@ -64,8 +64,7 @@ export class CandyCheckout implements OnInit {
 	}
 
 	actualizarPuntosCanjeados(puntos: number): void {
-		const puntosValidos = Math.max(0, Math.min(Math.floor(puntos), this.puntosMaximos()));
-		this.puntosCanjeados.set(Math.floor(puntosValidos / 5) * 5);
+		this.puntosCanjeados.set(limitarPuntosCanjeados(puntos, this.puntosMaximos()));
 	}
 
 	async confirmar(): Promise<void> {
@@ -85,8 +84,9 @@ export class CandyCheckout implements OnInit {
 			const userId = this.userId() ?? (await this.auth.getUser())?.id ?? null;
 			const puntosCanjeados = this.puntosAplicados();
 			const montoFinal = this.totalFinal();
+			let orden: { id: string; codigo_qr_token: string } | undefined;
 			if (userId) {
-				await this.ordenService.registrarVentaCandy(
+				orden = await this.ordenService.registrarVentaCandy(
 					userId,
 					this.productos(),
 					comprador,
@@ -97,7 +97,10 @@ export class CandyCheckout implements OnInit {
 			const puntos = userId
 				? await this.perfilService.procesarPuntosCompra(userId, montoFinal, puntosCanjeados)
 				: null;
-			const compra = this.compraService.guardarCompraCandy(this.productos(), comprador, this.metodoPago());
+			const compra = this.compraService.guardarCompraCandy(this.productos(), comprador, this.metodoPago(), orden && {
+				id: orden.id,
+				qr: orden.codigo_qr_token,
+			});
 			compra.total = montoFinal;
 			compra.puntosCanjeados = puntosCanjeados || undefined;
 			compra.puntosSumados = puntos?.sumados;

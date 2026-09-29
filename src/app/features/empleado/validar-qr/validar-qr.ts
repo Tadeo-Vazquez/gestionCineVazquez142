@@ -12,7 +12,7 @@ interface DatosQr {
 }
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule],
   selector: 'app-validar-qr',
   styleUrl: './validar-qr.css',
   templateUrl: './validar-qr.html',

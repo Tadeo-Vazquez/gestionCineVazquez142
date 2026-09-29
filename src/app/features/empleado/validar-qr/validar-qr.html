@@ -67,11 +67,10 @@
 			</div>
 
 			@if (modo() === 'camara') {
-				<div class="camera-section" >
+				<label class="camera-section">
 					<div class="camera-copy" aria-live="polite">
-						<!-- <small>{{ camaraActiva() ? 'El lector está listo para escanear.' : 'Activá la cámara para leer un QR.' }}</small> -->
-                        <img class="camera-icon" src="/camera.png" width="47px" height="55px" alt="" srcset="">
-                    </div>
+						<img class="camera-icon" src="/camera.png" width="50" height="60" alt="" />
+					</div>
 					<div class="toggle-cont">
 						<input
 							class="toggle-input"
@@ -83,11 +82,11 @@
 							[checked]="camaraActiva()"
 							[disabled]="cargando() || iniciandoCamara()"
 							(change)="alternarCamara($event)" />
-						<label class="toggle-label" for="camera-toggle">
+						<span class="toggle-label" aria-hidden="true">
 							<span class="cont-label-play"><span class="label-play"></span></span>
-						</label>
+						</span>
 					</div>
-				</div>
+				</label>
 			} @else if (modo() === 'manual') {
 				<div class="manual-section">
 					<label for="orden-id">Número de orden</label>

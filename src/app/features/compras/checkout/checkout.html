@@ -1,4 +1,10 @@
 <app-confirm-modal [visible]="cargando()" message="Cargando el resumen de tu compra..." />
+<app-confirm-dialog
+  [visible]="mostrarAvisoEdad()"
+  title="Restricción de edad"
+  [message]="'Esta película contiene una restricción de edad de ' + restriccionEdad() + ', en caso de ser menor debe venir acompañado. ¿Deseás continuar?'"
+  (confirmed)="confirmarConAvisoEdad()"
+  (cancelled)="mostrarAvisoEdad.set(false)" />
 @if (error() && !funcion()) {
   <p class="status status-error">{{ error() }}</p>
 } @else if (funcion(); as funcionActual) {
@@ -20,58 +26,11 @@
     }
     <div class="checkout-layout">
       <section class="checkout-panel">
-        <h2>Datos del comprador</h2>
-        <div class="form-grid">
-          <label
-            >Nombre<input
-              required
-              [value]="comprador().nombre"
-              (input)="actualizarComprador('nombre', $any($event.target).value)"
-          /></label>
-          <label
-            >Apellido<input
-              required
-              [value]="comprador().apellido"
-              (input)="actualizarComprador('apellido', $any($event.target).value)"
-          /></label>
-          <label
-            >Email<input
-              required
-              type="email"
-              [value]="comprador().email"
-              (input)="actualizarComprador('email', $any($event.target).value)"
-          /></label>
-          <label
-            >Teléfono<input
-              required
-              type="tel"
-              [value]="comprador().telefono"
-              (input)="actualizarComprador('telefono', $any($event.target).value)"
-          /></label>
-        </div>
-        <h2>Medio de pago</h2>
-        <div class="payment-options">
-          <label
-            ><input
-              type="radio"
-              name="pago"
-              value="tarjeta"
-              [checked]="metodoPago() === 'tarjeta'"
-              (change)="metodoPago.set('tarjeta')"
-            />
-            Tarjeta de crédito o débito</label
-          >
-          <label
-            ><input
-              type="radio"
-              name="pago"
-              value="transferencia"
-              [checked]="metodoPago() === 'transferencia'"
-              (change)="metodoPago.set('transferencia')"
-            />
-            Transferencia bancaria</label
-          >
-        </div>
+        <app-checkout-datos-comprador
+          [comprador]="comprador()"
+          [metodoPago]="metodoPago()"
+          (compradorChange)="comprador.set($event)"
+          (metodoPagoChange)="metodoPago.set($event)" />
         <div class="candy-heading">
           <h2>Candy-bar <small>Opcional</small></h2>
           <span>Agregá productos o combos</span>
@@ -106,7 +65,7 @@
           <span>Butacas</span
           ><strong>{{
             butacas()
-              .map((butaca) => butaca.fila + butaca.numero_asiento)
+              .map((butaca) => etiquetaButaca(butaca))
               .join(', ')
           }}</strong>
         </p>
@@ -114,7 +73,6 @@
         <p>
           <span>Entradas</span><strong>{{ totalEntradas() | number: '1.0-2' }} $</strong>
         </p>
-        <!-- <p><span>Candy-bar</span><strong>{{ totalCandy() | number: '1.0-2' }} $</strong></p> -->
         <div class="products">
           @if (productos().length) {
             @for (producto of productos(); track producto.id) {
@@ -154,14 +112,16 @@
             @if (canjearPuntos()) {
               <div class="points-slider-details">
                 <span>Tus puntos: <strong>{{ puntosDisponibles() }}</strong></span>
-                <span>{{ puntosAplicados() }} puntos</span>
               </div>
+              <small style="display: flex ; align-items: center ; justify-content: space-between ; width: 100%">1 punto = 1 $ <span>{{ puntosAplicados() }} puntos</span></small>
+              
+
               <input
                 class="points-slider"
                 type="range"
                 min="0"
                 [max]="puntosMaximos()"
-                step="5"
+                step="1"
                 [value]="puntosAplicados()"
                 (input)="actualizarPuntosCanjeados(+$any($event.target).value)"
                 aria-label="Puntos a canjear"

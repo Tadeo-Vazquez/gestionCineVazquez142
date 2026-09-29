@@ -5,6 +5,7 @@ import {
   construirMapaButacas,
   esButacaAdaptada,
   esButacaVip,
+  formatearNombreButaca,
 } from './butaca';
 
 function crearButaca(fila: string, columna: number, numero: number, tipo: Butaca['tipo'] = 'estandar'): Butaca {
@@ -24,6 +25,11 @@ describe('utilidades de butacas', () => {
     expect(esButacaVip(crearButaca('A', 1, 1, 'VIP'))).toBe(true);
     expect(esButacaAdaptada(crearButaca('J', 1, 1))).toBe(true);
     expect(esButacaAdaptada(crearButaca('A', 1, 1, 'adaptada'))).toBe(true);
+  });
+
+  it('agrega la marca VIP solo a los nombres de butaca VIP', () => {
+    expect(formatearNombreButaca('R3', true)).toBe('R3 (VIP)');
+    expect(formatearNombreButaca('Q3', false)).toBe('Q3');
   });
 
   it('aplica un recargo del 50 por ciento solo a butacas VIP', () => {

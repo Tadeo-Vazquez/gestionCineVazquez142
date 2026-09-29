@@ -107,6 +107,12 @@ Cuando un cliente selecciona una butaca, se registra un bloqueo temporal en `but
 
 Supabase Realtime informa altas, modificaciones y eliminaciones de bloqueos. De esta forma, otros usuarios ven inmediatamente que un asiento está reservado temporalmente. Al confirmar, `confirmar_butacas_compra` comprueba que los asientos sigan perteneciendo a la sesión actual y los confirma de forma segura.
 
+### Asignación automática de salas
+
+En la creación individual y por patrón, dejar la sala en asignación automática hace que `FuncionService` consulte las salas activas y los horarios ya guardados. La utilidad `core/utils/disponibilidad-salas.ts` elige la primera sala disponible y exige 30 minutos entre funciones de una misma sala.
+
+Los patrones se recorren en orden cronológico. Cada sala elegida se agrega temporalmente a la planificación para no asignarla a otra función incompatible del mismo patrón. El servicio comprueba todas las fechas antes de insertar: si alguna no tiene sala disponible, devuelve las fechas y motivos del conflicto y no crea funciones del patrón. La utilidad tiene pruebas unitarias para solapamientos, pausa técnica y selección de sala.
+
 ### Reglas de precio
 
 El precio base pertenece a la función. Las butacas VIP de las filas `R`, `S` y `T`, o con `tipo = 'vip'`, se calculan con un recargo del 50%:

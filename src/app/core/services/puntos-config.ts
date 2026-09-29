@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Supabase } from './supabase';
 
 export type TipoEquivalencia = 'entrada' | 'combo';
+export type FormatoEntrada = '2D' | '3D' | '4D' | '5D';
 
 export interface EquivalenciaPuntos {
 	id: string;
@@ -9,6 +10,8 @@ export interface EquivalenciaPuntos {
 	tipo: TipoEquivalencia;
 	puntos_requeridos: number;
 	activo: boolean;
+	combo_id: number | null;
+	formato_entrada: FormatoEntrada | null;
 }
 
 export type EquivalenciaDraft = Omit<EquivalenciaPuntos, 'id'>;

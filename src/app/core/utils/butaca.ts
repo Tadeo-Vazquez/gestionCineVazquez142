@@ -17,6 +17,10 @@ export function esButacaAdaptada(butaca: Pick<Butaca, 'fila' | 'tipo'>): boolean
   return ['J', 'K'].includes(butaca.fila) || butaca.tipo?.toLowerCase() === 'adaptada';
 }
 
+export function formatearNombreButaca(nombre: string, vip: boolean): string {
+  return vip ? `${nombre} (VIP)` : nombre;
+}
+
 export function calcularPrecioButaca(precioBase: number, butaca: Pick<Butaca, 'fila' | 'tipo'>): number {
   return precioBase * (esButacaVip(butaca) ? 1.5 : 1);
 }

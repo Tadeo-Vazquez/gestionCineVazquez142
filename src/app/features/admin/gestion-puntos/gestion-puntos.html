@@ -36,28 +36,40 @@
   <form class="admin-form" (ngSubmit)="guardar()">
     <h2>Nueva equivalencia</h2>
     <div class="form-grid">
-      <label
-        >Nombre del canje<input
-          name="nombre"
-          [(ngModel)]="formulario.nombre"
-          placeholder="Entrada 2D"
-          required /></label
-      ><label
-        >Tipo<select name="tipo" [(ngModel)]="formulario.tipo">
+      <label>Nombre del canje
+        <input name="nombre" [(ngModel)]="formulario.nombre" placeholder="Entrada 2D o Combo" required />
+      </label>
+      <label>Tipo
+        <select name="tipo" [ngModel]="formulario.tipo" (ngModelChange)="cambiarTipo($event)">
           <option value="entrada">Entrada</option>
           <option value="combo">Combo Candy Bar</option>
-        </select></label
-      ><label
-        >Puntos requeridos<input
-          name="puntos"
-          type="number"
-          min="1"
-          [(ngModel)]="formulario.puntos_requeridos"
-          required /></label
-      ><label class="checkbox-label"
-        ><input name="activo" type="checkbox" [(ngModel)]="formulario.activo" /> Disponible para
-        canje</label
-      >
+        </select>
+      </label>
+      @if (formulario.tipo === 'entrada') {
+        <label>Formato de entrada
+          <select name="formato-entrada" [(ngModel)]="formulario.formato_entrada" required>
+            <option value="2D">2D</option>
+            <option value="3D">3D</option>
+            <option value="4D">4D</option>
+            <option value="5D">5D</option>
+          </select>
+        </label>
+      } @else {
+        <label>Combo
+          <select name="combo" [(ngModel)]="formulario.combo_id" required>
+            <option [ngValue]="null" disabled>Seleccioná un combo</option>
+            @for (combo of combos(); track combo.id) {
+              <option [ngValue]="combo.id">{{ combo.nombre }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label>Puntos requeridos
+        <input name="puntos" type="number" min="1" [(ngModel)]="formulario.puntos_requeridos" required />
+      </label>
+      <label class="checkbox-label">
+        <input name="activo" type="checkbox" [(ngModel)]="formulario.activo" /> Disponible para canje
+      </label>
     </div>
     <button type="submit">Crear equivalencia</button>
   </form>
@@ -85,6 +97,7 @@
           <tr>
             <th>Canje</th>
             <th>Tipo</th>
+            <th>Detalle</th>
             <th>Puntos</th>
             <th>Estado</th>
             <th></th>
@@ -95,6 +108,7 @@
             <tr>
               <td>{{ item.nombre }}</td>
               <td>{{ item.tipo === 'entrada' ? 'Entrada' : 'Combo Candy Bar' }}</td>
+              <td>{{ item.tipo === 'entrada' ? item.formato_entrada : nombreCombo(item.combo_id) }}</td>
               <td>
                 <strong>{{ item.puntos_requeridos }} puntos</strong>
               </td>

@@ -146,11 +146,27 @@ export class OrdenService {
 		comprador: DatosComprador,
 		metodoPago: 'tarjeta' | 'transferencia',
 		montoTotal: number,
-	): Promise<void> {
+	): Promise<OrdenRegistro> {
+		const orden: OrdenRegistro = {
+			id: crypto.randomUUID(),
+			codigo_qr_token: crypto.randomUUID(),
+		};
+		const { error: errorOrden } = await this.supabase
+			.from('ordenes')
+			.insert({
+				id: orden.id,
+				user_id: userId,
+				monto_total: montoTotal,
+				estado: 'confirmada',
+				codigo_qr_token: orden.codigo_qr_token,
+			});
+
+		if (errorOrden) throw new Error(`No se pudo crear la orden de Candy Bar: ${errorOrden.message}`);
+
 		const { error } = await this.supabase
 			.from('ventas')
 			.insert({
-				orden_id: crypto.randomUUID(),
+				orden_id: orden.id,
 				user_id: userId,
 				funcion_id: null,
 				pelicula_id: null,
@@ -164,7 +180,12 @@ export class OrdenService {
 				monto_total: montoTotal,
 			});
 
-		if (error) throw new Error(`No se pudo registrar la venta de Candy Bar: ${error.message}`);
+		if (error) {
+			await this.supabase.from('ordenes').delete().eq('id', orden.id);
+			throw new Error(`No se pudo registrar la venta de Candy Bar: ${error.message}`);
+		}
+
+		return orden;
 	}
 
 	private obtenerDeSesion(): OrdenPendienteSesion | null {

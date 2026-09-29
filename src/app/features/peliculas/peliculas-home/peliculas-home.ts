@@ -27,9 +27,10 @@ export class PeliculasHome implements OnDestroy, OnInit {
   ngOnInit(): void {
     // La pantalla carga películas una sola vez al inicializarse.
     this.peliculaService.listar().then(
-      (peliculas) => {
+      async (peliculas) => {
         this.peliculas.set(peliculas);
-        this.carrusel.configurar(this.enCarteleraDe(peliculas));
+        const masVendidas = await this.peliculaService.obtenerTopVendidasEnCartelera(peliculas);
+        this.carrusel.configurar(masVendidas);
       },
       () => this.error.set('No pudimos cargar las películas.'),
     ).finally(() => this.cargando.set(false));

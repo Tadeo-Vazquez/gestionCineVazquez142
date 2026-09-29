@@ -21,6 +21,7 @@ export interface Compra {
 	funcion: Funcion | null;
 	peliculaTitulo: string;
 	butacas: string[];
+	butacasVip?: string[];
 	productos: ProductoCompra[];
 	comprador: DatosComprador;
 	metodoPago: 'tarjeta' | 'transferencia';

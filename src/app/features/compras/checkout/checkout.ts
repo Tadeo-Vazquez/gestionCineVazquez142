@@ -1,12 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Butaca } from '../../../core/models/butaca.interface';
 import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
-import { calcularPrecioButaca } from '../../../core/utils/butaca';
+import { calcularPrecioButaca, esButacaVip, formatearNombreButaca } from '../../../core/utils/butaca';
+import { calcularResumenCanjePuntos, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { CandyBarService } from '../../../core/services/candy-bar';
@@ -15,10 +15,12 @@ import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { PerfilService } from '../../../core/services/perfil';
+import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
+import { DatosCompradorCheckout } from '../../../shared/checkout/datos-comprador/datos-comprador';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, ConfirmModal],
+  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ConfirmModal, DatosCompradorCheckout],
   selector: 'app-checkout',
   styleUrl: './checkout.css',
   templateUrl: './checkout.html',
@@ -28,6 +30,8 @@ export class Checkout implements OnInit {
   readonly funcion = signal<FuncionModel | null>(null);
   readonly peliculaTitulo = signal('');
   readonly peliculaId = signal('');
+  readonly restriccionEdad = signal('ATP');
+  readonly mostrarAvisoEdad = signal(false);
   readonly butacas = signal<Butaca[]>([]);
   readonly productos = this.candyBar.carrito;
   readonly catalogoProductos = this.candyBar.productos;
@@ -43,14 +47,17 @@ export class Checkout implements OnInit {
   readonly puntosDisponibles = signal(0);
   readonly canjearPuntos = signal(false);
   readonly puntosCanjeados = signal(0);
+  readonly resumenPuntos = computed(() => calcularResumenCanjePuntos(
+    this.puntosDisponibles(), this.total(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
+  ));
   readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
   readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
   readonly total = computed(() => this.totalEntradas() + this.totalCandy());
-  readonly puntosMaximos = computed(() => Math.min(this.puntosDisponibles(), Math.floor(this.total() * 5)));
-  readonly puntosAplicados = computed(() => this.canjearPuntos() ? Math.min(this.puntosCanjeados(), this.puntosMaximos()) : 0);
-  readonly descuentoPorPuntos = computed(() => this.puntosAplicados() / 5);
-  readonly totalFinal = computed(() => Math.max(0, this.total() - this.descuentoPorPuntos()));
-  readonly puntosASumar = computed(() => this.userId() ? Math.floor(this.totalFinal()) : 0);
+  readonly puntosMaximos = computed(() => this.resumenPuntos().puntosMaximos);
+  readonly puntosAplicados = computed(() => this.resumenPuntos().puntosAplicados);
+  readonly descuentoPorPuntos = computed(() => this.resumenPuntos().descuento);
+  readonly totalFinal = computed(() => this.resumenPuntos().totalFinal);
+  readonly puntosASumar = computed(() => this.resumenPuntos().puntosASumar);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -85,6 +92,7 @@ export class Checkout implements OnInit {
       this.funcion.set(funcion);
       this.butacas.set(butacas.filter((butaca) => ids.includes(butaca.id)));
       this.peliculaTitulo.set(pelicula.titulo);
+      this.restriccionEdad.set(pelicula.restriccion_edad);
       const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
       this.userId.set(userId);
       if (userId) this.puntosDisponibles.set(await this.perfilService.obtenerPuntos(userId));
@@ -98,10 +106,6 @@ export class Checkout implements OnInit {
     } finally {
       this.cargando.set(false);
     }
-  }
-
-  actualizarComprador(campo: keyof DatosComprador, valor: string): void {
-    this.comprador.update((datos) => ({ ...datos, [campo]: valor }));
   }
 
   actualizarCantidad(producto: ProductoCompra, cantidad: number): void {
@@ -127,22 +131,49 @@ export class Checkout implements OnInit {
   }
 
   actualizarPuntosCanjeados(puntos: number): void {
-    const puntosValidos = Math.max(0, Math.min(Math.floor(puntos), this.puntosMaximos()));
-    this.puntosCanjeados.set(Math.floor(puntosValidos / 5) * 5);
+    this.puntosCanjeados.set(limitarPuntosCanjeados(puntos, this.puntosMaximos()));
   }
 
   precioDe(butaca: Butaca): number {
     return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
   }
 
+  etiquetaButaca(butaca: Butaca): string {
+    const nombre = `${butaca.fila}${butaca.numero_asiento}`;
+    return formatearNombreButaca(nombre, esButacaVip(butaca));
+  }
+
   async confirmar(): Promise<void> {
+    if (!this.validarCompra()) return;
+
+    const restriccion = this.restriccionEdad().trim();
+    if (restriccion && restriccion.toUpperCase() !== 'ATP') {
+      this.mostrarAvisoEdad.set(true);
+      return;
+    }
+
+    await this.procesarCompra();
+  }
+
+  async confirmarConAvisoEdad(): Promise<void> {
+    this.mostrarAvisoEdad.set(false);
+    await this.procesarCompra();
+  }
+
+  private validarCompra(): boolean {
     const funcion = this.funcion();
     const comprador = this.comprador();
     if (!funcion || !this.ordenId() || !this.butacas().length || !comprador.nombre || !comprador.apellido || !comprador.email || !comprador.telefono) {
       this.error.set('Completá todos los datos del comprador para continuar.');
-      return;
+      return false;
     }
+    return true;
+  }
 
+  private async procesarCompra(): Promise<void> {
+    if (!this.validarCompra()) return;
+    const funcion = this.funcion()!;
+    const comprador = this.comprador();
     this.confirmando.set(true);
     this.error.set('');
     try {
@@ -176,6 +207,7 @@ export class Checkout implements OnInit {
         funcion,
         peliculaTitulo: this.peliculaTitulo(),
         butacas: this.butacas().map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
+        butacasVip: this.butacas().filter(esButacaVip).map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
         productos,
         comprador,
         metodoPago: this.metodoPago(),

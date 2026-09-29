@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { jsPDF } from 'jspdf';
 import * as QRCode from 'qrcode';
 import { Compra as CompraModel } from '../../../core/models/compra.interface';
+import { formatearNombreButaca } from '../../../core/utils/butaca';
 import { CompraService } from '../../../core/services/compra';
 
 @Component({
@@ -35,10 +36,14 @@ export class CompraConfirmada implements OnInit {
       `TOKEN: ${compra.qr}`,
       `COMPRA: ${compra.peliculaTitulo}`,
       ...(compra.funcion ? [`FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}`] : ['MODALIDAD: Candy Bar independiente']),
-      ...(compra.butacas.length ? [`BUTACAS: ${compra.butacas.join(', ')}`] : []),
+      ...(compra.butacas.length ? [`BUTACAS: ${this.butacasFormateadas(compra).join(', ')}`] : []),
       `PRODUCTOS: ${compra.productos.map((producto) => `${producto.cantidad} x ${producto.nombre}`).join(', ')}`,
       `TOTAL: ${compra.total} $`,
     ].join('\n');
+  }
+
+  butacasFormateadas(compra: CompraModel): string[] {
+    return compra.butacas.map((butaca) => formatearNombreButaca(butaca, compra.butacasVip?.includes(butaca) ?? false));
   }
 
   descargarPdf(): void {
@@ -57,7 +62,9 @@ export class CompraConfirmada implements OnInit {
     if (compra.funcion) {
       pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}`, 20, y += 8);
       pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);
-      pdf.text(`Butacas: ${compra.butacas.join(', ')}`, 20, y += 8);
+      const textoButacas = pdf.splitTextToSize(`Butacas: ${this.butacasFormateadas(compra).join(', ')}`, 170);
+      pdf.text(textoButacas, 20, y += 8);
+      y += (textoButacas.length - 1) * 5;
     }
     pdf.text(`Comprador: ${compra.comprador.nombre} ${compra.comprador.apellido}`, 20, y += 8);
     pdf.text(`Email: ${compra.comprador.email}`, 20, y += 8);
