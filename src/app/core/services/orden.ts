@@ -28,10 +28,54 @@ interface RegistroVenta {
 	montoTotal: number;
 }
 
+export interface VentaParaValidar {
+	orden_id: string;
+	funcion_id: string | null;
+	entradas_vendidas: number | null;
+	butacas: string[] | null;
+	productos: { nombre?: string; cantidad?: number; precio?: number }[];
+	comprador: { nombre?: string; apellido?: string; email?: string; telefono?: string };
+	monto_total: number;
+	usada: boolean;
+	peliculas: { titulo: string } | null;
+	funciones: { fecha_hora_inicio: string; formato: string; audio: string } | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class OrdenService {
 	private readonly supabase = inject(Supabase).client;
 	private readonly clave = 'gestion-cine-orden-pendiente';
+
+	async obtenerVentaParaValidar(ordenId: string, token?: string): Promise<VentaParaValidar | null> {
+		const { data, error } = await this.supabase
+			.from('ventas')
+			.select('orden_id, funcion_id, entradas_vendidas, butacas, productos, comprador, monto_total, usada, peliculas(titulo), funciones(fecha_hora_inicio, formato, audio), ordenes!inner(codigo_qr_token)')
+			.eq('orden_id', ordenId)
+			.maybeSingle();
+
+		if (error) throw new Error(`No se pudo consultar la venta: ${error.message}`);
+		if (!data) return null;
+
+		const relacionOrden = data.ordenes as unknown as { codigo_qr_token: string } | { codigo_qr_token: string }[];
+		const orden = Array.isArray(relacionOrden) ? relacionOrden[0] : relacionOrden;
+		if (!orden) return null;
+		if (token && orden.codigo_qr_token !== token) return null;
+
+		return data as unknown as VentaParaValidar;
+	}
+
+	async marcarVentaUsada(ordenId: string): Promise<boolean> {
+		const { data, error } = await this.supabase
+			.from('ventas')
+			.update({ usada: true })
+			.eq('orden_id', ordenId)
+			.eq('usada', false)
+			.select('orden_id')
+			.maybeSingle();
+
+		if (error) throw new Error(`No se pudo confirmar la entrada: ${error.message}`);
+		return Boolean(data);
+	}
 
 	async obtenerOCrearPendiente(funcionId: string, montoTotal: number, userId: string | null): Promise<OrdenRegistro> {
 		// Se reutiliza la orden guardada en sessionStorage para evitar duplicarla
@@ -61,12 +105,15 @@ export class OrdenService {
 
 	async confirmar(ordenId: string, montoTotal: number): Promise<void> {
 		// La orden pasa de pendiente a confirmada solo después de confirmar las butacas.
-		const { error } = await this.supabase
+		const { data, error } = await this.supabase
 			.from('ordenes')
 			.update({ monto_total: montoTotal, estado: 'confirmada' })
-			.eq('id', ordenId);
+			.eq('id', ordenId)
+			.select('id')
+			.maybeSingle();
 
 		if (error) throw new Error(`No se pudo confirmar la orden: ${error.message}`);
+		if (!data) throw new Error('Supabase no actualizó la orden. Revisá los permisos RLS de actualización para la tabla ordenes.');
 		sessionStorage.removeItem(this.clave);
 	}
 

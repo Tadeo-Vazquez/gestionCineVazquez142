@@ -13,14 +13,19 @@ import { Header } from './layout/header/header';
 })
 export class App {
   readonly esAdmin = signal(false);
+  readonly esEmpleado = signal(false);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     this.esAdmin.set(this.router.url.startsWith('/admin'));
+    this.esEmpleado.set(this.router.url.startsWith('/empleado'));
     const subscription = this.router.events.pipe(
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
-    ).subscribe((evento) => this.esAdmin.set(evento.urlAfterRedirects.startsWith('/admin')));
+    ).subscribe((evento) => {
+      this.esAdmin.set(evento.urlAfterRedirects.startsWith('/admin'));
+      this.esEmpleado.set(evento.urlAfterRedirects.startsWith('/empleado'));
+    });
     this.destroyRef.onDestroy(() => subscription.unsubscribe());
   }
 }

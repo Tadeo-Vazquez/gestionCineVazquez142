@@ -25,9 +25,20 @@
             <button type="submit" [disabled]="loginForm.invalid || isLoading()">
                 {{ isLoading() ? 'Cargando...' : 'Iniciar Sesión' }}
             </button>
-            <button type="button" class="quick-access-button" (click)="onQuickAccess()" [disabled]="isLoading()">
-                Acceso rápido
-            </button>
+            @if (isAdminMode()) {
+                <div class="quick-access-actions">
+                    <button type="button" class="quick-access-button" (click)="onQuickAccess()" [disabled]="isLoading()">
+                        Acceso rápido admin
+                    </button>
+                    <button type="button" class="quick-access-button" (click)="onEmployeeQuickAccess()" [disabled]="isLoading()">
+                        Acceso rápido empleado
+                    </button>
+                </div>
+            } @else {
+                <button type="button" class="quick-access-button" (click)="onQuickAccess()" [disabled]="isLoading()">
+                    Acceso rápido
+                </button>
+            }
             @if (!this.isAdminMode()) {
                 <p class="auth-switch">¿No tenés cuenta? <a routerLink="/registro">Registrate</a></p>
                 <p class="auth-switch "><a routerLink="/peliculas" id="continue-without-login">Continuar sin iniciar sesión</a></p>

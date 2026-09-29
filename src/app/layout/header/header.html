@@ -1,13 +1,13 @@
-<header class="site-header" [class.admin-header]="esAdmin()">
-		<a class="brand" [routerLink]="esAdmin() ? '/admin' : '/peliculas'" [attr.aria-label]="esAdmin() ? 'Ir al dashboard de administración' : 'Ir al inicio de CineVerse'">
+<header class="site-header" [class.admin-header]="esAdmin() || esEmpleado()">
+		<a class="brand" [routerLink]="esAdmin() ? '/admin' : esEmpleado() ? '/empleado/validar-qr' : '/peliculas'" [attr.aria-label]="esAdmin() ? 'Ir al dashboard de administración' : esEmpleado() ? 'Ir a validar entradas' : 'Ir al inicio de CineVerse'">
 		<img src="icon-cineverse.png" class="logo-header"alt="" srcset="">
 		<span>
-			<strong>{{ esAdmin() ? 'CineVerse Admin' : 'CineVerse' }}</strong>
-			<small>{{ esAdmin() ? 'Panel de administración' : 'Tu universo cinematográfico' }}</small>
+				<strong>{{ esAdmin() ? 'CineVerse Admin' : esEmpleado() ? 'CineVerse Empleado' : 'CineVerse' }}</strong>
+				<small>{{ esAdmin() ? 'Panel de administración' : esEmpleado() ? 'Control de acceso' : 'Tu universo cinematográfico' }}</small>
 		</span>
 	</a>
 
-	@if (!esAdmin()) {
+	@if (!esAdmin() && !esEmpleado()) {
 		<nav class="main-nav" aria-label="Navegación principal">
 			<a routerLink="/peliculas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
 			<a routerLink="/cartelera" routerLinkActive="active">Cartelera</a>
@@ -17,7 +17,7 @@
 	}
 
 	<div class="header-actions">
-		@if (authService.currentUser() && !esAdmin()) {
+		@if (authService.currentUser() && !esAdmin() && !esEmpleado()) {
 		<div class="notifications">
 			<button
 				class="notification-button"

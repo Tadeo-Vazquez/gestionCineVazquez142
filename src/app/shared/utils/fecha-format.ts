@@ -53,6 +53,8 @@ export function convertirFechaHora(value: string | null | undefined): string | n
   if (!match) return null;
   const [, day, month, year, hour, minute] = match;
   const fecha = convertirFecha(`${day} / ${month} / ${year}`);
-  return fecha && Number(hour) < 24 && Number(minute) < 60 ? `${fecha} ${hour}:${minute}` : null;
+  if (!fecha || Number(hour) >= 24 || Number(minute) >= 60) return null;
+
+  return `${fecha}T${hour}:${minute}:00.000Z`;
 }
 

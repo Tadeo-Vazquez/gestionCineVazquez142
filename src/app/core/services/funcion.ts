@@ -136,7 +136,7 @@ export class Funcion {
 			if (!hayEspacioAntes && !hayEspacioDespues) {
 				throw new Error(
 					`La sala no respeta la pausa técnica de ${PAUSA_TECNICA_MINUTOS} minutos con la función ` +
-					`del ${new Date(funcion.fecha_hora_inicio).toLocaleString('es-AR')}.`,
+					`del ${new Date(funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}.`,
 				);
 			}
 		}
@@ -157,8 +157,7 @@ export class Funcion {
 
 		for (const fecha of fechas) {
 			const [hora, minuto] = patron.hora.split(':').map(Number);
-			const inicio = new Date(fecha);
-			inicio.setHours(hora, minuto, 0, 0);
+			const inicio = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), hora, minuto));
 			const fin = new Date(inicio.getTime() + duracion * 60_000);
 
 			let salaAsignada: number | null = null;
@@ -173,7 +172,7 @@ export class Funcion {
 			}
 
 			if (!salaAsignada) {
-				conflictos.push(`${inicio.toLocaleDateString('es-AR')} ${patron.hora}: sin salas disponibles`);
+				conflictos.push(`${inicio.toLocaleDateString('es-AR', { timeZone: 'UTC' })} ${patron.hora}: sin salas disponibles`);
 				continue;
 			}
 

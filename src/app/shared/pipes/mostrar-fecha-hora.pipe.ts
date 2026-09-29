@@ -12,10 +12,10 @@ export class MostrarFechaHoraPipe implements PipeTransform {
 
   static formatear(value: string | null | undefined): string {
     if (!value) return '';
-    const [fecha, hora = ''] = value.replace('T', ' ').split(' ');
-    const [year, month, day] = fecha.split('-');
-    return year && month && day
-      ? `${day} / ${month} / ${year}${hora ? ` ${hora.slice(0, 5)}` : ''}`
-      : value;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+
+    const dosDigitos = (numero: number) => String(numero).padStart(2, '0');
+    return `${dosDigitos(date.getUTCDate())} / ${dosDigitos(date.getUTCMonth() + 1)} / ${date.getUTCFullYear()} ${dosDigitos(date.getUTCHours())}:${dosDigitos(date.getUTCMinutes())}`;
   }
 }

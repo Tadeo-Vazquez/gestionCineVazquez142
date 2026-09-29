@@ -65,6 +65,13 @@ export class Login {
     });
   }
 
+  onEmployeeQuickAccess() {
+    this.loginForm.patchValue({
+      email: 'empleado@gmail.com',
+      password: 'hola123'
+    });
+  }
+
   async onSubmit() {
     // No se consulta Supabase hasta que los datos mínimos son válidos.
     if (this.loginForm.invalid) {
@@ -77,23 +84,27 @@ export class Login {
     try {
       // El servicio mantiene la lógica de autenticación fuera del componente visual.
       const {error} = await this.auth.signIn(email!, password!)
-      if (error){
-        error.message = 'Credenciales incorrectas.'
-        throw error
-      } 
+      if (error) throw new Error('Credenciales incorrectas.');
+
+      const user = await this.auth.getUser();
+      const role = user?.app_metadata?.['role'];
+      const normalizedRole = typeof role === 'string' ? role.trim().toLowerCase() : '';
+
       if (this.isAdminMode()) {
-        const user = await this.auth.getUser();
-        const role = user?.app_metadata?.['role'];
-        const isAdmin = typeof role === 'string' && role.trim().toLowerCase() === 'admin';
-        if (!isAdmin) {
+        if (!['admin', 'empleado'].includes(normalizedRole)) {
           await this.auth.signOut();
           this.isAdminMode.set(false);
           this.loginForm.reset();
-          throw new Error('Esta cuenta no tiene permisos de administrador.');
+          throw new Error('Esta cuenta no tiene permisos de administración o empleado.');
         }
-        this.router.navigate(['admin']);
+      }
+
+      if (normalizedRole === 'admin') {
+        this.router.navigate(['/admin']);
+      } else if (normalizedRole === 'empleado') {
+        this.router.navigate(['/empleado/validar-qr']);
       } else {
-        this.router.navigate(['peliculas']);
+        this.router.navigate(['/peliculas']);
       }
     } catch (error: any) {
       this.errorMessage.set(error.message || 'No pudimos iniciar sesión. Intenta nuevamente en unos segundos.')

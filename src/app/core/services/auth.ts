@@ -61,6 +61,12 @@ export class Auth {
         const user = await this.getUser();
         if (!user) return false;
 
+        const appRole = user.app_metadata?.['role'];
+        if (typeof appRole === 'string') {
+            const normalizedAppRole = appRole.trim().toLowerCase();
+            return roles.some((role) => role.trim().toLowerCase() === normalizedAppRole);
+        }
+
         const { data: perfil, error } = await this.supabase
             .from('perfiles')
             .select('rol')

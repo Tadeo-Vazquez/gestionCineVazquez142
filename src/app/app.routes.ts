@@ -81,7 +81,7 @@ export const routes: Routes = [
 			{ path: 'auditoria', component: Auditoria },
 		],
 	},
-	// Admin y empleado pueden validar tickets mediante QR.
+	//empleado pueden validar tickets mediante QR.
 	{ path: 'empleado/validar-qr', canActivate: [authGuard, roleGuard], data: { roles: ['admin', 'empleado'] }, component: ValidarQr },
 	// Cualquier URL desconocida vuelve a una pantalla válida.
 	{ path: '**', redirectTo: 'peliculas' },

@@ -1,1 +1,111 @@
-<p>validar-qr works!</p>
+<header class="employee-heading">
+	<p class="eyebrow">CineVerse · Personal</p>
+	<h1>Validar entradas</h1>
+	<p class="description">Comprobá el ticket antes de permitir el ingreso.</p>
+</header>
+
+<main class="validator-page">
+	@if (mensaje()) {
+		<p class="feedback success" role="status">{{ mensaje() }}</p>
+	}
+	@if (error()) {
+		<p class="feedback error" role="alert">{{ error() }}</p>
+	}
+
+	@if (venta(); as ticket) {
+		<section class="ticket-summary" aria-labelledby="ticket-title">
+			<div class="ticket-heading">
+				<div>
+					<p class="eyebrow">Orden {{ ticket.orden_id }}</p>
+					<h2 id="ticket-title">{{ ticket.peliculas?.titulo || 'Entrada' }}</h2>
+				</div>
+				<span class="status-badge">Pendiente de ingreso</span>
+			</div>
+			<div class="ticket-grid">
+				<div><span>Función</span><strong>{{ ticket.funciones?.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'UTC' }}</strong></div>
+				<div><span>Formato y audio</span><strong>{{ ticket.funciones?.formato }} · {{ ticket.funciones?.audio }}</strong></div>
+				<div><span>Entradas</span><strong>{{ ticket.entradas_vendidas }}</strong></div>
+				<div><span>Butacas</span><strong>{{ ticket.butacas?.join(', ') || 'Sin butacas' }}</strong></div>
+				<div><span>Comprador</span><strong>{{ ticket.comprador.nombre }} {{ ticket.comprador.apellido }}</strong></div>
+				<div><span>Total pagado</span><strong>{{ ticket.monto_total | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong></div>
+			</div>
+			@if (ticket.productos.length) {
+				<div class="products-list">
+					<h3>Productos</h3>
+					@for (producto of ticket.productos; track $index) {
+						<p>{{ producto.cantidad }} × {{ producto.nombre }}</p>
+					}
+				</div>
+			}
+			<div class="ticket-actions">
+				<button type="button" class="secondary-button" (click)="volverAlLector()">Volver al lector</button>
+				<button type="button" class="confirm-button" [disabled]="confirmando()" (click)="confirmarEntrada()">
+					{{ confirmando() ? 'Confirmando...' : 'Confirmar entrada' }}
+				</button>
+			</div>
+		</section>
+	} @else {
+		<section class="scanner-panel" aria-labelledby="scanner-title">
+			<div class="scanner-title">
+				<div>
+					<p class="eyebrow">Control de acceso</p>
+					<h2 id="scanner-title">Escanear ticket</h2>
+				</div>
+			</div>
+			<div class="mode-tabs" role="tablist" aria-label="Método de lectura">
+				<button type="button" role="tab" [attr.aria-selected]="modo() === 'camara'" [class.activo]="modo() === 'camara'" (click)="cambiarModo('camara')">Cámara</button>
+				<button type="button" role="tab" [attr.aria-selected]="modo() === 'manual'" [class.activo]="modo() === 'manual'" (click)="cambiarModo('manual')">Manual</button>
+				<button type="button" role="tab" [attr.aria-selected]="modo() === 'archivo'" [class.activo]="modo() === 'archivo'" (click)="cambiarModo('archivo')">Imagen</button>
+			</div>
+			<div class="camera-preview" [hidden]="modo() !== 'camara'">
+				<div id="qr-reader" aria-label="Vista de cámara para escanear QR"></div>
+				@if (!camaraActiva()) {
+					<div class="camera-overlay" aria-hidden="true">
+						<img src="/desactivar-camara.png" alt="" />
+					</div>
+				}
+			</div>
+
+			@if (modo() === 'camara') {
+				<div class="camera-section" >
+					<div class="camera-copy" aria-live="polite">
+						<!-- <small>{{ camaraActiva() ? 'El lector está listo para escanear.' : 'Activá la cámara para leer un QR.' }}</small> -->
+                        <img class="camera-icon" src="/camera.png" width="47px" height="55px" alt="" srcset="">
+                    </div>
+					<div class="toggle-cont">
+						<input
+							class="toggle-input"
+							id="camera-toggle"
+							name="camera-toggle"
+							type="checkbox"
+							role="switch"
+							aria-label="Cámara del lector QR"
+							[checked]="camaraActiva()"
+							[disabled]="cargando() || iniciandoCamara()"
+							(change)="alternarCamara($event)" />
+						<label class="toggle-label" for="camera-toggle">
+							<span class="cont-label-play"><span class="label-play"></span></span>
+						</label>
+					</div>
+				</div>
+			} @else if (modo() === 'manual') {
+				<div class="manual-section">
+					<label for="orden-id">Número de orden</label>
+					<input id="orden-id" type="text" [ngModel]="ordenManual()" (ngModelChange)="ordenManual.set($event)" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false" />
+					<button type="button" class="confirm-button" [disabled]="cargando() || !ordenManual().trim()" (click)="validarManual()">
+						{{ cargando() ? 'Buscando venta...' : 'Validar orden' }}
+					</button>
+				</div>
+			} @else {
+				<div class="file-section">
+					<label for="qr-file">Seleccionar imagen del QR</label>
+					<input id="qr-file" type="file" accept="image/*" [disabled]="cargando()" (change)="leerArchivo($event)" />
+					<p>Formatos de imagen habituales, incluidos PNG y JPG.</p>
+				</div>
+			}
+			@if (cargando()) {
+				<p class="loading-message" role="status">Buscando la venta...</p>
+			}
+		</section>
+	}
+</main>

@@ -13,6 +13,7 @@ import { Notificacion, NotificacionService } from '../../core/services/notificac
 export class Header {
   readonly authService = inject(Auth);
   readonly esAdmin = input(false);
+  readonly esEmpleado = input(false);
   readonly notificaciones = signal<Notificacion[]>([]);
   readonly mostrarNotificaciones = signal(false);
   private readonly notificacionService = inject(NotificacionService);
@@ -21,7 +22,7 @@ export class Header {
   constructor() {
     // Solo carga notificaciones para el header público.
     effect(() => {
-      if (this.esAdmin()) {
+      if (this.esAdmin() || this.esEmpleado()) {
         this.notificaciones.set([]);
         this.mostrarNotificaciones.set(false);
         return;

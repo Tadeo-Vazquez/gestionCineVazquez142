@@ -226,8 +226,8 @@
         @for (funcion of funcionesVisibles(); track funcion.id) {
           <tr>
             <td>{{ funcion.pelicula_titulo || funcion.pelicula_id }}</td>
-            <td>{{ funcion.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm' }}</td>
-            <td>{{ funcion.fecha_hora_fin | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ funcion.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'UTC' }}</td>
+            <td>{{ funcion.fecha_hora_fin | date: 'dd/MM/yyyy HH:mm':'UTC' }}</td>
             <td>{{ funcion.sala_nombre || funcion.sala_id || 'Sin asignar' }}</td>
             <td><span class="badge badge-info">{{ funcion.formato }} · {{ funcion.audio }}</span></td>
             <td class="actions-cell">

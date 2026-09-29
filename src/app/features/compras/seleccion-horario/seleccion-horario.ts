@@ -53,10 +53,15 @@ export class SeleccionHorario implements OnInit {
 
   funcionesFiltradas(): FuncionModel[] {
 	// El filtro combina preferencias del usuario y descarta funciones ya iniciadas.
+    const ahora = new Date();
+    const ahoraComoHorario = Date.UTC(
+      ahora.getFullYear(), ahora.getMonth(), ahora.getDate(),
+      ahora.getHours(), ahora.getMinutes(), ahora.getSeconds(), ahora.getMilliseconds(),
+    );
     return this.funciones().filter((funcion) =>
       (!this.filtroFormato() || funcion.formato === this.filtroFormato()) &&
       (!this.filtroAudio() || funcion.audio === this.filtroAudio()) &&
-      (funcion.fecha_hora_inicio > new Date().toISOString()) ,
+      (new Date(funcion.fecha_hora_inicio).getTime() > ahoraComoHorario),
     );
   }
 

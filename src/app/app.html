@@ -1,5 +1,5 @@
-<div class="app-frame" [class.admin-frame]="esAdmin()">
-  <app-header [esAdmin]="esAdmin()" />
+<div class="app-frame" [class.admin-frame]="esAdmin() || esEmpleado()">
+  <app-header [esAdmin]="esAdmin()" [esEmpleado]="esEmpleado()" />
 
   <main class="app-shell">
     <section class="route-view" aria-label="Contenido principal">
@@ -8,7 +8,7 @@
     </section>
   </main>
 
-  @if (!esAdmin()) {
+  @if (!esAdmin() && !esEmpleado()) {
     <app-footer />
   }
 </div>

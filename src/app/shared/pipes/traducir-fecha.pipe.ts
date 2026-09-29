@@ -18,8 +18,8 @@ export class TraducirFechaPipe implements PipeTransform {
       'domingo', 'lunes', 'martes', 'miércoles',
       'jueves', 'viernes', 'sábado',
     ];
-    const resultado = `${date.getDate()} de ${meses[date.getMonth()]}`;
+    const resultado = `${date.getUTCDate()} de ${meses[date.getUTCMonth()]}`;
 
-    return incluirDia ? `${dias[date.getDay()]} ${resultado}` : resultado;
+    return incluirDia ? `${dias[date.getUTCDay()]} ${resultado}` : resultado;
   }
 }
