@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { EstadoPelicula, Genero, Pelicula as PeliculaModel } from '../models/pelicula.interface';
+import { Resena } from '../models/resena.interface';
 import { Supabase } from './supabase';
 
 @Injectable({ providedIn: 'root' })
@@ -90,6 +91,17 @@ export class Pelicula {
 		}
 
 		return { ...data, generos } as PeliculaModel;
+	}
+
+	async listarResenas(peliculaId: string): Promise<Resena[]> {
+		const { data, error } = await this.supabase.client
+			.from('reviews')
+			.select('calificacion, comentario, created_at')
+			.eq('pelicula_id', peliculaId)
+			.order('created_at', { ascending: false });
+
+		if (error) throw new Error(`No se pudieron cargar las reseñas: ${error.message}`);
+		return (data ?? []) as Resena[];
 	}
 
 	async crear(datos: PeliculaDraft): Promise<PeliculaModel> {

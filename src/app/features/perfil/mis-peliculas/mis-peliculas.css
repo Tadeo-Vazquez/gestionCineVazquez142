@@ -17,6 +17,8 @@ h2 { margin: 0; font-size: 1.1rem; }
 .rating { display: grid; gap: .2rem; margin-top: .5rem; }
 .rating strong { color: #f5c078; letter-spacing: .08em; }
 blockquote { margin: .5rem 0 0; color: #cbd4d4; font-size: .85rem; font-style: italic; }
+.rate-button { justify-self: start; margin-top: .35rem; padding: .55rem .75rem; border: 1px solid #37cdfb; border-radius: .3rem; background: transparent; color: #b8eefa; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.rate-button:hover { background: #37cdfb; color: #071b35; }
 .empty-state { grid-column: 1 / -1; padding: 3rem 1rem; border: 1px dashed #57727c; text-align: center; }
 .empty-state p, .status { color: #9fb0b4; }
 .status-error { color: #ffb3a7; }

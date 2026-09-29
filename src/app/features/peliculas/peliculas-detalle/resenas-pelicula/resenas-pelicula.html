@@ -1,0 +1,36 @@
+<section class="reviews" aria-labelledby="reviews-title">
+	<header class="reviews-header">
+		<div>
+			<p class="eyebrow">Opiniones del público</p>
+			<h2 id="reviews-title">Reseñas</h2>
+		</div>
+		@if (resenas().length) {
+			<p class="reviews-average"><strong>{{ promedio() | number: '1.1-1' }}</strong><span>{{ estrellas(promedioRedondeado()) }}</span><small>{{ resenas().length }} reseñas</small></p>
+		}
+	</header>
+	@if (cargando()) {
+		<p class="reviews-status">Cargando reseñas...</p>
+	} @else if (error()) {
+		<p class="reviews-status status-error" role="alert">{{ error() }}</p>
+	} @else if (resenas().length) {
+		<div class="reviews-list">
+			@for (resena of resenas(); track $index) {
+				<article class="review-item">
+					<div class="review-meta">
+						<strong class="review-stars" [attr.aria-label]="resena.calificacion + ' de 5 estrellas'">{{ estrellas(resena.calificacion ?? 0) }}</strong>
+						@if (resena.created_at) {
+							<time [attr.datetime]="resena.created_at">{{ resena.created_at | date: 'dd/MM/yyyy' }}</time>
+						}
+					</div>
+					@if (resena.comentario) {
+						<p>{{ resena.comentario }}</p>
+					} @else {
+						<p class="review-no-comment">Sin comentario.</p>
+					}
+				</article>
+			}
+		</div>
+	} @else {
+		<p class="reviews-status">Todavía no hay reseñas para esta película.</p>
+	}
+</section>

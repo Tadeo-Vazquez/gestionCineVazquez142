@@ -109,7 +109,7 @@ export class PerfilService {
 
       const { data: ventas, error: ventasError } = await this.supabase
         .from('ventas')
-        .select('orden_id, pelicula_id, funcion_id, monto_total, vendida_en')
+        .select('orden_id, pelicula_id, funcion_id, monto_entradas, usada, reembolsada, vendida_en')
         .eq('user_id', user.id)
         .order('vendida_en', { ascending: false });
       if (ventasError) throw new Error(`No pudimos cargar tu historial: ${ventasError.message}`);
@@ -139,10 +139,11 @@ export class PerfilService {
         ? this.supabase.from('funciones').select('id, fecha_hora_inicio').in('id', funcionIds)
         : Promise.resolve({ data: [] }),
       this.supabase
-        .from('resenas')
+        .from('reviews')
         .select('pelicula_id, calificacion, comentario')
         .eq('user_id', userId),
     ]);
+    if (resenas.error) throw new Error(`No se pudieron cargar tus reseñas: ${resenas.error.message}`);
     const resenasData = resenas.data ?? [];
     this.peliculasVistas.set(
       ventas
@@ -159,13 +160,54 @@ export class PerfilService {
           );
           return {
             pelicula,
-            fechaFuncion: funcion?.fecha_hora_inicio ?? String(venta['vendida_en'] ?? ''),
+            ordenId: String(venta['orden_id']),
+            fechaFuncion: funcion?.fecha_hora_inicio ?? null,
+            montoDevolucion: Number(venta['monto_entradas'] ?? 0),
+            usada: Boolean(venta['usada']),
+            reembolsada: Boolean(venta['reembolsada']),
             calificacion: resena?.calificacion ?? null,
             resena: resena?.comentario ?? null,
           };
         })
         .filter((item): item is PeliculaVista => Boolean(item)),
     );
+  }
+
+  async guardarResena(peliculaId: string, calificacion: number, comentario: string): Promise<void> {
+    const user = await this.auth.getUser();
+    if (!user) throw new Error('Iniciá sesión para calificar una película.');
+    if (!Number.isInteger(calificacion) || calificacion < 1 || calificacion > 5) {
+      throw new Error('La calificación debe ser de una a cinco estrellas.');
+    }
+
+    const { error } = await this.supabase
+      .from('reviews')
+      .upsert({
+        pelicula_id: peliculaId,
+        user_id: user.id,
+        calificacion,
+        comentario: comentario.trim() || null,
+      }, { onConflict: 'pelicula_id,user_id' });
+
+    if (error) throw new Error(`No se pudo guardar tu reseña: ${error.message}`);
+
+    this.peliculasVistas.update((vistas) => vistas.map((vista) => vista.pelicula.id === peliculaId
+      ? { ...vista, calificacion, resena: comentario.trim() || null }
+      : vista));
+  }
+
+  async solicitarDevolucion(ordenId: string): Promise<number> {
+    const { data, error } = await this.supabase.rpc('devolver_venta_antes_funcion', {
+      p_orden_id: ordenId,
+    });
+    if (error) throw new Error(`No se pudo procesar la devolución: ${error.message}`);
+
+    const monto = Number(data);
+    this.peliculasVistas.update((vistas) => vistas.map((vista) => vista.ordenId === ordenId
+      ? { ...vista, reembolsada: true }
+      : vista));
+    this.saldoCredito.update((saldo) => saldo + monto);
+    return monto;
   }
 
   private async cargarCanjes(userId: string): Promise<void> {
@@ -185,21 +227,27 @@ export class PerfilService {
   }
 
   private async cargarCredito(userId: string): Promise<void> {
-    const { data } = await this.supabase
-      .from('creditos')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false });
-    this.movimientosCredito.set(
-      (data ?? []).map((item) => ({
-        id: String(item.id),
-        descripcion: String(item.descripcion ?? item.motivo ?? 'Crédito a favor'),
-        monto: Number(item.monto ?? item.saldo ?? 0),
-        fecha: String(item.created_at ?? item.fecha ?? ''),
-      })),
-    );
-    this.saldoCredito.set(
-      this.movimientosCredito().reduce((total, movimiento) => total + movimiento.monto, 0),
-    );
+    const [{ data: movimientos, error }, { data: perfil, error: perfilError }] = await Promise.all([
+      this.supabase
+        .from('creditos')
+        .select('id, descripcion, monto, created_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false }),
+      this.supabase
+        .from('perfiles')
+        .select('saldo_credito')
+        .eq('id', userId)
+        .single(),
+    ]);
+    if (error) throw new Error(`No se pudieron cargar los movimientos de crédito: ${error.message}`);
+    if (perfilError) throw new Error(`No se pudo consultar el saldo a favor: ${perfilError.message}`);
+
+    this.movimientosCredito.set((movimientos ?? []).map((item) => ({
+      id: String(item.id),
+      descripcion: String(item.descripcion),
+      monto: Number(item.monto),
+      fecha: String(item.created_at),
+    })));
+    this.saldoCredito.set(Number(perfil.saldo_credito ?? 0));
   }
 }

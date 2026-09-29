@@ -11,7 +11,11 @@ export interface DatosPerfilUsuario {
 
 export interface PeliculaVista {
 	pelicula: Pelicula;
+	ordenId: string;
 	fechaFuncion: string | null;
+	montoDevolucion: number;
+	usada: boolean;
+	reembolsada: boolean;
 	calificacion: number | null;
 	resena: string | null;
 }

@@ -29,4 +29,7 @@
 			</div>
 		</div>
 	</article>
+	@if (detalle.estado === 'cartelera') {
+		<app-resenas-pelicula [resenas]="resenas()" [cargando]="cargandoResenas()" [error]="errorResenas()" />
+	}
 }

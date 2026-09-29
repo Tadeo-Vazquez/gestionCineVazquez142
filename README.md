@@ -1,11 +1,8 @@
-# DETALLES PARA CORRECCION ENTREGA PRELIMINAR 
+# DETALLES PARA CORRECCION 
 ## Acceso oculto para admin : click 5 veces sobre "cineverse" ubicado luego de "Bienvenido a" en el formulario de login.
 ## ToDo:
 ### Funcionalidad de reembolsar entrada , obtener saldo a favor y posibilidad de usarlo para reducir el precio
 ### Funcionalidad de canjear cupones de bienvenida y para +50 por descuentos 
-### Módulo Empleado: 
-- Implementar interfaz de validación de códigos QR (escaneo por cámara e ingreso manual) para acceso a salas y entrega en Candy Bar.
-- Agregar rol empleado , para al loguear con una cuenta con este rol se direccione hacia empleado/validarQr
 
 # 🎬 Sistema Web de Gestión y Venta de Entradas para Cine (Programación IV - 2026 C2)
 
