@@ -77,6 +77,9 @@ export class CompraConfirmada implements OnInit {
     } else {
       pdf.text('Sin productos', 24, y += 8);
     }
+    pdf.setFontSize(11);
+    pdf.text(`${compra.puntosCanjeados ?? 0} puntos canjeados`, 20, y += 8);
+    pdf.text(`${(compra.creditosUsados ?? 0).toFixed(2)} créditos usados`, 20, y += 8);
     pdf.setFontSize(14);
     pdf.text(`Total: ${compra.total} $`, 20, y += 14);
     if (this.qrDataUrl()) pdf.addImage(this.qrDataUrl(), 'PNG', 130, 55, 55, 55);

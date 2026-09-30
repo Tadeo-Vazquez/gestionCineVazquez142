@@ -128,6 +128,30 @@
               />
             }
           </div>
+          @if (saldoCredito() > 0) {
+            <div class="points-redemption">
+              <label class="points-toggle">
+                <input type="checkbox" [checked]="usarCredito()" (change)="alternarUsoCredito()" />
+                Usar créditos
+              </label>
+              @if (usarCredito()) {
+                <div class="points-slider-details">
+                  <span>Crédito disponible: <strong>{{ saldoCredito() | number: '1.0-2' }} $</strong></span>
+                </div>
+                <small>{{ creditosAplicados() | number: '1.0-2' }} $ aplicados</small>
+                <input
+                  class="points-slider"
+                  type="range"
+                  min="0"
+                  [max]="creditosMaximos()"
+                  step="0.01"
+                  [value]="creditosAplicados()"
+                  (input)="actualizarCreditoUsado(+$any($event.target).value)"
+                  aria-label="Crédito a utilizar"
+                />
+              }
+            </div>
+          }
         }
         <div class="grand-total">
           <span>Subtotal</span><strong>{{ total() | number: '1.0-2' }} $</strong>
@@ -135,6 +159,11 @@
         @if (puntosAplicados()) {
           <p class="points-redemption-line">
             <span>Canje por puntos</span><strong>-{{ descuentoPorPuntos() | number: '1.0-2' }} $</strong>
+          </p>
+        }
+        @if (creditosAplicados()) {
+          <p class="points-redemption-line">
+            <span>Crédito de devoluciones</span><strong>-{{ descuentoPorCredito() | number: '1.0-2' }} $</strong>
           </p>
         }
         <div class="grand-total final-total">

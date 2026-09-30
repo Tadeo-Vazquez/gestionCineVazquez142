@@ -1,5 +1,21 @@
 import { Component, input, output } from '@angular/core';
+import { User } from '@supabase/supabase-js';
 import { Compra, DatosComprador } from '../../../core/models/compra.interface';
+
+export function autocompletarDatosComprador(actuales: DatosComprador, usuario: User): DatosComprador {
+	const metadata = usuario.user_metadata as Record<string, unknown>;
+	const perfilMeta = metadata['perfil'];
+	const perfil = perfilMeta && typeof perfilMeta === 'object'
+		? perfilMeta as Record<string, unknown>
+		: metadata;
+
+	return {
+		...actuales,
+		nombre: actuales.nombre || String(perfil['nombre'] ?? ''),
+		apellido: actuales.apellido || String(perfil['apellido'] ?? ''),
+		email: actuales.email || usuario.email || '',
+	};
+}
 
 @Component({
 	selector: 'app-checkout-datos-comprador',

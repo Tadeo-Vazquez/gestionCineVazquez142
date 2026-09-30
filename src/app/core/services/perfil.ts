@@ -35,29 +35,57 @@ export class PerfilService {
     return Number(perfil.puntos ?? 0);
   }
 
+  async obtenerSaldoCredito(userId: string): Promise<number> {
+    const { data: perfil, error } = await this.supabase
+      .from('perfiles')
+      .select('saldo_credito')
+      .eq('id', userId)
+      .single();
+    if (error) throw new Error(`No se pudo consultar el saldo de crédito: ${error.message}`);
+
+    return Number(perfil.saldo_credito ?? 0);
+  }
+
   async procesarPuntosCompra(
     userId: string,
     montoPagado: number,
     puntosCanjeados: number,
+    creditoUsado = 0,
   ): Promise<{ sumados: number; total: number }> {
-    const saldoActual = await this.obtenerPuntos(userId);
+    const { data: perfil, error: perfilError } = await this.supabase
+      .from('perfiles')
+      .select('puntos, saldo_credito')
+      .eq('id', userId)
+      .single();
+    if (perfilError) throw new Error(`No se pudieron consultar los saldos: ${perfilError.message}`);
+
+    const saldoActual = Number(perfil.puntos ?? 0);
+    const saldoCreditoActual = Number(perfil.saldo_credito ?? 0);
     const puntosAGastar = Math.max(0, Math.floor(puntosCanjeados));
+    const creditoAGastar = Math.max(0, Math.round(creditoUsado * 100) / 100);
     if (puntosAGastar > saldoActual) {
       throw new Error('No tenés puntos suficientes para realizar este canje.');
+    }
+    if (creditoAGastar > saldoCreditoActual) {
+      throw new Error('No tenés crédito suficiente para realizar este canje.');
     }
 
     const puntosASumar = Math.floor(montoPagado);
     const puntosTotales = saldoActual - puntosAGastar + puntosASumar;
     const { data: perfilActualizado, error } = await this.supabase
       .from('perfiles')
-      .update({ puntos: puntosTotales })
+      .update({
+        puntos: puntosTotales,
+        saldo_credito: Math.round((saldoCreditoActual - creditoAGastar) * 100) / 100,
+      })
       .eq('id', userId)
-      .select('puntos')
+      .select('puntos, saldo_credito')
       .single();
     if (error) throw new Error(`No se pudieron actualizar los puntos: ${error.message}`);
 
     const total = Number(perfilActualizado.puntos ?? puntosTotales);
     this.puntos.set(total);
+    this.saldoCredito.set(Number(perfilActualizado.saldo_credito ?? 0));
     return { sumados: puntosASumar, total };
   }
 

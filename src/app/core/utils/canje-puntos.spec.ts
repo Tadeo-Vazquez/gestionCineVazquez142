@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularPuntosMaximos, calcularResumenCanjePuntos, limitarPuntosCanjeados } from './canje-puntos';
+import { calcularPuntosMaximos, calcularResumenCanjePuntos, limitarCreditoUsado, limitarPuntosCanjeados } from './canje-puntos';
 
 describe('canje de puntos en checkout', () => {
 	it('limita el canje al saldo y al subtotal en pesos', () => {
@@ -17,10 +17,25 @@ describe('canje de puntos en checkout', () => {
 		expect(calcularResumenCanjePuntos(80, 50, 30, true, true)).toEqual({
 			puntosMaximos: 50,
 			puntosAplicados: 30,
+			creditosMaximos: 0,
+			creditosAplicados: 0,
 			descuento: 30,
 			totalFinal: 20,
 			puntosASumar: 20,
 		});
 		expect(calcularResumenCanjePuntos(80, 50, 30, false, false).totalFinal).toBe(50);
+	});
+
+	it('limita créditos a dos decimales y reserva el saldo restante para puntos', () => {
+		expect(limitarCreditoUsado(35.678, 40)).toBe(35.68);
+		expect(calcularResumenCanjePuntos(80, 100, 80, true, true, 90, 70, true)).toMatchObject({
+			creditosMaximos: 90,
+			creditosAplicados: 70,
+			puntosMaximos: 30,
+			puntosAplicados: 30,
+		descuento: 30,
+			totalFinal: 0,
+			puntosASumar: 0,
+		});
 	});
 });

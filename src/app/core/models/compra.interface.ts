@@ -27,6 +27,7 @@ export interface Compra {
 	metodoPago: 'tarjeta' | 'transferencia';
 	total: number;
 	puntosCanjeados?: number;
+	creditosUsados?: number;
 	puntosSumados?: number;
 	puntosTotales?: number;
 	fechaCompra: string;
