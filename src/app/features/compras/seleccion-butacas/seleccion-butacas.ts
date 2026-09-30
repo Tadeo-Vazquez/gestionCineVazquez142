@@ -10,6 +10,8 @@ import { ButacaService } from '../../../core/services/butaca';
 import { Funcion } from '../../../core/services/funcion';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
+// Mapa interactivo de butacas para una función: muestra disponibilidad en tiempo real
+// (Realtime de Supabase) y bloquea temporalmente los asientos que el usuario va eligiendo.
 @Component({
   imports: [DecimalPipe, RouterLink, ConfirmModal],
   selector: 'app-seleccion-butacas',
@@ -84,6 +86,8 @@ export class SeleccionButacas implements OnInit, OnDestroy {
     if (this.canal) this.butacaService.destruirSuscripcion();
   }
 
+  // 'bloqueada' = otra sesión la tiene tomada; 'seleccionada' = la tomé yo (en
+  // sessionStorage o en el estado local); 'disponible' = nadie la tiene reservada.
   estadoDe(butaca: Butaca): 'disponible' | 'seleccionada' | 'bloqueada' {
     const bloqueo = this.bloqueoDe(butaca.id);
     if (bloqueo) {

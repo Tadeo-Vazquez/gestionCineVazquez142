@@ -7,6 +7,9 @@ import { PeliculaCard } from '../../../shared/pelicula-card/pelicula-card';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { SearchBar } from '../../../shared/search-bar/search-bar';
 
+// Pantalla de inicio: separa películas en cartelera/próximamente y arma un
+// carrusel con las más vendidas en cartelera. También autodesplaza la página
+// al listado la primera vez que el usuario hace scroll con la rueda del mouse.
 @Component({
   imports: [ConfirmModal, PeliculaCard, RouterLink],
   selector: 'app-peliculas-home',

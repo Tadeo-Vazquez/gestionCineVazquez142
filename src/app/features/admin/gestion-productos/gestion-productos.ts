@@ -6,6 +6,8 @@ import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface'
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
+// CRUD del Candy Bar con dos pestañas independientes: productos individuales y
+// combos, cada una con su propia paginación.
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog],
   selector: 'app-gestion-productos',

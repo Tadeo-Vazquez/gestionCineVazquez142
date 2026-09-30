@@ -55,6 +55,6 @@ export function convertirFechaHora(value: string | null | undefined): string | n
   const fecha = convertirFecha(`${day} / ${month} / ${year}`);
   if (!fecha || Number(hour) >= 24 || Number(minute) >= 60) return null;
 
-  return `${fecha}T${hour}:${minute}:00.000Z`;
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour) + 3, Number(minute))).toISOString();
 }
 

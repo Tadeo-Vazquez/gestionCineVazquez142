@@ -32,6 +32,8 @@ interface SalaDisponible extends SalaAsignable {
 	nombre: string;
 }
 
+// CRUD de funciones (horarios de proyección). Se encarga de asignar sala
+// automáticamente cuando no se elige una y de respetar la pausa técnica entre funciones.
 @Injectable({ providedIn: 'root' })
 export class Funcion {
 	private readonly supabase = inject(Supabase);
@@ -141,7 +143,7 @@ export class Funcion {
 			if (!hayEspacioAntes && !hayEspacioDespues) {
 				throw new Error(
 					`La sala no respeta la pausa técnica de ${PAUSA_TECNICA_MINUTOS} minutos con la función ` +
-					`del ${new Date(funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}.`,
+					`del ${new Date(funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}.`,
 				);
 			}
 		}
@@ -167,7 +169,7 @@ export class Funcion {
 
 		for (const fecha of fechas) {
 			const [hora, minuto] = patron.hora.split(':').map(Number);
-			const inicio = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), hora, minuto));
+			const inicio = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), hora + 3, minuto));
 			const fin = new Date(inicio.getTime() + duracion * 60_000);
 			const sala = seleccionarSalaDisponible(salas, inicio, fin, horarios, patron.sala_id);
 
@@ -175,7 +177,7 @@ export class Funcion {
 				const motivo = patron.sala_id === null
 					? 'no hay una sala activa disponible respetando la pausa técnica de 30 minutos'
 					: `la sala ${patron.sala_id} está ocupada o no respeta la pausa técnica de 30 minutos`;
-				conflictos.push(`${inicio.toLocaleDateString('es-AR', { timeZone: 'UTC' })} ${patron.hora}: ${motivo}`);
+				conflictos.push(`${inicio.toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })} ${patron.hora}: ${motivo}`);
 				continue;
 			}
 
@@ -207,6 +209,8 @@ export class Funcion {
 		return { creadas: (data ?? []) as FuncionModel[], conflictos: [] };
 	}
 
+	// Cuando el admin no elige sala, se busca automáticamente la primera sala activa
+	// que esté libre en ese horario (respetando la pausa técnica).
 	private async asignarSalaAutomatica(datos: FuncionDraft): Promise<FuncionDraft> {
 		const salas = await this.obtenerSalasActivas();
 		if (!salas.length) throw new Error('No se pudo crear la función: no hay salas activas para asignar.');
@@ -241,6 +245,8 @@ export class Funcion {
 		return (data ?? []) as HorarioSala[];
 	}
 
+	// Recorre día por día entre 'desde' y 'hasta', quedando solo con los días de la
+	// semana incluidos en diasSemana (0=domingo ... 6=sábado).
 	private generarFechas(desde: string, hasta: string, diasSemana: number[]): Date[] {
 		const fechas: Date[] = [];
 		const actual = new Date(`${desde}T00:00:00`);

@@ -9,11 +9,11 @@ describe('formateadores de fecha', () => {
     }
   });
 
-  it('conserva la hora local al convertir una fecha para guardarla', () => {
+  it('convierte la hora argentina a UTC al guardar y vuelve a mostrarla en UTC-3', () => {
     const fecha = convertirFechaHora('28 / 09 / 2026 15:00');
 
     expect(fecha).not.toBeNull();
-    expect(fecha).toBe('2026-09-28T15:00:00.000Z');
+    expect(fecha).toBe('2026-09-28T18:00:00.000Z');
     expect(MostrarFechaHoraPipe.formatear(fecha)).toBe('28 / 09 / 2026 15:00');
   });
 });

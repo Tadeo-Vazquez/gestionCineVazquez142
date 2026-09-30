@@ -1,9 +1,59 @@
 <app-confirm-modal [visible]="perfil.cargando()" message="Cargando tu crédito..." />
 <main class="profile-page">
-	<header class="profile-header"><div><p class="eyebrow">Mi cuenta</p><h1>Crédito en cuenta</h1><p>Tu saldo a favor siempre disponible.</p></div><nav class="profile-nav"><a routerLink="/perfil">Perfil</a><a routerLink="/perfil/mis-peliculas">Mis películas</a><a routerLink="/perfil/puntos">Puntos</a><a class="active" routerLink="/perfil/credito">Crédito</a></nav></header>
-	@if (perfil.error()) { <p class="status status-error" role="alert">{{ perfil.error() }}</p> } @else {
-		<section class="credit-hero"><span class="stat-label">Saldo retenido disponible</span><strong>{{ perfil.saldoCredito() | number: '1.0-2' }} $</strong><p>Este crédito se genera por cancelaciones de compras previas y puede reutilizarse en futuras transacciones.</p></section>
-		<section class="content-card"><div class="section-heading"><h2>Movimientos de crédito</h2><span>{{ perfil.movimientosCredito().length }} movimientos</span></div>@if (perfil.movimientosCredito().length) { <div class="movement-list">@for (movimiento of perfil.movimientosCredito(); track movimiento.id) { <div class="movement"><div><strong>{{ movimiento.descripcion }}</strong><small>{{ movimiento.fecha | date: 'dd/MM/yyyy HH:mm' }}</small></div><strong class="credit-amount">+{{ movimiento.monto | number: '1.0-2' }} $</strong></div> }</div> } @else { <div class="empty-state"><h3>Sin movimientos detallados</h3><p>El saldo acumulado se muestra arriba. El esquema actual no guarda el historial de movimientos.</p></div> }</section>
-		<p class="credit-note">Podés combinar este crédito con tarjeta, transferencia u otro medio de pago.</p>
-	}
+  <header class="profile-header">
+    <div>
+      <p class="eyebrow">Mi cuenta</p>
+      <h1>Crédito en cuenta</h1>
+      <p>Tu saldo a favor siempre disponible.</p>
+    </div>
+    <nav class="profile-nav">
+      <a routerLink="/perfil">Perfil</a><a routerLink="/perfil/mis-peliculas">Mis películas</a
+      ><a routerLink="/perfil/puntos">Puntos</a
+      ><a class="active" routerLink="/perfil/credito">Crédito</a>
+    </nav>
+  </header>
+  @if (perfil.error()) {
+    <p class="status status-error" role="alert">{{ perfil.error() }}</p>
+  } @else {
+    <section class="credit-hero">
+      <span class="stat-label">Saldo retenido disponible</span
+      ><strong>{{ perfil.saldoCredito() | number: '1.0-2' }} $</strong>
+      <p>
+        Este crédito se genera por cancelaciones de compras previas y puede reutilizarse en futuras
+        transacciones.
+      </p>
+    </section>
+    <section class="content-card">
+      <div class="section-heading">
+        <h2>Movimientos de crédito</h2>
+        <span>{{ perfil.movimientosCredito().length }} movimientos</span>
+      </div>
+      @if (perfil.movimientosCredito().length) {
+        <div class="movement-list">
+          @for (movimiento of perfil.movimientosCredito(); track movimiento.id) {
+            <div class="movement">
+              <div>
+                <strong>{{ movimiento.descripcion }}</strong
+                ><small>{{ movimiento.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+              </div>
+              <strong class="credit-amount"
+                >{{ perfil.esDebitoCredito(movimiento) ? '-' : '+'
+                }}{{ movimiento.monto | number: '1.0-2' }} $</strong
+              >
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <h3>Sin movimientos detallados</h3>
+          <p>
+            Los movimientos aparecerán cuando recibas una devolución o uses crédito en una compra.
+          </p>
+        </div>
+      }
+    </section>
+    <p class="credit-note">
+      Podés combinar este crédito con tarjeta, transferencia u otro medio de pago.
+    </p>
+  }
 </main>

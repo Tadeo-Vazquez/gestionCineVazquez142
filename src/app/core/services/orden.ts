@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { DatosComprador, ProductoCompra } from '../models/compra.interface';
 import { Supabase } from './supabase';
 
+// Datos de la orden pendiente que se guardan en sessionStorage para no duplicarla
+// si el usuario recarga la página de checkout antes de confirmar.
 interface OrdenPendienteSesion {
 	funcionId: string;
 	ordenId: string;
@@ -41,11 +43,15 @@ export interface VentaParaValidar {
 	funciones: { fecha_hora_inicio: string; formato: string; audio: string } | null;
 }
 
+// Gestiona el ciclo de vida de una compra: crear la orden pendiente, confirmarla,
+// registrar la venta final y validar el QR que usa el empleado en la puerta.
 @Injectable({ providedIn: 'root' })
 export class OrdenService {
 	private readonly supabase = inject(Supabase).client;
 	private readonly clave = 'gestion-cine-orden-pendiente';
 
+	// Busca la venta asociada a un QR escaneado y valida que el token coincida
+	// con el de la orden (evita aceptar un QR falso con solo el ID adivinado).
 	async obtenerVentaParaValidar(ordenId: string, token?: string): Promise<VentaParaValidar | null> {
 		const { data, error } = await this.supabase
 			.from('ventas')
@@ -64,6 +70,8 @@ export class OrdenService {
 		return data as unknown as VentaParaValidar;
 	}
 
+	// Marca la entrada como usada solo si todavía no lo estaba, para que escanear
+	// el mismo QR dos veces no la valide dos veces.
 	async marcarVentaUsada(ordenId: string): Promise<boolean> {
 		const { data, error } = await this.supabase
 			.from('ventas')
@@ -140,6 +148,8 @@ export class OrdenService {
 		if (error) throw new Error(`No se pudo registrar la venta: ${error.message}`);
 	}
 
+	// Compra independiente de Candy Bar (sin entradas ni función asociada): crea la
+	// orden ya confirmada y su venta en un solo paso.
 	async registrarVentaCandy(
 		userId: string,
 		productos: ProductoCompra[],
@@ -188,6 +198,7 @@ export class OrdenService {
 		return orden;
 	}
 
+	// Lee la orden pendiente guardada en esta pestaña (si existe) para reutilizarla.
 	private obtenerDeSesion(): OrdenPendienteSesion | null {
 		const guardada = sessionStorage.getItem(this.clave);
 		if (!guardada) return null;

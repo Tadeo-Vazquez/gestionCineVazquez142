@@ -25,7 +25,7 @@ export class MisPeliculas implements OnInit {
   ngOnInit(): void { void this.perfil.cargar(); }
 
   puedeCalificar(vista: PeliculaVista): boolean {
-    if (!vista.fechaFuncion) return false;
+    if (!vista.fechaFuncion || vista.reembolsada) return false;
     const inicioFuncion = Date.parse(vista.fechaFuncion);
     return Number.isFinite(inicioFuncion) && inicioFuncion <= Date.now();
   }

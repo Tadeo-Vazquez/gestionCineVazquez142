@@ -184,6 +184,8 @@ export class Pelicula {
 		if (error) throw new Error(error.message);
 	}
 
+	// Combina el ranking de ventas con las películas en cartelera para mostrar
+	// las más vendidas primero (usado en el carrusel de la página principal).
 	async obtenerTopVendidasEnCartelera(peliculas: PeliculaModel[], limite = 3): Promise<PeliculaModel[]> {
 		const ranking = await this.obtenerRankingVentas().catch(() => []);
 		const entradasPorPelicula = new Map(ranking.map(({ pelicula_id, entradas }) => [pelicula_id, entradas]));
@@ -195,6 +197,8 @@ export class Pelicula {
 	}
 
 	// Actualiza la marca de "destacada" (usada en portada) para exactamente las películas indicadas.
+	// Marcar "destacadas" reemplaza la selección completa: primero desmarca todas
+	// (update masivo con una condición siempre verdadera) y luego marca solo las indicadas.
 	async marcarDestacadas(idsDestacados: string[]): Promise<void> {
 		const { error: limpiarError } = await this.supabase.client
 			.from('peliculas')

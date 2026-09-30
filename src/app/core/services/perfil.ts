@@ -23,16 +23,17 @@ export class PerfilService {
 
   private readonly supabase = inject(Supabase).client;
   private readonly auth = inject(Auth);
+  private cargaId = 0;
 
   async obtenerPuntos(userId: string): Promise<number> {
     const { data: perfil, error } = await this.supabase
       .from('perfiles')
       .select('puntos')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
     if (error) throw new Error(`No se pudieron consultar los puntos: ${error.message}`);
 
-    return Number(perfil.puntos ?? 0);
+    return Number(perfil?.puntos ?? 0);
   }
 
   async obtenerSaldoCredito(userId: string): Promise<number> {
@@ -40,10 +41,10 @@ export class PerfilService {
       .from('perfiles')
       .select('saldo_credito')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
     if (error) throw new Error(`No se pudo consultar el saldo de crédito: ${error.message}`);
 
-    return Number(perfil.saldo_credito ?? 0);
+    return Number(perfil?.saldo_credito ?? 0);
   }
 
   async procesarPuntosCompra(
@@ -56,11 +57,11 @@ export class PerfilService {
       .from('perfiles')
       .select('puntos, saldo_credito')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
     if (perfilError) throw new Error(`No se pudieron consultar los saldos: ${perfilError.message}`);
 
-    const saldoActual = Number(perfil.puntos ?? 0);
-    const saldoCreditoActual = Number(perfil.saldo_credito ?? 0);
+    const saldoActual = Number(perfil?.puntos ?? 0);
+    const saldoCreditoActual = Number(perfil?.saldo_credito ?? 0);
     const puntosAGastar = Math.max(0, Math.floor(puntosCanjeados));
     const creditoAGastar = Math.max(0, Math.round(creditoUsado * 100) / 100);
     if (puntosAGastar > saldoActual) {
@@ -72,16 +73,28 @@ export class PerfilService {
 
     const puntosASumar = Math.floor(montoPagado);
     const puntosTotales = saldoActual - puntosAGastar + puntosASumar;
-    const { data: perfilActualizado, error } = await this.supabase
-      .from('perfiles')
-      .update({
-        puntos: puntosTotales,
-        saldo_credito: Math.round((saldoCreditoActual - creditoAGastar) * 100) / 100,
-      })
-      .eq('id', userId)
+    const saldosActualizados = {
+      puntos: puntosTotales,
+      saldo_credito: Math.round((saldoCreditoActual - creditoAGastar) * 100) / 100,
+    };
+    const usuario = this.auth.currentUser() ?? await this.auth.getUser();
+    const metadata = (usuario?.user_metadata?.['perfil'] ?? usuario?.user_metadata ?? {}) as Partial<DatosPerfilUsuario>;
+    const consultaPerfil = perfil
+      ? this.supabase.from('perfiles').update(saldosActualizados).eq('id', userId)
+      : this.supabase.from('perfiles').insert({
+          id: userId,
+          nombre: metadata.nombre?.trim() || usuario?.email?.split('@')[0] || 'Usuario',
+          apellido: metadata.apellido?.trim() || '',
+          ...saldosActualizados,
+        });
+    const { data: perfilActualizado, error } = await consultaPerfil
       .select('puntos, saldo_credito')
       .single();
     if (error) throw new Error(`No se pudieron actualizar los puntos: ${error.message}`);
+
+    if (creditoAGastar > 0) {
+      await this.registrarMovimientoCredito(userId, 'Crédito utilizado en compra', creditoAGastar);
+    }
 
     const total = Number(perfilActualizado.puntos ?? puntosTotales);
     this.puntos.set(total);
@@ -115,12 +128,20 @@ export class PerfilService {
   }
 
   async cargar(): Promise<void> {
-    if (this.cargando()) return;
+    const cargaId = ++this.cargaId;
     this.cargando.set(true);
     this.error.set('');
+    this.datos.set(null);
+    this.email.set('');
+    this.peliculasVistas.set([]);
+    this.canjes.set([]);
+    this.movimientosCredito.set([]);
+    this.puntos.set(0);
+    this.saldoCredito.set(0);
     try {
       const user = await this.auth.getUser();
       if (!user) throw new Error('No encontramos tu sesión.');
+      if (cargaId !== this.cargaId) return;
       this.email.set(user.email ?? '');
       const metadata = (user.user_metadata?.['perfil'] ??
         user.user_metadata ??
@@ -133,7 +154,9 @@ export class PerfilService {
         color_ojos: metadata.color_ojos ?? '',
         dias_vacaciones: Number(metadata.dias_vacaciones ?? 0),
       });
-      this.puntos.set(await this.obtenerPuntos(user.id));
+      const puntos = await this.obtenerPuntos(user.id);
+      if (cargaId !== this.cargaId) return;
+      this.puntos.set(puntos);
 
       const { data: ventas, error: ventasError } = await this.supabase
         .from('ventas')
@@ -141,23 +164,30 @@ export class PerfilService {
         .eq('user_id', user.id)
         .order('vendida_en', { ascending: false });
       if (ventasError) throw new Error(`No pudimos cargar tu historial: ${ventasError.message}`);
-      await this.cargarPeliculasVistas(ventas ?? [], user.id);
+      if (cargaId !== this.cargaId) return;
+      await this.cargarPeliculasVistas(ventas ?? [], user.id, cargaId);
       await Promise.all([this.cargarCanjes(user.id), this.cargarCredito(user.id)]);
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'No pudimos cargar tu perfil.');
+      if (cargaId === this.cargaId) {
+        this.error.set(error instanceof Error ? error.message : 'No pudimos cargar tu perfil.');
+      }
     } finally {
-      this.cargando.set(false);
+      if (cargaId === this.cargaId) this.cargando.set(false);
     }
   }
 
   private async cargarPeliculasVistas(
     ventas: Array<Record<string, unknown>>,
     userId: string,
+    cargaId: number,
   ): Promise<void> {
     const peliculaIds = [
       ...new Set(ventas.map((venta) => String(venta['pelicula_id'] ?? '')).filter(Boolean)),
     ];
-    if (!peliculaIds.length) return;
+    if (!peliculaIds.length) {
+      if (cargaId === this.cargaId) this.peliculasVistas.set([]);
+      return;
+    }
     const funcionIds = [
       ...new Set(ventas.map((venta) => String(venta['funcion_id'] ?? '')).filter(Boolean)),
     ];
@@ -172,6 +202,7 @@ export class PerfilService {
         .eq('user_id', userId),
     ]);
     if (resenas.error) throw new Error(`No se pudieron cargar tus reseñas: ${resenas.error.message}`);
+    if (cargaId !== this.cargaId) return;
     const resenasData = resenas.data ?? [];
     this.peliculasVistas.set(
       ventas
@@ -231,6 +262,11 @@ export class PerfilService {
     if (error) throw new Error(`No se pudo procesar la devolución: ${error.message}`);
 
     const monto = Number(data);
+    if (monto > 0) {
+      const usuario = this.auth.currentUser() ?? await this.auth.getUser();
+      if (!usuario) throw new Error('No encontramos tu sesión para registrar la devolución.');
+      await this.registrarMovimientoCredito(usuario.id, `Devolución de la compra ${ordenId}`, monto);
+    }
     this.peliculasVistas.update((vistas) => vistas.map((vista) => vista.ordenId === ordenId
       ? { ...vista, reembolsada: true }
       : vista));
@@ -258,7 +294,7 @@ export class PerfilService {
     const [{ data: movimientos, error }, { data: perfil, error: perfilError }] = await Promise.all([
       this.supabase
         .from('creditos')
-        .select('id, descripcion, monto, created_at')
+        .select('id, descripcion, monto, created_at, tipo_operacion')
         .eq('user_id', userId)
         .order('created_at', { ascending: false }),
       this.supabase
@@ -275,7 +311,22 @@ export class PerfilService {
       descripcion: String(item.descripcion),
       monto: Number(item.monto),
       fecha: String(item.created_at),
+      tipo_operacion: item.tipo_operacion ? String(item.tipo_operacion) : null,
     })));
     this.saldoCredito.set(Number(perfil.saldo_credito ?? 0));
+  }
+
+  esDebitoCredito(movimiento: MovimientoCredito): boolean {
+    const detalle = `${movimiento.tipo_operacion ?? ''} ${movimiento.descripcion}`.toLowerCase();
+    return detalle.includes('uso') || detalle.includes('canje') || detalle.includes('debito') || detalle.includes('débito');
+  }
+
+  private async registrarMovimientoCredito(userId: string, descripcion: string, monto: number): Promise<void> {
+    const { error } = await this.supabase.from('creditos').insert({
+      user_id: userId,
+      descripcion,
+      monto: Math.round(monto * 100) / 100,
+    });
+    if (error) throw new Error(`No se pudo registrar el movimiento de crédito: ${error.message}`);
   }
 }

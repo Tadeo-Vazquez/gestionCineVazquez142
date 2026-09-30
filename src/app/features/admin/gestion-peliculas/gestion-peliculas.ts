@@ -11,6 +11,9 @@ import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElement
 const RESTRICCIONES = ['ATP', '+13', '+18'] as const;
 type VistaPeliculas = 'menu' | 'crear' | 'ver';
 
+// CRUD de películas para el panel de administración: alta/edición con subida de
+// póster (arrastrar y soltar o input de archivo), asignación de géneros, marcado
+// de "destacada" y paginación del listado. Cada acción relevante queda en auditoría.
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog, ConfirmModal],
   selector: 'app-gestion-peliculas',
@@ -196,6 +199,8 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     if (archivo) this.procesarPoster(archivo);
   }
 
+  // Valida tipo y tamaño del archivo, y genera una URL local (blob) para mostrar
+  // la vista previa antes de subirlo realmente a Supabase Storage al guardar.
   private procesarPoster(archivo: File, input?: HTMLInputElement): void {
     if (!archivo.type.startsWith('image/')) {
       this.error.set('El póster debe ser una imagen válida.');
@@ -227,6 +232,8 @@ export class GestionPeliculas implements OnInit, OnDestroy {
       : this.generosSeleccionados.filter((generoId) => generoId !== id);
   }
 
+  // Sube el póster (si se eligió uno nuevo), crea o actualiza la película y por
+  // último sincroniza sus géneros. Todo se registra en el log de auditoría.
   async guardar(): Promise<void> {
     const errorValidacion = this.validarFormulario();
     if (errorValidacion) {

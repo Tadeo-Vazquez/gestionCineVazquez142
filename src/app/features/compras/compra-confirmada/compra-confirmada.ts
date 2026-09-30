@@ -18,6 +18,7 @@ export class CompraConfirmada implements OnInit {
   readonly qrDataUrl = signal('');
   readonly error = signal('');
 
+
   constructor(private readonly compraService: CompraService) {}
 
   async ngOnInit(): Promise<void> {
@@ -35,7 +36,7 @@ export class CompraConfirmada implements OnInit {
       `ORDEN: ${compra.id}`,
       `TOKEN: ${compra.qr}`,
       `COMPRA: ${compra.peliculaTitulo}`,
-      ...(compra.funcion ? [`FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}`] : ['MODALIDAD: Candy Bar independiente']),
+      ...(compra.funcion ? [`FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}`] : ['MODALIDAD: Candy Bar independiente']),
       ...(compra.butacas.length ? [`BUTACAS: ${this.butacasFormateadas(compra).join(', ')}`] : []),
       `PRODUCTOS: ${compra.productos.map((producto) => `${producto.cantidad} x ${producto.nombre}`).join(', ')}`,
       `TOTAL: ${compra.total} $`,
@@ -60,7 +61,7 @@ export class CompraConfirmada implements OnInit {
     pdf.text(`Código: ${compra.id}`, 20, y);
     pdf.text(compra.funcion ? `Película: ${compra.peliculaTitulo}` : 'Compra independiente de Candy Bar', 20, y += 8);
     if (compra.funcion) {
-      pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'UTC' })}`, 20, y += 8);
+      pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}`, 20, y += 8);
       pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);
       const textoButacas = pdf.splitTextToSize(`Butacas: ${this.butacasFormateadas(compra).join(', ')}`, 170);
       pdf.text(textoButacas, 20, y += 8);

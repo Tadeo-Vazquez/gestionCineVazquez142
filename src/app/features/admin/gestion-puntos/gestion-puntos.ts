@@ -11,6 +11,8 @@ import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dia
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { CandyCombo } from '../../../core/models/candy.interface';
 
+// Define cuántos puntos cuesta canjear una entrada (por formato) o un combo de
+// Candy Bar. El tipo elegido ('entrada' o 'combo') habilita el campo correspondiente.
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog],
   selector: 'app-gestion-puntos',

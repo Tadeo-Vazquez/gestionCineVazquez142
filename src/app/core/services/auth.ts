@@ -11,6 +11,8 @@ export interface DatosPerfil {
     dias_vacaciones: number;
 }
 
+// Envuelve el cliente de autenticación de Supabase y expone la sesión actual
+// como signals para que el resto de la app reaccione a login/logout.
 @Service()
 export class Auth {
     private supabase = inject(Supabase).client;
@@ -61,12 +63,14 @@ export class Auth {
         const user = await this.getUser();
         if (!user) return false;
 
+        // Primero se busca el rol en app_metadata (lo asigna un admin desde Supabase).
         const appRole = user.app_metadata?.['role'];
         if (typeof appRole === 'string') {
             const normalizedAppRole = appRole.trim().toLowerCase();
             return roles.some((role) => role.trim().toLowerCase() === normalizedAppRole);
         }
 
+        // Si no tiene app_metadata, se usa el rol guardado en la tabla perfiles como respaldo.
         const { data: perfil, error } = await this.supabase
             .from('perfiles')
             .select('rol')

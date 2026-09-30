@@ -11,6 +11,9 @@ interface DatosQr {
   token: string;
 }
 
+// Interfaz del empleado en la puerta del cine para validar entradas por QR.
+// Admite tres modos de lectura: cámara en vivo, archivo de imagen, o carga
+// manual del orden_id. En los tres casos termina llamando a buscarVenta().
 @Component({
   imports: [CurrencyPipe, DatePipe, FormsModule],
   selector: 'app-validar-qr',
@@ -149,6 +152,8 @@ export class ValidarQr implements OnDestroy {
     await this.buscarVenta(datos.ordenId, datos.token);
   }
 
+  // Punto en común de los tres modos: busca la venta en el backend, valida que
+  // no esté usada y que tenga entradas, y si todo está bien la deja lista para confirmar.
   private async buscarVenta(ordenId: string, token?: string): Promise<void> {
     this.error.set('');
     this.mensaje.set('');
@@ -179,6 +184,8 @@ export class ValidarQr implements OnDestroy {
     }
   }
 
+  // El QR generado en la compra trae texto plano con líneas "ORDEN: ..." y "TOKEN: ...";
+  // acá se extraen ambos valores con una expresión regular.
   private extraerDatosQr(contenido: string): DatosQr | null {
     const ordenId = contenido.match(/(?:^|\n)ORDEN:\s*([\da-f-]{36})/i)?.[1];
     const token = contenido.match(/(?:^|\n)TOKEN:\s*([\da-f-]{36})/i)?.[1];

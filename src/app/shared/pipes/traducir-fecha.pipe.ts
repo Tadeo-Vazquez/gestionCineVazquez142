@@ -9,7 +9,7 @@ export class TraducirFechaPipe implements PipeTransform {
   transform(fecha: string | Date | null | undefined, incluirDia = true): string {
     if (!fecha) return '';
 
-    const date = new Date(fecha);
+    const date = new Date(new Date(fecha).getTime() - 3 * 60 * 60_000);
     const meses = [
       'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
       'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',

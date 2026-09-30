@@ -5,6 +5,8 @@ import { Auth } from '../../../core/services/auth';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { convertirFechaNacimiento, formatearFechaNacimiento } from '../../../shared/utils/fecha-format';
 
+// Formulario de registro de clientes. Los datos de perfil (nombre, fecha de
+// nacimiento, etc.) se guardan como user_metadata del usuario en Supabase Auth.
 @Component({
   imports: [ConfirmModal, ReactiveFormsModule, RouterLink],
   selector: 'app-register',

@@ -15,6 +15,9 @@
             : 'Presentá este QR para retirar tu compra del Candy Bar.'
         }}
       </p>
+      @if (compraActual.aviso) {
+        <p class="purchase-warning" role="status">{{ compraActual.aviso }}</p>
+      }
     </section>
     <section class="ticket-card">
       <div class="ticket-details">
@@ -22,7 +25,7 @@
         <strong class="code">{{ compraActual.id }}</strong>
         <h2>{{ compraActual.peliculaTitulo }}</h2>
         @if (compraActual.funcion; as funcionActual) {
-          <p>{{ funcionActual.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm':'UTC' }}</p>
+          <p>{{ funcionActual.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm':'-0300' }}</p>
           <p>{{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
           <p><strong>Butacas:</strong> {{ butacasFormateadas(compraActual).join(', ') }}</p>
         } @else {

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Butaca } from '../../../core/models/butaca.interface';
 import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface';
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
+import { Cupon as CuponModel } from '../../../core/models/cupon.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { calcularPrecioButaca, esButacaVip, formatearNombreButaca } from '../../../core/utils/butaca';
 import { calcularResumenCanjePuntos, limitarCreditoUsado, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
@@ -11,6 +12,7 @@ import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { CandyBarService } from '../../../core/services/candy-bar';
 import { CompraService } from '../../../core/services/compra';
+import { CuponService } from '../../../core/services/cupon';
 import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
 import { PeliculaService } from '../../../core/services/pelicula';
@@ -19,6 +21,8 @@ import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dia
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { autocompletarDatosComprador, DatosCompradorCheckout } from '../../../shared/checkout/datos-comprador/datos-comprador';
 
+// Pantalla final de la compra de entradas: junta función + butacas + candy bar,
+// aplica cupón, puntos y crédito, y al confirmar reserva las butacas y registra la venta.
 @Component({
   imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ConfirmModal, DatosCompradorCheckout],
   selector: 'app-checkout',
@@ -50,13 +54,25 @@ export class Checkout implements OnInit {
   readonly puntosCanjeados = signal(0);
   readonly usarCredito = signal(false);
   readonly creditoSolicitado = signal(0);
+  readonly codigoCupon = signal('');
+  readonly cuponAplicado = signal<CuponModel | null>(null);
+  readonly mensajeCupon = signal('');
+  readonly validandoCupon = signal(false);
+  // Descuento del cupón: un porcentaje sobre el total de entradas + candy (sin puntos ni crédito).
+  readonly descuentoPorCupon = computed(() => {
+    const cupon = this.cuponAplicado();
+    return cupon ? Math.round(this.total() * cupon.descuento_porcentaje) / 100 : 0;
+  });
+  readonly totalConCupon = computed(() => Math.max(0, this.total() - this.descuentoPorCupon()));
+  // El cupón se aplica primero; puntos y crédito se calculan sobre lo que queda después del cupón.
   readonly resumenPuntos = computed(() => calcularResumenCanjePuntos(
-    this.puntosDisponibles(), this.total(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
+    this.puntosDisponibles(), this.totalConCupon(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
     this.saldoCredito(), this.creditoSolicitado(), this.usarCredito(),
   ));
   readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
   readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
   readonly total = computed(() => this.totalEntradas() + this.totalCandy());
+  // Estos computed solo "desenvuelven" el resumen de puntos/crédito para usarlos directo en el HTML.
   readonly puntosMaximos = computed(() => this.resumenPuntos().puntosMaximos);
   readonly puntosAplicados = computed(() => this.resumenPuntos().puntosAplicados);
   readonly creditosMaximos = computed(() => this.resumenPuntos().creditosMaximos);
@@ -72,6 +88,7 @@ export class Checkout implements OnInit {
   private readonly butacaService = inject(ButacaService);
   private readonly peliculaService = inject(PeliculaService);
   private readonly compraService = inject(CompraService);
+  private readonly cuponService = inject(CuponService);
   private readonly ordenService = inject(OrdenService);
   private readonly auth = inject(Auth);
   private readonly perfilService = inject(PerfilService);
@@ -160,6 +177,38 @@ export class Checkout implements OnInit {
     this.creditoSolicitado.set(limitarCreditoUsado(monto, this.creditosMaximos()));
   }
 
+  // Valida el cupón ingresado (existencia, vigencia, edad, límite de usos) y si es
+  // válido lo deja aplicado; el descuento real recién se calcula en descuentoPorCupon().
+  async canjearCupon(): Promise<void> {
+    const usuarioId = this.userId();
+    const codigo = this.codigoCupon().trim().toUpperCase();
+    if (!usuarioId) return;
+    if (!codigo) {
+      this.mensajeCupon.set('Ingresá el código del cupón.');
+      return;
+    }
+
+    this.validandoCupon.set(true);
+    this.mensajeCupon.set('');
+    try {
+      const cupon = await this.cuponService.obtenerPorCodigo(codigo);
+      if (!cupon) throw new Error('El código ingresado no existe.');
+      await this.validarCupon(cupon, usuarioId);
+      this.cuponAplicado.set(cupon);
+      this.mensajeCupon.set(`Cupón aplicado: ${cupon.descuento_porcentaje}% de descuento.`);
+    } catch (error) {
+      this.cuponAplicado.set(null);
+      this.mensajeCupon.set(error instanceof Error ? error.message : 'No se pudo validar el cupón.');
+    } finally {
+      this.validandoCupon.set(false);
+    }
+  }
+
+  quitarCupon(): void {
+    this.cuponAplicado.set(null);
+    this.mensajeCupon.set('');
+  }
+
   precioDe(butaca: Butaca): number {
     return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
   }
@@ -196,6 +245,9 @@ export class Checkout implements OnInit {
     return true;
   }
 
+  // Paso final de la compra: confirma butacas -> confirma la orden -> registra la
+  // venta -> registra el canje del cupón (si hubo) -> acredita/descuenta puntos y crédito.
+  // El orden importa: si algo falla a mitad de camino, no queda una venta a medias sin registrar.
   private async procesarCompra(): Promise<void> {
     if (!this.validarCompra()) return;
     const funcion = this.funcion()!;
@@ -203,6 +255,9 @@ export class Checkout implements OnInit {
     this.confirmando.set(true);
     this.error.set('');
     try {
+      const cupon = this.cuponAplicado();
+      const usuarioId = this.userId();
+      if (cupon && usuarioId) await this.validarCupon(cupon, usuarioId);
       const puntosCanjeados = this.puntosAplicados();
       const creditoUsado = this.creditosAplicados();
       const montoFinal = this.totalFinal();
@@ -225,6 +280,7 @@ export class Checkout implements OnInit {
         montoCandy: this.totalCandy(),
         montoTotal: montoFinal,
       });
+      if (cupon && usuarioId) await this.cuponService.registrarCanje(cupon.id, usuarioId);
       const puntos = this.userId()
         ? await this.perfilService.procesarPuntosCompra(this.userId()!, montoFinal, puntosCanjeados, creditoUsado)
         : null;
@@ -254,5 +310,43 @@ export class Checkout implements OnInit {
       this.error.set(mensaje);
       this.confirmando.set(false);
     }
+  }
+
+  // Reglas de negocio de un cupón: debe estar activo, dentro del rango de fechas,
+  // no haber superado su límite de usos, cumplir la edad mínima (si aplica) y,
+  // si es de "primera_compra", que el usuario no tenga ventas previas.
+  private async validarCupon(cupon: CuponModel, usuarioId: string): Promise<void> {
+    if (!cupon.activo) throw new Error('Este cupón no está activo.');
+    const hoy = new Date();
+    const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    if (cupon.fecha_inicio && fechaHoy < cupon.fecha_inicio) throw new Error('Este cupón todavía no está vigente.');
+    if (cupon.fecha_fin && fechaHoy > cupon.fecha_fin) throw new Error('Este cupón ya venció.');
+    if (cupon.usos_maximos !== null && await this.cuponService.contarCanjes(cupon.id) >= cupon.usos_maximos) {
+      throw new Error('Este cupón alcanzó su límite de canjes.');
+    }
+
+    const usuario = this.auth.currentUser() ?? await this.auth.getUser();
+    const metadata = usuario?.user_metadata?.['perfil'] ?? usuario?.user_metadata ?? {};
+    const nacimiento = typeof metadata['fecha_nacimiento'] === 'string' ? metadata['fecha_nacimiento'] : '';
+    const edadMinima = cupon.edad_minima ?? (cupon.tipo === 'mayor_50' ? 50 : null);
+    if (edadMinima !== null) {
+      const edad = this.calcularEdad(nacimiento);
+      if (edad === null || edad < edadMinima) throw new Error(`Este cupón requiere tener al menos ${edadMinima} años.`);
+    }
+    if (cupon.tipo === 'primera_compra' && await this.cuponService.tieneComprasPrevias(usuarioId)) {
+      throw new Error('Este cupón solo es válido para la primera compra.');
+    }
+  }
+
+  // Calcula la edad en años completos a partir de una fecha 'YYYY-MM-DD',
+  // restando 1 si todavía no pasó el cumpleaños de este año.
+  private calcularEdad(fechaNacimiento: string): number | null {
+    const partes = fechaNacimiento.split('-').map(Number);
+    if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+    const [anio, mes, dia] = partes;
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - anio;
+    if (hoy.getMonth() + 1 < mes || (hoy.getMonth() + 1 === mes && hoy.getDate() < dia)) edad--;
+    return edad >= 0 ? edad : null;
   }
 }

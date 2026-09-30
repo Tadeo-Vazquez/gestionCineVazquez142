@@ -63,7 +63,9 @@
 .confirm-actions .danger:hover:not(:disabled) {
   background: #6f2e26;
 }
-
+button{
+  cursor: pointer;
+}
 @media (max-width: 480px) {
   .confirm-actions {
     flex-direction: column-reverse;

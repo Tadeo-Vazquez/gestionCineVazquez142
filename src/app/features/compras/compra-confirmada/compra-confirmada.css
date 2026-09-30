@@ -2,6 +2,7 @@
 .confirmation-hero { margin-bottom: 2rem; }
 .confirmation-hero h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 4rem); }
 .confirmation-hero p:last-child { color: #cbd4d4; }
+.purchase-warning { padding: .8rem 1rem; border-left: 3px solid #f5c078; background: #30291f; color: #f5d39f; }
 .eyebrow { margin: 0 0 .45rem; color: #37cdfb; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .ticket-card { display: grid; grid-template-columns: 1fr 220px; gap: 2rem; background: #10252d; border: 1px solid #294c5a; border-radius: .5rem; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 1rem 2rem rgba(0, 0, 0, .18); }
 .label { color: #bdcfce; margin-bottom: .3rem; }

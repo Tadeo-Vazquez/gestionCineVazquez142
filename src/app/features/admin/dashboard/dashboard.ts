@@ -12,6 +12,8 @@ import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal
 
 type Rango = 'semana' | 'mes';
 
+// Panel principal de administración: KPIs de hoy, rankings de películas/candy
+// (gráficos de barras con Chart.js) y accesos rápidos configurables.
 @Component({
   imports: [AdminHeading, RouterLink, DecimalPipe, ConfirmModal],
   selector: 'app-dashboard',
@@ -102,6 +104,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     }).finally(() => this.cargando.set(false));
   }
 
+  // Carga Chart.js de forma perezosa (import dinámico) para no incluirlo en el
+  // bundle inicial de toda la app, ya que solo se usa en esta pantalla.
   private async inicializarGraficos(): Promise<void> {
     const { default: Chart } = await import('chart.js/auto');
     if (this.destruido) return;
@@ -111,6 +115,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     this.actualizarGraficos();
   }
 
+  // Configuración base de un gráfico de barras horizontal (mismo estilo para
+  // el ranking de películas y el de candy bar, solo cambia la etiqueta).
   private configuracionGrafico(etiqueta: string, color: string): ChartConfiguration<'bar', number[], string> {
     return {
       type: 'bar',
@@ -128,6 +134,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  // Vuelca los datos ya cargados (rankings) dentro de los gráficos existentes;
+  // se llama tanto al cargar datos nuevos como al crear los gráficos por primera vez.
   private actualizarGraficos(): void {
     if (this.peliculasChart) {
       this.peliculasChart.data.labels = this.rankingPeliculas().map((fila) => fila.titulo);

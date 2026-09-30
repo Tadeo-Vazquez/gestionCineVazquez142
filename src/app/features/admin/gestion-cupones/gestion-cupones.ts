@@ -7,6 +7,8 @@ import { convertirFecha, formatearFecha } from '../../../shared/utils/fecha-form
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
+// CRUD de cupones de descuento (código, tipo, porcentaje, vigencia y límites de uso).
+// La validación real de esas reglas al momento de canjear vive en checkout.ts.
 @Component({
   imports: [FormsModule, AdminHeading, ConfirmDialog],
   selector: 'app-gestion-cupones',

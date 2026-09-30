@@ -22,7 +22,7 @@
 				<span class="status-badge">Pendiente de ingreso</span>
 			</div>
 			<div class="ticket-grid">
-				<div><span>Función</span><strong>{{ ticket.funciones?.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'UTC' }}</strong></div>
+				<div><span>Función</span><strong>{{ ticket.funciones?.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'-0300' }}</strong></div>
 				<div><span>Formato y audio</span><strong>{{ ticket.funciones?.formato }} · {{ ticket.funciones?.audio }}</strong></div>
 				<div><span>Entradas</span><strong>{{ ticket.entradas_vendidas }}</strong></div>
 				<div><span>Butacas</span><strong>{{ ticket.butacas?.join(', ') || 'Sin butacas' }}</strong></div>

@@ -13,6 +13,8 @@ const FILA_ADAPTADA = 'J';
 const CAPACIDAD_COLUMNAS = [4, 20, 4];
 const CAPACIDAD_COLUMNAS_ADAPTADA = [2, 10, 2];
 
+// CRUD de salas de cine. Al crear una sala se generan automáticamente todas sus
+// butacas (filas estándar, la fila adaptada J-K y las filas VIP) según un layout fijo.
 @Injectable({ providedIn: 'root' })
 export class Sala {
 	private readonly supabase = inject(Supabase).client;

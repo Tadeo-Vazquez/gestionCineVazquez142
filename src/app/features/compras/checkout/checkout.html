@@ -59,7 +59,7 @@
         </p>
         <p>
           <span>Función</span
-          ><strong>{{ funcionActual.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'UTC' }}</strong>
+          ><strong>{{ funcionActual.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'-0300' }}</strong>
         </p>
         <p>
           <span>Butacas</span
@@ -104,6 +104,30 @@
           }
         </div>
         @if (userId()) {
+          <div class="coupon-redemption">
+            <label for="coupon-code">Canjear cupón</label>
+            <div class="coupon-entry">
+              <input
+                id="coupon-code"
+                type="text"
+                autocomplete="off"
+                placeholder="Ingresá tu código"
+                [value]="codigoCupon()"
+                [disabled]="!!cuponAplicado() || validandoCupon()"
+                (input)="codigoCupon.set($any($event.target).value)"
+              />
+              @if (cuponAplicado()) {
+                <button type="button" class="coupon-button" (click)="quitarCupon()">Quitar</button>
+              } @else {
+                <button type="button" class="coupon-button" [disabled]="validandoCupon()" (click)="canjearCupon()">
+                  {{ validandoCupon() ? 'Validando...' : 'Aplicar' }}
+                </button>
+              }
+            </div>
+            @if (mensajeCupon()) {
+              <small class="coupon-message" role="status">{{ mensajeCupon() }}</small>
+            }
+          </div>
           <div class="points-redemption">
             <label class="points-toggle">
               <input type="checkbox" [checked]="canjearPuntos()" (change)="alternarCanjePuntos()" />
@@ -121,7 +145,7 @@
                 type="range"
                 min="0"
                 [max]="puntosMaximos()"
-                step="1"
+                step="100"
                 [value]="puntosAplicados()"
                 (input)="actualizarPuntosCanjeados(+$any($event.target).value)"
                 aria-label="Puntos a canjear"
@@ -144,7 +168,7 @@
                   type="range"
                   min="0"
                   [max]="creditosMaximos()"
-                  step="0.01"
+                  step="100"
                   [value]="creditosAplicados()"
                   (input)="actualizarCreditoUsado(+$any($event.target).value)"
                   aria-label="Crédito a utilizar"
@@ -153,9 +177,14 @@
             </div>
           }
         }
-        <div class="grand-total">
+        <div class="grand-total subtotal">
           <span>Subtotal</span><strong>{{ total() | number: '1.0-2' }} $</strong>
         </div>
+        @if (descuentoPorCupon()) {
+          <p class="points-redemption-line">
+            <span>Cupón {{ cuponAplicado()?.codigo }}</span><strong>-{{ descuentoPorCupon() | number: '1.0-2' }} $</strong>
+          </p>
+        }
         @if (puntosAplicados()) {
           <p class="points-redemption-line">
             <span>Canje por puntos</span><strong>-{{ descuentoPorPuntos() | number: '1.0-2' }} $</strong>

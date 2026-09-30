@@ -2,6 +2,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { Resena } from '../../../../core/models/resena.interface';
 
+// Muestra las reseñas de una película junto con el promedio de calificaciones
+// en estrellas (redondeado al entero más cercano).
 @Component({
 	imports: [DatePipe, DecimalPipe],
 	selector: 'app-resenas-pelicula',

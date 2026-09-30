@@ -14,6 +14,9 @@ import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElement
 
 type VistaFunciones = 'menu' | 'crear' | 'patron' | 'ver';
 
+// CRUD de funciones (horarios) para el panel de administración. Además de crear/editar
+// una función individual, permite generar varias de una vez con un "patrón" recurrente
+// (mismos días de la semana, misma hora, en un rango de fechas).
 @Component({
   imports: [FormsModule, AdminHeading, DatePipe, ConfirmDialog],
   selector: 'app-gestion-funciones',
@@ -214,6 +217,8 @@ export class GestionFunciones implements OnInit {
 
   seleccionarDia(dia: number, marcado: boolean): void { this.patron.diasSemana = marcado ? [...this.patron.diasSemana, dia] : this.patron.diasSemana.filter((actual) => actual !== dia); }
 
+  // Valida los datos del patrón en el formulario y delega en el servicio la
+  // generación de todas las funciones (una por cada fecha que coincide con los días elegidos).
   crearDesdePatron(): void {
     this.error.set('');
     if (!this.patron.pelicula_id) {

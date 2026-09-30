@@ -12,7 +12,7 @@ export class MostrarFechaHoraPipe implements PipeTransform {
 
   static formatear(value: string | null | undefined): string {
     if (!value) return '';
-    const date = new Date(value);
+    const date = new Date(new Date(value).getTime() - 3 * 60 * 60_000);
     if (Number.isNaN(date.getTime())) return value;
 
     const dosDigitos = (numero: number) => String(numero).padStart(2, '0');

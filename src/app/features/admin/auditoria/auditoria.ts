@@ -7,6 +7,8 @@ import { convertirFecha, formatearFecha } from '../../../shared/utils/fecha-form
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 
+// Visor del log de actividad administrativa: permite filtrar por rango de fechas,
+// usuario y acción, con paginación sobre los últimos 300 registros que trae el servicio.
 @Component({
   imports: [FormsModule, AdminHeading, DatePipe, ConfirmModal],
   selector: 'app-auditoria',

@@ -3,6 +3,8 @@ import { CandyCombo, CandyProducto, TipoItemCandy } from '../models/candy.interf
 import { ProductoCompra } from '../models/compra.interface';
 import { Supabase } from './supabase';
 
+// Catálogo de Candy Bar (productos y combos) y carrito de compra, persistido
+// en sessionStorage para sobrevivir a recargas de página dentro de la misma pestaña.
 @Injectable({ providedIn: 'root' })
 export class CandyBarService {
 	readonly productos = signal<CandyProducto[]>([]);
@@ -53,6 +55,8 @@ export class CandyBarService {
 
 	// --- Administración de Candy Bar ---
 
+	// Suma cuántas unidades de cada producto aparecen en el historial de ventas,
+	// para el ranking "más vendidos" del dashboard de administración.
 	async obtenerMasVendidos(desde?: string): Promise<{ nombre: string; cantidad: number }[]> {
 		let query = this.supabase.from('ventas').select('productos, vendida_en');
 		if (desde) query = query.gte('vendida_en', desde);

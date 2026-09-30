@@ -10,6 +10,8 @@ import { PerfilService } from '../../../core/services/perfil';
 import { calcularResumenCanjePuntos, limitarCreditoUsado, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
 import { autocompletarDatosComprador, DatosCompradorCheckout } from '../../../shared/checkout/datos-comprador/datos-comprador';
 
+// Checkout de Candy Bar comprado por separado (sin entradas de cine).
+// Reutiliza la misma lógica de puntos/crédito que el checkout de compras.
 @Component({
 	imports: [DecimalPipe, RouterLink, DatosCompradorCheckout],
 	selector: 'app-candy-checkout',

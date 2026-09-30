@@ -30,7 +30,8 @@ export class Login {
   private clickCount = 0;
   private clickTimer: any;
 
-  // Método 1: Clics rápidos sobre un elemento (ej. el h1)
+  // "Easter egg": hacer 5 clics seguidos (en menos de 1.5s entre cada uno) sobre
+  // un elemento del login activa/desactiva el modo admin, que exige rol admin/empleado.
   onAdminTrigger() {
     console.log('click');
     
@@ -58,6 +59,8 @@ export class Login {
     });
   }
 
+  // NOTA: estos accesos rápidos precargan credenciales reales de demo/testing.
+  // No deberían quedar así en un entorno de producción real.
   onQuickAccess() {
     this.loginForm.patchValue({
       email: this.isAdminMode() ? 'tadeovazquez002@gmail.com' : 'tadeovazquez2006@gmail.com',
@@ -90,6 +93,8 @@ export class Login {
       const role = user?.app_metadata?.['role'];
       const normalizedRole = typeof role === 'string' ? role.trim().toLowerCase() : '';
 
+      // Si se inició sesión desde el modo admin oculto, se exige que el rol sea
+      // admin o empleado; de lo contrario se cierra la sesión recién abierta.
       if (this.isAdminMode()) {
         if (!['admin', 'empleado'].includes(normalizedRole)) {
           await this.auth.signOut();
@@ -99,6 +104,7 @@ export class Login {
         }
       }
 
+      // Cada rol aterriza en su propia pantalla inicial.
       if (normalizedRole === 'admin') {
         this.router.navigate(['/admin']);
       } else if (normalizedRole === 'empleado') {

@@ -32,4 +32,5 @@ export interface MovimientoCredito {
 	descripcion: string;
 	monto: number;
 	fecha: string;
+	tipo_operacion?: string | null;
 }

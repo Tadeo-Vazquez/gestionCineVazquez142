@@ -5,6 +5,8 @@ import { Supabase } from './supabase';
 
 const DURACION_BLOQUEO_MINUTOS = 5;
 
+// Gestiona el bloqueo temporal de butacas mientras el usuario completa el checkout
+// (evita que dos personas compren el mismo asiento) y su confirmación definitiva.
 @Injectable({ providedIn: 'root' })
 export class ButacaService {
 	private readonly supabase = inject(Supabase).client;
@@ -130,7 +132,9 @@ export class ButacaService {
 		return nueva;
 	}
 
+	// Identifica si el bloqueo pertenece a esta pestaña/sesión (para mostrarlo como
+	// "seleccionado por mí" en vez de "ocupado por otro usuario").
 	esMiBloqueo(bloqueo: ButacaOcupada): boolean {
-		return bloqueo.session_id === this.sessionId && new Date(bloqueo.expires_at).getTime() < Date.parse('9999-12-31T00:00:00Z');
+		return bloqueo.session_id === this.sessionId;
 	}
 }

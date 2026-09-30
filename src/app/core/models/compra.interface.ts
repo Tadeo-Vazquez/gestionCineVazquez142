@@ -30,5 +30,6 @@ export interface Compra {
 	creditosUsados?: number;
 	puntosSumados?: number;
 	puntosTotales?: number;
+	aviso?: string;
 	fechaCompra: string;
 }

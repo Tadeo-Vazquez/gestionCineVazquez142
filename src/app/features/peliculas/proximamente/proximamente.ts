@@ -8,6 +8,9 @@ import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal
 import { SearchBar } from '../../../shared/search-bar/search-bar';
 import { filtrarPeliculas, obtenerGenerosUnicos } from '../../../shared/utils/pelicula-filter';
 
+// Listado de próximos estrenos con búsqueda/filtro por género y sistema de
+// alertas: un usuario logueado puede suscribirse para que le avisen cuando se
+// habilite la preventa (si ya está habilitada, el botón de alerta se desactiva).
 @Component({
   imports: [ConfirmModal, PeliculaCard, SearchBar],
   selector: 'app-proximamente',

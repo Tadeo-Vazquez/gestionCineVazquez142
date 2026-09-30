@@ -37,7 +37,7 @@
 				@for (funcion of funcionesFiltradas(); track funcion.id) {
 					<button type="button" class="showtime" [class.selected]="funcionSeleccionada()?.id === funcion.id" (click)="seleccionar(funcion)">
 						<strong>{{ funcion.fecha_hora_inicio | traducirFecha: true }}</strong>
-						<span class="time">{{ funcion.fecha_hora_inicio | date: 'HH:mm':'UTC' }}</span>
+						<span class="time">{{ funcion.fecha_hora_inicio | date: 'HH:mm':'-0300' }}</span>
 						<span>{{ funcion.formato }} | {{ funcion.audio }}</span>
 						<span>{{ funcion.precio_base | number: '1.0-2' }} $</span>
 						@if (funcion.sala_id !== null) {
