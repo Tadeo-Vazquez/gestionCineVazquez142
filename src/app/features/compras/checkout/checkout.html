@@ -73,6 +73,9 @@
         <p>
           <span>Entradas</span><strong>{{ totalEntradas() | number: '1.0-2' }} $</strong>
         </p>
+        @if (esPreventa()) {
+          <p class="status">Precio especial de preventa aplicado</p>
+        }
         <div class="products">
           @if (productos().length) {
             @for (producto of productos(); track producto.id) {

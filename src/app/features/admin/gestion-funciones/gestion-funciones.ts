@@ -106,9 +106,28 @@ export class GestionFunciones implements OnInit {
     this.error.set('');
     const id = this.editandoId();
     const inicio = convertirFechaHora(this.fechaHoraInicioInput);
-    const fin = convertirFechaHora(this.fechaHoraFinInput);
-    if (!inicio || !fin) {
-      this.error.set('Ingresá fechas y horas válidas con formato DD / MM / AAAA HH:mm.');
+    if (!inicio) {
+      this.error.set('Ingresá una fecha y hora de inicio válida con formato DD / MM / AAAA HH:mm.');
+      return;
+    }
+    let fin: string | null;
+    if (id) {
+      fin = convertirFechaHora(this.fechaHoraFinInput);
+    } else {
+      const pelicula = this.peliculas().find((item) => item.id === this.formulario.pelicula_id);
+      if (!pelicula) {
+        this.error.set('Seleccioná una película para crear la función.');
+        return;
+      }
+      if (!Number.isFinite(pelicula.duracion_minutos) || pelicula.duracion_minutos <= 0) {
+        this.error.set('La película seleccionada no tiene una duración válida.');
+        return;
+      }
+      fin = new Date(new Date(inicio).getTime() + pelicula.duracion_minutos * 60_000).toISOString();
+      this.formulario.precio_base = pelicula.precio_regular;
+    }
+    if (!fin) {
+      this.error.set('Ingresá una fecha y hora de fin válida con formato DD / MM / AAAA HH:mm.');
       return;
     }
     const formulario = { ...this.formulario, fecha_hora_inicio: inicio, fecha_hora_fin: fin };
@@ -221,7 +240,8 @@ export class GestionFunciones implements OnInit {
   // generación de todas las funciones (una por cada fecha que coincide con los días elegidos).
   crearDesdePatron(): void {
     this.error.set('');
-    if (!this.patron.pelicula_id) {
+    const pelicula = this.peliculas().find((item) => item.id === this.patron.pelicula_id);
+    if (!pelicula) {
       this.error.set('Seleccioná una película para crear el patrón.');
       return;
     }
@@ -236,7 +256,7 @@ export class GestionFunciones implements OnInit {
       return;
     }
     this.procesando.set(true);
-    this.funcionService.crearDesdePatron({ ...this.patron, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones creadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message)).finally(() => this.procesando.set(false));
+    this.funcionService.crearDesdePatron({ ...this.patron, precio_base: pelicula.precio_regular, hora: this.horaPatronInput, fecha_desde: desde, fecha_hasta: hasta }).then((resultado) => { this.mensaje.set(`${resultado.creadas.length} funciones creadas.${resultado.conflictos.length ? ` ${resultado.conflictos.length} conflictos.` : ''}`); this.cargar(); }, (e: Error) => this.error.set(e.message)).finally(() => this.procesando.set(false));
   }
 
   private nuevoFormulario(): FuncionDraft { return { pelicula_id: '', sala_id: null, fecha_hora_inicio: '', fecha_hora_fin: '', formato: '2D', audio: 'Castellano', precio_base: 5000 }; }

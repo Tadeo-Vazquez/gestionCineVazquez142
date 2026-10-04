@@ -6,8 +6,10 @@ import { CandyCombo, CandyProducto } from '../../../core/models/candy.interface'
 import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../../../core/models/compra.interface';
 import { Cupon as CuponModel } from '../../../core/models/cupon.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
+import { Pelicula as PeliculaModel } from '../../../core/models/pelicula.interface';
 import { calcularPrecioButaca, esButacaVip, formatearNombreButaca } from '../../../core/utils/butaca';
 import { calcularResumenCanjePuntos, limitarCreditoUsado, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
+import { esPreventaVigente, obtenerPrecioBaseEntrada } from '../../../core/utils/precio-entrada';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { CandyBarService } from '../../../core/services/candy-bar';
@@ -32,6 +34,7 @@ import { autocompletarDatosComprador, DatosCompradorCheckout } from '../../../sh
 export class Checkout implements OnInit {
   private readonly candyBar = inject(CandyBarService);
   readonly funcion = signal<FuncionModel | null>(null);
+  readonly pelicula = signal<PeliculaModel | null>(null);
   readonly peliculaTitulo = signal('');
   readonly peliculaId = signal('');
   readonly restriccionEdad = signal('ATP');
@@ -115,6 +118,7 @@ export class Checkout implements OnInit {
       ]);
       this.funcion.set(funcion);
       this.butacas.set(butacas.filter((butaca) => ids.includes(butaca.id)));
+      this.pelicula.set(pelicula);
       this.peliculaTitulo.set(pelicula.titulo);
       this.restriccionEdad.set(pelicula.restriccion_edad);
       const userId = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
@@ -210,7 +214,12 @@ export class Checkout implements OnInit {
   }
 
   precioDe(butaca: Butaca): number {
-    return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
+    const precioBase = obtenerPrecioBaseEntrada(this.funcion()?.precio_base ?? 0, this.pelicula());
+    return calcularPrecioButaca(precioBase, butaca);
+  }
+
+  esPreventa(): boolean {
+    return esPreventaVigente(this.pelicula());
   }
 
   etiquetaButaca(butaca: Butaca): string {
@@ -289,6 +298,7 @@ export class Checkout implements OnInit {
         qr: this.qrToken(),
         funcion,
         peliculaTitulo: this.peliculaTitulo(),
+        esPreventa: this.esPreventa(),
         butacas: this.butacas().map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
         butacasVip: this.butacas().filter(esButacaVip).map((butaca) => `${butaca.fila}${butaca.numero_asiento}`),
         productos,

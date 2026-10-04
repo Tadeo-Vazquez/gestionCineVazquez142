@@ -68,9 +68,6 @@
     <label>Fecha y hora de inicio
       <input name="inicio" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraInicioInput" (input)="formatearFechaHoraInput('inicio', $event)" required />
     </label>
-    <label>Fecha y hora de fin
-      <input name="fin" type="text" placeholder="DD / MM / AAAA HH:mm" [(ngModel)]="fechaHoraFinInput" (input)="formatearFechaHoraInput('fin', $event)" required />
-    </label>
     <label>Formato
       <select name="formato" [(ngModel)]="formulario.formato">
         <option>2D</option>
@@ -84,9 +81,6 @@
         <option>Castellano</option>
         <option>Subtitulada</option>
       </select>
-    </label>
-    <label>Precio base
-      <input name="precio" type="number" min="0" [(ngModel)]="formulario.precio_base" required />
     </label>
   </div>
   <div class="form-actions">
@@ -154,9 +148,6 @@
     </label>
     <label>Hasta
       <input name="hasta" type="text" placeholder="DD / MM / AAAA" [(ngModel)]="fechaHastaInput" (input)="formatearFechaInput('hasta', $event)" maxlength="14" />
-    </label>
-    <label>Precio
-      <input name="patron-precio" type="number" [(ngModel)]="patron.precio_base" />
     </label>
     <label>Días
       <div class="days">

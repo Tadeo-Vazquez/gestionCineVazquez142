@@ -20,6 +20,7 @@ export interface Compra {
 	qr: string;
 	funcion: Funcion | null;
 	peliculaTitulo: string;
+	esPreventa?: boolean;
 	butacas: string[];
 	butacasVip?: string[];
 	productos: ProductoCompra[];

@@ -6,9 +6,10 @@ import * as QRCode from 'qrcode';
 import { Compra as CompraModel } from '../../../core/models/compra.interface';
 import { formatearNombreButaca } from '../../../core/utils/butaca';
 import { CompraService } from '../../../core/services/compra';
+import { TraducirFechaPipe } from '../../../shared/pipes/traducir-fecha.pipe';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, TraducirFechaPipe],
   selector: 'app-compra-confirmada',
   styleUrl: './compra-confirmada.css',
   templateUrl: './compra-confirmada.html',
@@ -59,7 +60,7 @@ export class CompraConfirmada implements OnInit {
     pdf.setFontSize(11);
     y += 14;
     pdf.text(`Código: ${compra.id}`, 20, y);
-    pdf.text(compra.funcion ? `Película: ${compra.peliculaTitulo}` : 'Compra independiente de Candy Bar', 20, y += 8);
+    pdf.text(compra.funcion ? `Película: ${compra.peliculaTitulo}${compra.esPreventa ? ' (Preventa)' : ''}` : 'Compra independiente de Candy Bar', 20, y += 8);
     if (compra.funcion) {
       pdf.text(`Función: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}`, 20, y += 8);
       pdf.text(`Formato: ${compra.funcion.formato} | Audio: ${compra.funcion.audio}`, 20, y += 8);

@@ -23,9 +23,9 @@
       <div class="ticket-details">
         <p class="label">Código de compra</p>
         <strong class="code">{{ compraActual.id }}</strong>
-        <h2>{{ compraActual.peliculaTitulo }}</h2>
+        <h2>{{ compraActual.peliculaTitulo }} @if (compraActual.esPreventa) { <span>(Preventa)</span> }</h2>
         @if (compraActual.funcion; as funcionActual) {
-          <p>{{ funcionActual.fecha_hora_inicio | date: 'EEEE dd/MM/yyyy, HH:mm':'-0300' }}</p>
+          <p>{{ funcionActual.fecha_hora_inicio | traducirFecha }} {{ funcionActual.fecha_hora_inicio | date: 'yyyy, HH:mm':'-0300' }}</p>
           <p>{{ funcionActual.formato }} · {{ funcionActual.audio }}</p>
           <p><strong>Butacas:</strong> {{ butacasFormateadas(compraActual).join(', ') }}</p>
         } @else {

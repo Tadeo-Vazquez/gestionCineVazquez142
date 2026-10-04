@@ -24,7 +24,9 @@
 			}
 			<p class="synopsis">{{ detalle.sinopsis }}</p>
 			<div class="links-container">
-				<a class="buy-link" [routerLink]="['/compras', detalle.id, 'seleccion-horario']">VER FUNCIONES</a>
+				@if (detalle.estado === 'cartelera' || (detalle.estado === 'proximamente' && detalle.preventa_habilitada)) {
+					<a class="buy-link" [routerLink]="['/compras', detalle.id, 'seleccion-horario']">VER FUNCIONES</a>
+				}
 				<a class="back-link" routerLink="/cartelera">← Volver a cartelera</a>
 			</div>
 		</div>

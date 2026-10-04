@@ -39,16 +39,29 @@ export class ButacaService {
 		return (data ?? []) as ButacaOcupada[];
 	}
 
+	async listarButacasVendidas(funcionId: string): Promise<string[]> {
+		const { data, error } = await this.supabase
+			.from('ventas')
+			.select('butacas')
+			.eq('funcion_id', funcionId)
+			.eq('reembolsada', false);
+
+		if (error) throw new Error(`No se pudieron consultar las butacas vendidas: ${error.message}`);
+		return (data ?? []).flatMap((venta) => venta.butacas ?? []);
+	}
+
 	async bloquear(funcionId: string, butacaId: number, userId: string | null): Promise<ButacaOcupada> {
 		// Primero se limpian bloqueos vencidos de esa función y butaca; después se crea
 		// uno nuevo asociado a la sesión actual para confirmarlo más adelante.
 		const expiresAt = new Date(Date.now() + DURACION_BLOQUEO_MINUTOS * 60_000).toISOString();
-		await this.supabase
+		const { error: limpiarError } = await this.supabase
 			.from('butacas_ocupadas')
 			.delete()
 			.eq('funcion_id', funcionId)
 			.eq('butaca_id', butacaId)
 			.lte('expires_at', new Date().toISOString());
+		if (limpiarError) throw new Error(`No se pudo limpiar un bloqueo vencido: ${limpiarError.message}`);
+
 		const { data, error } = await this.supabase
 			.from('butacas_ocupadas')
 			.insert({

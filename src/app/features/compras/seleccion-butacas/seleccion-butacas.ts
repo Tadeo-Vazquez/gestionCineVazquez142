@@ -3,11 +3,14 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { Butaca, ButacaOcupada } from '../../../core/models/butaca.interface';
+import { Pelicula as PeliculaModel } from '../../../core/models/pelicula.interface';
 import { calcularPrecioButaca, construirMapaButacas, esButacaAdaptada, esButacaVip } from '../../../core/utils/butaca';
+import { esPreventaVigente, obtenerPrecioBaseEntrada } from '../../../core/utils/precio-entrada';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { Auth } from '../../../core/services/auth';
 import { ButacaService } from '../../../core/services/butaca';
 import { Funcion } from '../../../core/services/funcion';
+import { Pelicula as PeliculaService } from '../../../core/services/pelicula';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 
 // Mapa interactivo de butacas para una función: muestra disponibilidad en tiempo real
@@ -21,8 +24,10 @@ import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal
 export class SeleccionButacas implements OnInit, OnDestroy {
 	// Los computed recalculan mapa, selección y total cuando cambian los signals base.
   readonly funcion = signal<FuncionModel | null>(null);
+  readonly pelicula = signal<PeliculaModel | null>(null);
   readonly butacas = signal<Butaca[]>([]);
   readonly bloqueos = signal<ButacaOcupada[]>([]);
+  readonly butacasVendidas = signal<Set<string>>(new Set());
   readonly seleccionadas = signal<number[]>([]);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -39,6 +44,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly funcionService = inject(Funcion);
+  private readonly peliculaService = inject(PeliculaService);
   private readonly butacaService = inject(ButacaService);
   private readonly auth = inject(Auth);
   private canal: RealtimeChannel | null = null;
@@ -57,14 +63,18 @@ export class SeleccionButacas implements OnInit, OnDestroy {
     try {
       const funcion = await this.funcionService.obtenerPorId(this.funcionId);
       if (funcion.sala_id === null) throw new Error('La función no tiene una sala asignada.');
-      const [butacas, bloqueos] = await Promise.all([
+      const [butacas, bloqueos, pelicula, vendidas] = await Promise.all([
 		// Se cargan en paralelo el mapa físico y las reservas temporales actuales.
         this.butacaService.listarPorSala(funcion.sala_id),
         this.butacaService.listarBloqueosVigentes(this.funcionId),
+        this.peliculaService.obtenerPorId(funcion.pelicula_id),
+        this.butacaService.listarButacasVendidas(this.funcionId),
       ]);
       this.funcion.set(funcion);
       this.butacas.set(butacas);
       this.bloqueos.set(bloqueos);
+      this.pelicula.set(pelicula);
+      this.butacasVendidas.set(new Set(vendidas));
       this.seleccionadas.set(
         bloqueos
           .filter((bloqueo) => this.butacaService.esMiBloqueo(bloqueo))
@@ -74,8 +84,8 @@ export class SeleccionButacas implements OnInit, OnDestroy {
       this.canal = this.butacaService.suscribir(this.funcionId, (cambio, evento) => {
         this.actualizarBloqueo(cambio, evento);
       });
-    } catch {
-      this.error.set('No pudimos cargar el mapa de butacas. Intentá nuevamente.');
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No pudimos cargar el mapa de butacas. Intentá nuevamente.');
     } finally {
       this.cargando.set(false);
     }
@@ -89,6 +99,7 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   // 'bloqueada' = otra sesión la tiene tomada; 'seleccionada' = la tomé yo (en
   // sessionStorage o en el estado local); 'disponible' = nadie la tiene reservada.
   estadoDe(butaca: Butaca): 'disponible' | 'seleccionada' | 'bloqueada' {
+    if (this.butacasVendidas().has(`${butaca.fila}${butaca.numero_asiento}`)) return 'bloqueada';
     const bloqueo = this.bloqueoDe(butaca.id);
     if (bloqueo) {
       return this.butacaService.esMiBloqueo(bloqueo) ? 'seleccionada' : 'bloqueada';
@@ -112,12 +123,24 @@ export class SeleccionButacas implements OnInit, OnDestroy {
         this.bloqueos.update((bloqueos) => bloqueos.filter((item) => item.butaca_id !== butaca.id));
       } else if (!bloqueo) {
         const usuario = this.auth.currentUser()?.id ?? (await this.auth.getUser())?.id ?? null;
-        await this.butacaService.bloquear(this.funcionId, butaca.id, usuario);
-        this.seleccionadas.update((ids) => [...ids, butaca.id]);
+        const nuevoBloqueo = await this.butacaService.bloquear(this.funcionId, butaca.id, usuario);
+        this.bloqueos.update((bloqueos) => [
+          ...bloqueos.filter((actual) => actual.butaca_id !== butaca.id),
+          nuevoBloqueo,
+        ]);
+        this.seleccionadas.update((ids) => ids.includes(butaca.id) ? ids : [...ids, butaca.id]);
       }
-    } catch {
-      this.aviso.set('No se pudo actualizar la reserva. Verificá los permisos DELETE de Supabase.');
-      this.bloqueos.set(await this.butacaService.listarBloqueosVigentes(this.funcionId));
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : 'No se pudo actualizar la reserva.';
+      this.aviso.set(mensaje);
+      try {
+        this.bloqueos.set(await this.butacaService.listarBloqueosVigentes(this.funcionId));
+      } catch (errorActualizacion) {
+        const detalle = errorActualizacion instanceof Error
+          ? errorActualizacion.message
+          : 'No se pudo actualizar la disponibilidad de butacas.';
+        this.aviso.set(`${mensaje} ${detalle}`);
+      }
     } finally {
       this.guardando.set(false);
     }
@@ -132,7 +155,12 @@ export class SeleccionButacas implements OnInit, OnDestroy {
   }
 
   precioDe(butaca: Butaca): number {
-    return calcularPrecioButaca(this.funcion()?.precio_base ?? 0, butaca);
+    const precioBase = obtenerPrecioBaseEntrada(this.funcion()?.precio_base ?? 0, this.pelicula());
+    return calcularPrecioButaca(precioBase, butaca);
+  }
+
+  esPreventa(): boolean {
+    return esPreventaVigente(this.pelicula());
   }
 
   esVip(butaca: Butaca): boolean {

@@ -5,6 +5,7 @@ import { Funcion, FuncionService } from '../../../core/services/funcion';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { Pelicula } from '../../../core/models/pelicula.interface';
 import { PeliculaService } from '../../../core/services/pelicula';
+import { esPreventaVigente, obtenerPrecioBaseEntrada } from '../../../core/utils/precio-entrada';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { TraducirFechaPipe } from '../../../shared/pipes/traducir-fecha.pipe';
 
@@ -67,6 +68,14 @@ export class SeleccionHorario implements OnInit {
 
   seleccionar(funcion: FuncionModel): void {
     this.funcionSeleccionada.set(funcion);
+  }
+
+  precioBase(funcion: FuncionModel): number {
+    return obtenerPrecioBaseEntrada(funcion.precio_base, this.pelicula());
+  }
+
+  esPreventa(): boolean {
+    return esPreventaVigente(this.pelicula());
   }
 
   continuar(): void {

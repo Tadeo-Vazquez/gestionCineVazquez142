@@ -39,7 +39,7 @@
 						<strong>{{ funcion.fecha_hora_inicio | traducirFecha: true }}</strong>
 						<span class="time">{{ funcion.fecha_hora_inicio | date: 'HH:mm':'-0300' }}</span>
 						<span>{{ funcion.formato }} | {{ funcion.audio }}</span>
-						<span>{{ funcion.precio_base | number: '1.0-2' }} $</span>
+						<span>{{ precioBase(funcion) | number: '1.0-2' }} $ @if (esPreventa()) { · Preventa }</span>
 						@if (funcion.sala_id !== null) {
 							<small>Sala {{ funcion.sala_id }}</small>
 						}

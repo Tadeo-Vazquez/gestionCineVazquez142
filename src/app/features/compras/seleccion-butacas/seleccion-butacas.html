@@ -47,6 +47,7 @@
 			<div class="selection-details">
 				<div>
 					<p class="summary-label">Detalles de tu compra</p>
+					@if (esPreventa()) { <p>Precio especial de preventa aplicado</p> }
 					<strong>{{ butacasSeleccionadas().length }} {{ butacasSeleccionadas().length === 1 ? 'butaca' : 'butacas' }}</strong>
 					<p>{{ butacasSeleccionadas().map((butaca) => butaca.fila + butaca.numero_asiento).join(', ') || 'Todavía no elegiste lugares' }}</p>
 				</div>
