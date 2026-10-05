@@ -53,6 +53,7 @@ export class PerfilService {
     puntosCanjeados: number,
     creditoUsado = 0,
   ): Promise<{ sumados: number; total: number }> {
+    // Relee el saldo al procesar la compra; el saldo mostrado antes en checkout puede haber cambiado.
     const { data: perfil, error: perfilError } = await this.supabase
       .from('perfiles')
       .select('puntos, saldo_credito')
@@ -62,6 +63,7 @@ export class PerfilService {
 
     const saldoActual = Number(perfil?.puntos ?? 0);
     const saldoCreditoActual = Number(perfil?.saldo_credito ?? 0);
+    // Las equivalencias fijas y los puntos usados como descuento llegan juntos en puntosCanjeados.
     const puntosAGastar = Math.max(0, Math.floor(puntosCanjeados));
     const creditoAGastar = Math.max(0, Math.round(creditoUsado * 100) / 100);
     if (puntosAGastar > saldoActual) {
@@ -72,6 +74,7 @@ export class PerfilService {
     }
 
     const puntosASumar = Math.floor(montoPagado);
+    // Se descuentan los puntos canjeados y se acreditan puntos solo sobre el importe efectivamente pagado.
     const puntosTotales = saldoActual - puntosAGastar + puntosASumar;
     const saldosActualizados = {
       puntos: puntosTotales,
@@ -87,6 +90,8 @@ export class PerfilService {
           apellido: metadata.apellido?.trim() || '',
           ...saldosActualizados,
         });
+    // Esta lectura-validación-actualización usa varias consultas; para soportar concurrencia estricta
+    // el débito y el registro de la compra deberían ejecutarse en una sola transacción/RPC.
     const { data: perfilActualizado, error } = await consultaPerfil
       .select('puntos, saldo_credito')
       .single();

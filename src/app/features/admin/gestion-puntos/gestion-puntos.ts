@@ -28,6 +28,7 @@ export class GestionPuntos implements OnInit {
   readonly confirmandoEliminacion = signal(false);
   readonly equivalenciaPendienteNombre = signal('');
   private equivalenciaPendiente: EquivalenciaPuntos | null = null;
+  // Equivalencias: tipo entrada vincula un formato; tipo combo vincula un producto Candy Bar.
   readonly puntosPorPeso = 1;
   formulario: EquivalenciaDraft = this.nuevaEquivalencia();
   constructor(
@@ -52,6 +53,7 @@ export class GestionPuntos implements OnInit {
     );
   }
   cambiarTipo(tipo: TipoEquivalencia): void {
+    // Mantiene la forma que exige la tabla: cada tipo tiene solo su referencia correspondiente.
     this.formulario = {
       ...this.formulario,
       tipo,
@@ -61,6 +63,7 @@ export class GestionPuntos implements OnInit {
   }
   guardar(): void {
     this.error.set('');
+    // Validación de interfaz previa a las restricciones equivalentes de la base de datos.
     if (this.formulario.tipo === 'combo' && this.formulario.combo_id === null) {
       this.error.set('Seleccioná un combo para esta equivalencia.');
       return;
@@ -79,6 +82,7 @@ export class GestionPuntos implements OnInit {
     );
   }
   toggle(item: EquivalenciaPuntos): void {
+    // Desactivar oculta temporalmente la equivalencia en los checkouts sin borrarla.
     this.puntos.actualizar(item.id, { activo: !item.activo }).then(
       () => this.cargar(),
       () => this.error.set('No se pudo actualizar la equivalencia.'),

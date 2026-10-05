@@ -201,6 +201,8 @@ hr {
   border-radius: 0.3rem;
   background: #071b35;
 }
+.redemptions-button { width: 100%; padding: .65rem .8rem; border: 1px solid #37cdfb; border-radius: .3rem; background: transparent; color: #b8eefa; font: inherit; font-weight: 800; cursor: pointer; }
+.redemptions-button:hover { background: rgba(55, 205, 251, .1); }
 .coupon-redemption {
   display: grid;
   gap: 0.55rem;
@@ -263,7 +265,7 @@ hr {
   accent-color: #37cdfb;
 }
 .points-redemption-line {
-  margin: -1rem 0 1rem !important;
+  margin: 0 !important;
 }
 .final-total {
   margin-top: 1rem;

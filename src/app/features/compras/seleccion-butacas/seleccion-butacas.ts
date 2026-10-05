@@ -74,10 +74,20 @@ export class SeleccionButacas implements OnInit, OnDestroy {
       this.butacas.set(butacas);
       this.bloqueos.set(bloqueos);
       this.pelicula.set(pelicula);
-      this.butacasVendidas.set(new Set(vendidas));
+      const vendidasSet = new Set(vendidas);
+      this.butacasVendidas.set(vendidasSet);
+      const idsVendidos = new Set(
+        butacas
+          .filter((butaca) => vendidasSet.has(`${butaca.fila}${butaca.numero_asiento}`))
+          .map((butaca) => butaca.id),
+      );
       this.seleccionadas.set(
         bloqueos
-          .filter((bloqueo) => this.butacaService.esMiBloqueo(bloqueo))
+          .filter((bloqueo) =>
+            this.butacaService.esMiBloqueo(bloqueo) &&
+            bloqueo.butaca_id !== null &&
+            !idsVendidos.has(bloqueo.butaca_id),
+          )
           .map((bloqueo) => bloqueo.butaca_id)
           .filter((id): id is number => id !== null),
       );

@@ -8,6 +8,7 @@ import { Cupon as CuponModel } from '../../../core/models/cupon.interface';
 import { Funcion as FuncionModel } from '../../../core/models/funcion.interface';
 import { Pelicula as PeliculaModel } from '../../../core/models/pelicula.interface';
 import { calcularPrecioButaca, esButacaVip, formatearNombreButaca } from '../../../core/utils/butaca';
+import { crearProductoComboCanje } from '../../../core/utils/canje-combo';
 import { calcularResumenCanjePuntos, limitarCreditoUsado, limitarPuntosCanjeados } from '../../../core/utils/canje-puntos';
 import { esPreventaVigente, obtenerPrecioBaseEntrada } from '../../../core/utils/precio-entrada';
 import { Auth } from '../../../core/services/auth';
@@ -19,14 +20,16 @@ import { Funcion } from '../../../core/services/funcion';
 import { OrdenService } from '../../../core/services/orden';
 import { PeliculaService } from '../../../core/services/pelicula';
 import { PerfilService } from '../../../core/services/perfil';
+import { EquivalenciaPuntos, PuntosConfig } from '../../../core/services/puntos-config';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
 import { autocompletarDatosComprador, DatosCompradorCheckout } from '../../../shared/checkout/datos-comprador/datos-comprador';
+import { CanjeSeleccionado, CanjesPuntosModal } from '../../../shared/checkout/canjes-puntos-modal/canjes-puntos-modal';
 
 // Pantalla final de la compra de entradas: junta función + butacas + candy bar,
 // aplica cupón, puntos y crédito, y al confirmar reserva las butacas y registra la venta.
 @Component({
-  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ConfirmModal, DatosCompradorCheckout],
+  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ConfirmModal, DatosCompradorCheckout, CanjesPuntosModal],
   selector: 'app-checkout',
   styleUrl: './checkout.css',
   templateUrl: './checkout.html',
@@ -53,6 +56,13 @@ export class Checkout implements OnInit {
   readonly userId = signal<string | null>(null);
   readonly puntosDisponibles = signal(0);
   readonly saldoCredito = signal(0);
+  // Opciones de canje activas recibidas de Supabase y selección actual del cliente.
+  readonly equivalenciasPuntos = signal<EquivalenciaPuntos[]>([]);
+  readonly mostrarModalCanjes = signal(false);
+  readonly cargandoCanjes = signal(false);
+  readonly canjeEntrada = signal<EquivalenciaPuntos | null>(null);
+  readonly canjeCombo = signal<EquivalenciaPuntos | null>(null);
+  // Canje flexible: el usuario elige cuántos puntos usar como descuento monetario.
   readonly canjearPuntos = signal(false);
   readonly puntosCanjeados = signal(0);
   readonly usarCredito = signal(false);
@@ -69,12 +79,28 @@ export class Checkout implements OnInit {
   readonly totalConCupon = computed(() => Math.max(0, this.total() - this.descuentoPorCupon()));
   // El cupón se aplica primero; puntos y crédito se calculan sobre lo que queda después del cupón.
   readonly resumenPuntos = computed(() => calcularResumenCanjePuntos(
-    this.puntosDisponibles(), this.totalConCupon(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
+    Math.max(0, this.puntosDisponibles() - this.puntosCanjeFijo()),
+    this.totalConCupon(), this.puntosCanjeados(), this.canjearPuntos(), Boolean(this.userId()),
     this.saldoCredito(), this.creditoSolicitado(), this.usarCredito(),
   ));
-  readonly totalEntradas = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
+  readonly totalEntradasSinCanje = computed(() => this.butacas().reduce((total, butaca) => total + this.precioDe(butaca), 0));
+  readonly descuentoCanjeEntrada = computed(() => this.canjeEntrada()
+    ? obtenerPrecioBaseEntrada(this.funcion()?.precio_base ?? 0, this.pelicula())
+    : 0);
+  // El canje fijo de entrada cubre una tarifa base; cualquier recargo de butaca VIP permanece en el total.
+  readonly totalEntradas = computed(() => Math.max(0, this.totalEntradasSinCanje() - this.descuentoCanjeEntrada()));
   readonly totalCandy = computed(() => this.productos().reduce((total, producto) => total + producto.precio * producto.cantidad, 0));
   readonly total = computed(() => this.totalEntradas() + this.totalCandy());
+  // Los puntos de entrada y combo son compromisos fijos; se reservan antes del canje flexible.
+  readonly puntosCanjeFijo = computed(() =>
+    (this.canjeEntrada()?.puntos_requeridos ?? 0) + (this.canjeCombo()?.puntos_requeridos ?? 0),
+  );
+  readonly puntosCanjeadosTotal = computed(() => this.puntosCanjeFijo() + this.puntosAplicados());
+  // El combo canjeado se agrega al pedido como producto de precio cero.
+  readonly productosParaCompra = computed<ProductoCompra[]>(() => [
+    ...this.productos(),
+    ...(this.productoComboCanje() ? [this.productoComboCanje()!] : []),
+  ]);
   // Estos computed solo "desenvuelven" el resumen de puntos/crédito para usarlos directo en el HTML.
   readonly puntosMaximos = computed(() => this.resumenPuntos().puntosMaximos);
   readonly puntosAplicados = computed(() => this.resumenPuntos().puntosAplicados);
@@ -95,11 +121,11 @@ export class Checkout implements OnInit {
   private readonly ordenService = inject(OrdenService);
   private readonly auth = inject(Auth);
   private readonly perfilService = inject(PerfilService);
+  private readonly puntosConfig = inject(PuntosConfig);
 
   async ngOnInit(): Promise<void> {
     // Checkout reconstruye el contexto usando los parámetros de navegación:
     // película, función y los ids de las butacas bloqueadas previamente.
-    void this.candyBar.cargarCatalogo();
     this.peliculaId.set(this.route.snapshot.paramMap.get('id') ?? '');
     const funcionId = this.route.snapshot.queryParamMap.get('funcionId') ?? '';
     const ids = (this.route.snapshot.queryParamMap.get('butacas') ?? '').split(',').filter(Boolean).map(Number);
@@ -110,6 +136,8 @@ export class Checkout implements OnInit {
     }
 
     try {
+      await this.candyBar.cargarCatalogo();
+      if (this.candyBar.error()) throw new Error(this.candyBar.error());
       const funcion = await this.funcionService.obtenerPorId(funcionId);
       if (funcion.sala_id === null) throw new Error('La función no tiene sala.');
       const [butacas, pelicula] = await Promise.all([
@@ -126,12 +154,14 @@ export class Checkout implements OnInit {
       const usuario = this.auth.currentUser() ?? (userId ? await this.auth.getUser() : null);
       if (usuario) this.comprador.update((actual) => autocompletarDatosComprador(actual, usuario));
       if (userId) {
-        const [puntos, credito] = await Promise.all([
+        const [puntos, credito, equivalencias] = await Promise.all([
           this.perfilService.obtenerPuntos(userId),
           this.perfilService.obtenerSaldoCredito(userId),
+          this.puntosConfig.listarActivas(),
         ]);
         this.puntosDisponibles.set(puntos);
         this.saldoCredito.set(credito);
+        this.equivalenciasPuntos.set(equivalencias);
       }
       // La orden pendiente se crea antes del pago para disponer de un id y QR
       // estables durante todo el proceso de confirmación.
@@ -169,6 +199,100 @@ export class Checkout implements OnInit {
 
   actualizarPuntosCanjeados(puntos: number): void {
     this.puntosCanjeados.set(limitarPuntosCanjeados(puntos, this.puntosMaximos()));
+  }
+
+  async abrirCanjes(): Promise<void> {
+    const userId = this.userId();
+    if (!userId) {
+      this.error.set('Iniciá sesión para consultar los canjes disponibles.');
+      return;
+    }
+
+    this.error.set('');
+    this.cargandoCanjes.set(true);
+    try {
+      // Actualiza catálogo de canjes y saldo al abrir el modal para no mostrar datos antiguos.
+      const [equivalencias, puntos] = await Promise.all([
+        this.puntosConfig.listarActivas(),
+        this.perfilService.obtenerPuntos(userId),
+      ]);
+      this.equivalenciasPuntos.set(equivalencias);
+      this.puntosDisponibles.set(puntos);
+      this.mostrarModalCanjes.set(true);
+    } catch (error) {
+      this.error.set(error instanceof Error
+        ? `No se pudieron actualizar los canjes disponibles: ${error.message}`
+        : 'No se pudieron actualizar los canjes disponibles.');
+    } finally {
+      this.cargandoCanjes.set(false);
+    }
+  }
+
+  cerrarCanjes(): void { this.mostrarModalCanjes.set(false); }
+
+  aplicarCanje(canje: CanjeSeleccionado): void {
+    if (canje.tipo === 'entrada') this.canjeEntrada.set(canje.equivalencia);
+    else this.canjeCombo.set(canje.equivalencia);
+    this.mostrarModalCanjes.set(false);
+  }
+
+  quitarCanje(tipo: CanjeSeleccionado['tipo']): void {
+    if (tipo === 'entrada') this.canjeEntrada.set(null);
+    else this.canjeCombo.set(null);
+  }
+
+  puntosDisponiblesParaCanje(tipo: CanjeSeleccionado['tipo']): number {
+    // Al evaluar una categoría, reserva los puntos del canje ya elegido en la otra.
+    const puntosDeOtroCanje = tipo === 'entrada'
+      ? this.canjeCombo()?.puntos_requeridos ?? 0
+      : this.canjeEntrada()?.puntos_requeridos ?? 0;
+    return Math.max(0, this.puntosDisponibles() - puntosDeOtroCanje);
+  }
+
+  private productoComboCanje(): ProductoCompra | null {
+    const equivalencia = this.canjeCombo();
+    if (!equivalencia) return null;
+    const combo = this.catalogoCombos().find((item) => item.id === equivalencia.combo_id);
+    if (!combo) return null;
+    return crearProductoComboCanje(combo, equivalencia);
+  }
+
+  private async validarCanjesPuntos(): Promise<void> {
+    const seleccionados = [this.canjeEntrada(), this.canjeCombo()].filter(
+      (canje): canje is EquivalenciaPuntos => canje !== null,
+    );
+    if (!seleccionados.length) return;
+
+    // No confiar solo en la lista cargada al abrir el modal: vuelve a comprobar
+    // que cada equivalencia siga activa y conserve sus condiciones antes de cobrar.
+    const activos = await this.puntosConfig.listarActivas();
+    for (const seleccionado of seleccionados) {
+      const vigente = activos.find((equivalencia) => equivalencia.id === seleccionado.id);
+      if (
+        !vigente ||
+        vigente.tipo !== seleccionado.tipo ||
+        vigente.puntos_requeridos !== seleccionado.puntos_requeridos ||
+        vigente.combo_id !== seleccionado.combo_id ||
+        vigente.formato_entrada !== seleccionado.formato_entrada
+      ) {
+        throw new Error('Uno de los canjes cambió o dejó de estar disponible. Revisá los canjes antes de confirmar.');
+      }
+    }
+    const userId = this.userId();
+    if (!userId) throw new Error('Iniciá sesión para canjear puntos.');
+    const saldoActual = await this.perfilService.obtenerPuntos(userId);
+    // El saldo pudo cambiar desde que se abrió el checkout; incluye canjes fijos y flexibles.
+    if (this.puntosCanjeFijo() + this.puntosAplicados() > saldoActual) {
+      throw new Error('No tenés puntos suficientes para todos los canjes seleccionados.');
+    }
+    if (this.canjeEntrada() && (
+      this.canjeEntrada()?.formato_entrada !== this.funcion()?.formato || !this.butacas().length
+    )) {
+      throw new Error('El canje de entrada no corresponde al formato de esta función o no hay butacas seleccionadas.');
+    }
+    if (this.canjeCombo() && !this.productoComboCanje()) {
+      throw new Error('El combo seleccionado ya no está disponible.');
+    }
   }
 
   alternarUsoCredito(): void {
@@ -255,8 +379,8 @@ export class Checkout implements OnInit {
   }
 
   // Paso final de la compra: confirma butacas -> confirma la orden -> registra la
-  // venta -> registra el canje del cupón (si hubo) -> acredita/descuenta puntos y crédito.
-  // El orden importa: si algo falla a mitad de camino, no queda una venta a medias sin registrar.
+  // venta -> registra el cupón (si hubo) -> acredita/descuenta puntos y crédito.
+  // Estas llamadas son secuenciales, pero no forman una única transacción de base de datos.
   private async procesarCompra(): Promise<void> {
     if (!this.validarCompra()) return;
     const funcion = this.funcion()!;
@@ -264,17 +388,18 @@ export class Checkout implements OnInit {
     this.confirmando.set(true);
     this.error.set('');
     try {
+      await this.validarCanjesPuntos();
       const cupon = this.cuponAplicado();
       const usuarioId = this.userId();
       if (cupon && usuarioId) await this.validarCupon(cupon, usuarioId);
-      const puntosCanjeados = this.puntosAplicados();
+      const puntosCanjeados = this.puntosCanjeadosTotal();
       const creditoUsado = this.creditosAplicados();
       const montoFinal = this.totalFinal();
       // El orden es importante: primero se validan los bloqueos en la RPC,
       // luego se confirma la orden y finalmente se registra la venta completa.
       await this.butacaService.confirmarCompra(funcion.id, this.butacas().map((butaca) => butaca.id));
       await this.ordenService.confirmar(this.ordenId(), montoFinal);
-      const productos = this.productos().filter((producto) => producto.cantidad > 0);
+      const productos = this.productosParaCompra().filter((producto) => producto.cantidad > 0);
       await this.ordenService.registrarVenta({
         ordenId: this.ordenId(),
         userId: this.userId(),

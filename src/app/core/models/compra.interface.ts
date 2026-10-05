@@ -6,6 +6,9 @@ export interface ProductoCompra extends Producto {
 	cantidad: number;
 	tipoCandy?: TipoItemCandy;
 	referenciaCandy?: number;
+	// Metadatos presentes en productos agregados mediante un canje fijo de puntos.
+	puntosCanje?: number;
+	equivalenciaPuntosId?: string;
 }
 
 export interface DatosComprador {
@@ -27,6 +30,7 @@ export interface Compra {
 	comprador: DatosComprador;
 	metodoPago: 'tarjeta' | 'transferencia';
 	total: number;
+	// Total de puntos gastados, incluyendo equivalencias fijas y puntos usados como descuento.
 	puntosCanjeados?: number;
 	creditosUsados?: number;
 	puntosSumados?: number;

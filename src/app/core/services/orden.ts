@@ -70,8 +70,8 @@ export class OrdenService {
 		return data as unknown as VentaParaValidar;
 	}
 
-	// Marca la entrada como usada solo si todavía no lo estaba, para que escanear
-	// el mismo QR dos veces no la valide dos veces.
+	// Marca la venta como usada solo si todavía no lo estaba. Esto evita validar
+	// dos veces una entrada o entregar dos veces un pedido independiente de Candy Bar.
 	async marcarVentaUsada(ordenId: string): Promise<boolean> {
 		const { data, error } = await this.supabase
 			.from('ventas')

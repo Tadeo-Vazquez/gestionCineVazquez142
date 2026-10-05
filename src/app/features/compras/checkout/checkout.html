@@ -5,6 +5,20 @@
   [message]="'Esta película contiene una restricción de edad de ' + restriccionEdad() + ', en caso de ser menor debe venir acompañado. ¿Deseás continuar?'"
   (confirmed)="confirmarConAvisoEdad()"
   (cancelled)="mostrarAvisoEdad.set(false)" />
+<app-canjes-puntos-modal
+  [visible]="mostrarModalCanjes()"
+  [equivalencias]="equivalenciasPuntos()"
+  [combos]="catalogoCombos()"
+  [puntosTotales]="puntosDisponibles()"
+  [puntosDisponiblesEntrada]="puntosDisponiblesParaCanje('entrada')"
+  [puntosDisponiblesCombo]="puntosDisponiblesParaCanje('combo')"
+  [formatoEntrada]="funcion()?.formato ?? null"
+  [cantidadEntradas]="butacas().length"
+  [entradaAplicadaId]="canjeEntrada()?.id ?? null"
+  [comboAplicadoId]="canjeCombo()?.id ?? null"
+  (cerrar)="cerrarCanjes()"
+  (seleccionarCanje)="aplicarCanje($event)"
+  (quitarCanje)="quitarCanje($event)" />
 @if (error() && !funcion()) {
   <p class="status status-error">{{ error() }}</p>
 } @else if (funcion(); as funcionActual) {
@@ -77,29 +91,34 @@
           <p class="status">Precio especial de preventa aplicado</p>
         }
         <div class="products">
-          @if (productos().length) {
-            @for (producto of productos(); track producto.id) {
+          @if (productosParaCompra().length) {
+            @for (producto of productosParaCompra(); track producto.id) {
               <div class="product-row">
                 <div>
                   <strong>{{ producto.nombre }}</strong
-                  ><small>{{ producto.descripcion }}</small>
+                  ><small>{{ producto.puntosCanje ? 'Canjeado por ' + producto.puntosCanje + ' puntos' : producto.descripcion }}</small>
                 </div>
-                <span>{{ producto.precio | number: '1.0-2' }} $</span
-                ><input
-                  type="number"
-                  min="0"
-                  max="10"
-                  [value]="producto.cantidad"
-                  (input)="actualizarCantidad(producto, +$any($event.target).value)"
-                  aria-label="Cantidad de {{ producto.nombre }}"
-                /><button
-                  type="button"
-                  class="remove-product"
-                  (click)="quitarProducto(producto.id)"
-                  [attr.aria-label]="'Quitar ' + producto.nombre"
-                >
-                  ×
-                </button>
+                <span>{{ producto.puntosCanje ? 'Canje' : (producto.precio | number: '1.0-2') + ' $' }}</span>
+                @if (producto.puntosCanje) {
+                  <span></span>
+                  <button type="button" class="remove-product" (click)="quitarCanje('combo')" aria-label="Quitar canje del combo">×</button>
+                } @else {
+                  <input
+                    type="number"
+                    min="0"
+                    max="10"
+                    [value]="producto.cantidad"
+                    (input)="actualizarCantidad(producto, +$any($event.target).value)"
+                    aria-label="Cantidad de {{ producto.nombre }}"
+                  /><button
+                    type="button"
+                    class="remove-product"
+                    (click)="quitarProducto(producto.id)"
+                    [attr.aria-label]="'Quitar ' + producto.nombre"
+                  >
+                    ×
+                  </button>
+                }
               </div>
             }
           } @else {
@@ -107,6 +126,26 @@
           }
         </div>
         @if (userId()) {
+          <div class="points-redemption">
+            <button type="button" class="redemptions-button" [disabled]="cargandoCanjes()" (click)="abrirCanjes()">
+              {{ cargandoCanjes() ? 'Actualizando canjes...' : 'Ver canjes disponibles' }}
+            </button>
+            @if (canjeEntrada()) {
+              <p class="points-redemption-line">
+                <span>{{ canjeEntrada()?.nombre }} · {{ canjeEntrada()?.puntos_requeridos }} puntos</span>
+                <strong>−{{ descuentoCanjeEntrada() | number: '1.0-2' }} $</strong>
+              </p>
+            }
+            @if (canjeCombo()) {
+              <p class="points-redemption-line">
+                <span>{{ canjeCombo()?.nombre }} · {{ canjeCombo()?.puntos_requeridos }} puntos</span>
+                <strong>Combo agregado</strong>
+              </p>
+            }
+            @if (puntosCanjeFijo()) {
+              <small>{{ puntosCanjeFijo() }} puntos reservados para canjes</small>
+            }
+          </div>
           <div class="coupon-redemption">
             <label for="coupon-code">Canjear cupón</label>
             <div class="coupon-entry">

@@ -1,10 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PeliculaVista } from '../../../core/models/perfil.interface';
 import { PerfilService } from '../../../core/services/perfil';
 import { ConfirmDialog } from '../../../shared/modals/confirm-dialog/confirm-dialog';
 import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal';
+import { calcularTotalPaginas, crearNumerosPagina, limitarPagina, obtenerElementosPagina } from '../../../shared/utils/paginacion';
 import { DatosResena, ResenaModal } from './resena-modal/resena-modal';
 
 @Component({
@@ -15,6 +16,16 @@ import { DatosResena, ResenaModal } from './resena-modal/resena-modal';
 })
 export class MisPeliculas implements OnInit {
   readonly perfil = inject(PerfilService);
+  readonly pagina = signal(1);
+  readonly elementosPorPagina = 9;
+  readonly totalPaginas = computed(() => calcularTotalPaginas(this.perfil.peliculasVistas().length, this.elementosPorPagina));
+  readonly paginaActual = computed(() => limitarPagina(this.pagina(), this.totalPaginas()));
+  readonly paginas = computed(() => crearNumerosPagina(this.totalPaginas()));
+  readonly peliculasVisibles = computed(() => obtenerElementosPagina(
+    this.perfil.peliculasVistas(),
+    this.paginaActual(),
+    this.elementosPorPagina,
+  ));
   readonly peliculaParaCalificar = signal<PeliculaVista | null>(null);
   readonly guardandoResena = signal(false);
   readonly errorResena = signal('');
@@ -23,6 +34,8 @@ export class MisPeliculas implements OnInit {
   readonly errorDevolucion = signal('');
 
   ngOnInit(): void { void this.perfil.cargar(); }
+
+  irA(pagina: number): void { this.pagina.set(limitarPagina(pagina, this.totalPaginas())); }
 
   puedeCalificar(vista: PeliculaVista): boolean {
     if (!vista.fechaFuncion || vista.reembolsada) return false;

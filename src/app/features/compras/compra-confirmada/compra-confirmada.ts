@@ -29,18 +29,13 @@ export class CompraConfirmada implements OnInit {
       return;
     }
     this.compra.set(compra);
-    this.qrDataUrl.set(await QRCode.toDataURL(this.contenidoQr(compra), { width: 240, margin: 2, errorCorrectionLevel: 'M' }));
+    this.qrDataUrl.set(await QRCode.toDataURL(this.contenidoQr(compra), { width: 600, margin: 4, errorCorrectionLevel: 'L' }));
   }
 
   private contenidoQr(compra: CompraModel): string {
     return [
       `ORDEN: ${compra.id}`,
       `TOKEN: ${compra.qr}`,
-      `COMPRA: ${compra.peliculaTitulo}`,
-      ...(compra.funcion ? [`FUNCION: ${new Date(compra.funcion.fecha_hora_inicio).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}`] : ['MODALIDAD: Candy Bar independiente']),
-      ...(compra.butacas.length ? [`BUTACAS: ${this.butacasFormateadas(compra).join(', ')}`] : []),
-      `PRODUCTOS: ${compra.productos.map((producto) => `${producto.cantidad} x ${producto.nombre}`).join(', ')}`,
-      `TOTAL: ${compra.total} $`,
     ].join('\n');
   }
 
@@ -84,7 +79,7 @@ export class CompraConfirmada implements OnInit {
     pdf.text(`${(compra.creditosUsados ?? 0).toFixed(2)} créditos usados`, 20, y += 8);
     pdf.setFontSize(14);
     pdf.text(`Total: ${compra.total} $`, 20, y += 14);
-    if (this.qrDataUrl()) pdf.addImage(this.qrDataUrl(), 'PNG', 130, 55, 55, 55);
+    if (this.qrDataUrl()) pdf.addImage(this.qrDataUrl(), 'PNG', 125, 55, 60, 60);
     pdf.save(`entrada-${compra.id.slice(0, 8)}.pdf`);
   }
 }

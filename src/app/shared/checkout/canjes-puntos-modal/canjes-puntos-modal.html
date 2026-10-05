@@ -1,0 +1,62 @@
+@if (visible()) {
+	<div class="redemption-backdrop" role="presentation" (click)="cerrar.emit()">
+		<section class="redemption-dialog" role="dialog" aria-modal="true" aria-labelledby="redemption-title" (click)="$event.stopPropagation()">
+			<header class="redemption-header">
+				<div>
+					<p class="eyebrow">Canjes disponibles</p>
+					<h2 id="redemption-title">Canjeá tus puntos</h2>
+					<p>Tenés {{ puntosTotales() }} puntos disponibles.</p>
+				</div>
+				<button type="button" class="close-button" aria-label="Cerrar canjes" (click)="cerrar.emit()">×</button>
+			</header>
+			@if (mostrarEntradas()) {
+				<section class="redemption-section" aria-labelledby="ticket-redemptions-title">
+					<h3 id="ticket-redemptions-title">Entradas</h3>
+					@if (!cantidadEntradas()) {
+						<p>Seleccioná al menos una butaca para habilitar los canjes de entradas.</p>
+					} @else if (!equivalenciasEntrada().length) {
+						<p>No hay canjes de entradas activos.</p>
+					} @else {
+						@for (canje of equivalenciasEntrada(); track canje.id) {
+							<article class="redemption-option">
+								<div><strong>{{ canje.nombre }}</strong><small>Entrada {{ canje.formato_entrada }} · {{ canje.puntos_requeridos }} puntos</small></div>
+								@if (seleccionado(canje)) {
+									<button type="button" class="remove-button" (click)="quitarCanje.emit('entrada')">Quitar</button>
+								} @else {
+									<button type="button" [disabled]="!puedeCanjear(canje)" (click)="seleccionarCanje.emit({ tipo: 'entrada', equivalencia: canje })">Canjear</button>
+								}
+							</article>
+							@if (!puedeCanjear(canje) && !seleccionado(canje)) {
+								<small class="option-note">
+									@if (canje.formato_entrada !== formatoEntrada()) { Requiere una función {{ canje.formato_entrada }}. }
+									@else if (canje.puntos_requeridos > puntosDisponiblesEntrada()) { No tenés puntos suficientes. }
+								</small>
+							}
+						}
+					}
+				</section>
+			}
+			@if (mostrarCombos()) {
+				<section class="redemption-section" aria-labelledby="combo-redemptions-title">
+					<h3 id="combo-redemptions-title">Combos Candy Bar</h3>
+					@if (!equivalenciasCombo().length) {
+						<p>No hay canjes de combos activos.</p>
+					} @else {
+						@for (canje of equivalenciasCombo(); track canje.id) {
+							<article class="redemption-option">
+								<div><strong>{{ comboDe(canje)?.nombre || canje.nombre }}</strong><small>{{ canje.puntos_requeridos }} puntos</small></div>
+								@if (seleccionado(canje)) {
+									<button type="button" class="remove-button" (click)="quitarCanje.emit('combo')">Quitar</button>
+								} @else {
+									<button type="button" [disabled]="!puedeCanjear(canje)" (click)="seleccionarCanje.emit({ tipo: 'combo', equivalencia: canje })">Canjear</button>
+								}
+							</article>
+							@if (!comboDe(canje)) { <small class="option-note">Este combo ya no está disponible.</small> }
+							@else if (canje.puntos_requeridos > puntosDisponiblesCombo() && !seleccionado(canje)) { <small class="option-note">No tenés puntos suficientes.</small> }
+						}
+					}
+				</section>
+			}
+		</section>
+	</div>
+}

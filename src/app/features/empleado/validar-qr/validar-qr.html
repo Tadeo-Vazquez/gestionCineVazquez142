@@ -1,7 +1,7 @@
 <header class="employee-heading">
 	<p class="eyebrow">CineVerse · Personal</p>
-	<h1>Validar entradas</h1>
-	<p class="description">Comprobá el ticket antes de permitir el ingreso.</p>
+	<h1>Validar entradas y pedidos</h1>
+	<p class="description">Comprobá el ticket o confirmá la entrega del pedido de Candy Bar.</p>
 </header>
 
 <main class="validator-page">
@@ -17,21 +17,23 @@
 			<div class="ticket-heading">
 				<div>
 					<p class="eyebrow">Orden {{ ticket.orden_id }}</p>
-					<h2 id="ticket-title">{{ ticket.peliculas?.titulo || 'Entrada' }}</h2>
+					<h2 id="ticket-title">{{ esPedidoCandy(ticket) ? 'Pedido de Candy Bar' : (ticket.peliculas?.titulo || 'Entrada') }}</h2>
 				</div>
-				<span class="status-badge">Pendiente de ingreso</span>
+				<span class="status-badge">{{ esPedidoCandy(ticket) ? 'Pendiente de entrega' : 'Pendiente de ingreso' }}</span>
 			</div>
 			<div class="ticket-grid">
-				<div><span>Función</span><strong>{{ ticket.funciones?.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'-0300' }}</strong></div>
-				<div><span>Formato y audio</span><strong>{{ ticket.funciones?.formato }} · {{ ticket.funciones?.audio }}</strong></div>
-				<div><span>Entradas</span><strong>{{ ticket.entradas_vendidas }}</strong></div>
-				<div><span>Butacas</span><strong>{{ ticket.butacas?.join(', ') || 'Sin butacas' }}</strong></div>
+				@if (!esPedidoCandy(ticket)) {
+					<div><span>Función</span><strong>{{ ticket.funciones?.fecha_hora_inicio | date: 'dd/MM/yyyy HH:mm':'-0300' }}</strong></div>
+					<div><span>Formato y audio</span><strong>{{ ticket.funciones?.formato }} · {{ ticket.funciones?.audio }}</strong></div>
+					<div><span>Entradas</span><strong>{{ ticket.entradas_vendidas }}</strong></div>
+					<div><span>Butacas</span><strong>{{ ticket.butacas?.join(', ') || 'Sin butacas' }}</strong></div>
+				}
 				<div><span>Comprador</span><strong>{{ ticket.comprador.nombre }} {{ ticket.comprador.apellido }}</strong></div>
 				<div><span>Total pagado</span><strong>{{ ticket.monto_total | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong></div>
 			</div>
 			@if (ticket.productos.length) {
 				<div class="products-list">
-					<h3>Productos</h3>
+					<h3>{{ esPedidoCandy(ticket) ? 'Productos del pedido' : 'Productos Candy Bar' }}</h3>
 					@for (producto of ticket.productos; track $index) {
 						<p>{{ producto.cantidad }} × {{ producto.nombre }}</p>
 					}
@@ -39,8 +41,8 @@
 			}
 			<div class="ticket-actions">
 				<button type="button" class="secondary-button" (click)="volverAlLector()">Volver al lector</button>
-				<button type="button" class="confirm-button" [disabled]="confirmando()" (click)="confirmarEntrada()">
-					{{ confirmando() ? 'Confirmando...' : 'Confirmar entrada' }}
+				<button type="button" class="confirm-button" [disabled]="confirmando()" (click)="confirmarUso()">
+					{{ confirmando() ? 'Confirmando...' : (esPedidoCandy(ticket) ? 'Confirmar entrega' : 'Confirmar entrada') }}
 				</button>
 			</div>
 		</section>
