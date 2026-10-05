@@ -71,6 +71,11 @@ export class CandyCheckout implements OnInit {
 	private readonly puntosConfig = inject(PuntosConfig);
 	private readonly router = inject(Router);
 
+	/**
+	 * Prepara el checkout al entrar a la pantalla:
+	 * carga el catálogo, identifica al usuario y completa sus datos si inició sesión.
+	 * Para usuarios registrados también consulta en paralelo puntos, crédito y canjes activos.
+	 */
 	async ngOnInit(): Promise<void> {
 		try {
 			await this.candyBar.cargarCatalogo();
@@ -94,24 +99,36 @@ export class CandyCheckout implements OnInit {
 		}
 	}
 
+	/** Actualiza la cantidad de un producto del carrito mediante el servicio de Candy Bar. */
 	actualizarCantidad(producto: ProductoCompra, cantidad: number): void {
 		this.candyBar.actualizarCantidad(producto.id, cantidad);
 	}
 
+	/** Quita del carrito el producto identificado por su ID. */
 	quitarProducto(id: string): void {
 		this.candyBar.quitar(id);
 	}
 
+	/**
+	 * Activa o desactiva el canje flexible de puntos por descuento.
+	 * Al desactivarlo, restablece a cero la cantidad seleccionada para evitar aplicar puntos.
+	 */
 	alternarCanjePuntos(): void {
 		const activo = !this.canjearPuntos();
 		this.canjearPuntos.set(activo);
 		if (!activo) this.puntosCanjeados.set(0);
 	}
 
+	/** Actualiza los puntos flexibles seleccionados, limitándolos al máximo permitido. */
 	actualizarPuntosCanjeados(puntos: number): void {
 		this.puntosCanjeados.set(limitarPuntosCanjeados(puntos, this.puntosMaximos()));
 	}
 
+	/**
+	 * Abre el selector de canjes para un usuario registrado.
+	 * Antes de mostrarlo, vuelve a consultar las equivalencias activas y el saldo de puntos;
+	 * si alguna consulta falla, informa el error y mantiene cerrado el modal.
+	 */
 	async abrirCanjes(): Promise<void> {
 		const userId = this.userId();
 		if (!userId) {
@@ -139,18 +156,25 @@ export class CandyCheckout implements OnInit {
 		}
 	}
 
+	/** Oculta el modal de selección de canjes. */
 	cerrarCanjes(): void { this.mostrarModalCanjes.set(false); }
 
+	/** Guarda el combo elegido y cierra el modal; ignora los canjes que no sean de tipo combo. */
 	aplicarCanje(canje: CanjeSeleccionado): void {
 		if (canje.tipo !== 'combo') return;
 		this.canjeCombo.set(canje.equivalencia);
 		this.mostrarModalCanjes.set(false);
 	}
 
+	/** Quita el combo canjeado cuando el tipo recibido corresponde a un combo. */
 	quitarCanje(tipo: CanjeSeleccionado['tipo']): void {
 		if (tipo === 'combo') this.canjeCombo.set(null);
 	}
 
+	/**
+	 * Busca el combo asociado al canje seleccionado y lo convierte a producto de compra.
+	 * Devuelve null si no hay canje o si el combo ya no está en el catálogo.
+	 */
 	private productoComboCanje(): ProductoCompra | null {
 		const equivalencia = this.canjeCombo();
 		if (!equivalencia) return null;
@@ -158,6 +182,11 @@ export class CandyCheckout implements OnInit {
 		return combo ? crearProductoComboCanje(combo, equivalencia) : null;
 	}
 
+	/**
+	 * Revalida el canje de combo justo antes de confirmar la compra:
+	 * comprueba que el usuario siga autenticado, que la equivalencia continúe activa,
+	 * que sus condiciones no hayan cambiado, que alcance el saldo y que exista el combo.
+	 */
 	private async validarCanjeCombo(): Promise<void> {
 		const canje = this.canjeCombo();
 		if (!canje) return;
@@ -183,18 +212,29 @@ export class CandyCheckout implements OnInit {
 		if (!this.productoComboCanje()) throw new Error('El combo seleccionado ya no está disponible.');
 	}
 
+	/**
+	 * Activa o desactiva el uso de crédito como descuento.
+	 * Si se desactiva, borra el monto solicitado para que no se aplique en el total.
+	 */
 	alternarUsoCredito(): void {
 		const activo = !this.usarCredito();
 		this.usarCredito.set(activo);
 		if (!activo) this.creditoSolicitado.set(0);
 	}
 
+	/** Actualiza el crédito que se desea usar, limitado al máximo disponible para esta compra. */
 	actualizarCreditoUsado(monto: number): void {
 		this.creditoSolicitado.set(limitarCreditoUsado(monto, this.creditosMaximos()));
 	}
 
+	/**
+	 * Valida los datos y confirma la compra independiente de Candy Bar.
+	 * Revalida los canjes, registra la orden para usuarios identificados, procesa puntos y
+	 * crédito, guarda el comprobante local, limpia el carrito y navega a la confirmación.
+	 */
 	async confirmar(): Promise<void> {
 		const comprador = this.comprador();
+		// Evita procesar una compra vacía o sin los datos requeridos del comprador.
 		if (!this.productosParaCompra().length) {
 			this.error.set('Agregá al menos un producto para continuar.');
 			return;
@@ -208,12 +248,14 @@ export class CandyCheckout implements OnInit {
 		this.error.set('');
 		try {
 			await this.validarCanjeCombo();
+			// Obtiene el usuario actual y fija los importes calculados para esta confirmación.
 			const userId = this.userId() ?? (await this.auth.getUser())?.id ?? null;
 			const puntosCanjeados = this.puntosCanjeadosTotal();
 			const creditoUsado = this.creditosAplicados();
 			const montoFinal = this.totalFinal();
 			let orden: { id: string; codigo_qr_token: string } | undefined;
 			if (userId) {
+				// Registra la venta en el servicio para asociarla al usuario y generar sus datos QR.
 				orden = await this.ordenService.registrarVentaCandy(
 					userId,
 					this.productosParaCompra(),
@@ -222,19 +264,23 @@ export class CandyCheckout implements OnInit {
 					montoFinal,
 				);
 			}
+			// Procesa puntos y crédito solo para compras asociadas a una cuenta.
 			const puntos = userId
 				? await this.perfilService.procesarPuntosCompra(userId, montoFinal, puntosCanjeados, creditoUsado)
 				: null;
+			// Crea el comprobante y agrega la referencia QR cuando se registró una orden.
 			const compra = this.compraService.guardarCompraCandy(this.productosParaCompra(), comprador, this.metodoPago(), orden && {
 				id: orden.id,
 				qr: orden.codigo_qr_token,
 			});
+			// Completa los totales y movimientos de puntos antes de persistir la compra.
 			compra.total = montoFinal;
 			compra.puntosCanjeados = puntosCanjeados || undefined;
 			compra.creditosUsados = creditoUsado || undefined;
 			compra.puntosSumados = puntos?.sumados;
 			compra.puntosTotales = puntos?.total;
 			this.compraService.guardar(compra);
+			// La compra ya está registrada: vacía el carrito y muestra la pantalla final.
 			this.candyBar.limpiarCarrito();
 			await this.router.navigate(['/candy-bar/confirmada']);
 		} catch (error) {

@@ -28,6 +28,7 @@ export class PuntosConfig {
 	readonly puntosPorPeso = 1;
 
 	// Incluye equivalencias activas e inactivas; se usa para administrar la configuración.
+	/** Lista las equivalencias de canje, ordenadas por costo en puntos. */
 	async listar(): Promise<EquivalenciaPuntos[]> {
 		const { data, error } = await this.supabase
 			.from('equivalencias_puntos')
@@ -40,6 +41,7 @@ export class PuntosConfig {
 
 	// El checkout solo debe ofrecer canjes activos. El tipo y el formato se filtran
 	// después en el modal según el contenido del carrito y la función elegida.
+	/** Lista únicamente las equivalencias activas que pueden ofrecerse al usuario. */
 	async listarActivas(): Promise<EquivalenciaPuntos[]> {
 		const { data, error } = await this.supabase
 			.from('equivalencias_puntos')
@@ -52,6 +54,7 @@ export class PuntosConfig {
 	}
 
 	// Operaciones de mantenimiento de equivalencias desde la administración.
+	/** Crea una equivalencia de puntos y devuelve el registro generado. */
 	async crear(datos: EquivalenciaDraft): Promise<EquivalenciaPuntos> {
 		const { data, error } = await this.supabase
 			.from('equivalencias_puntos')
@@ -63,6 +66,7 @@ export class PuntosConfig {
 		return data as EquivalenciaPuntos;
 	}
 
+	/** Actualiza una equivalencia existente con los campos recibidos. */
 	async actualizar(id: string, datos: Partial<EquivalenciaDraft>): Promise<EquivalenciaPuntos> {
 		const { data, error } = await this.supabase
 			.from('equivalencias_puntos')
@@ -75,6 +79,7 @@ export class PuntosConfig {
 		return data as EquivalenciaPuntos;
 	}
 
+	/** Elimina la equivalencia identificada. */
 	async eliminar(id: string): Promise<void> {
 		const { error } = await this.supabase.from('equivalencias_puntos').delete().eq('id', id);
 		if (error) throw new Error(error.message);

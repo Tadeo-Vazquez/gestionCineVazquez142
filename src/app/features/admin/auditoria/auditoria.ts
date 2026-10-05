@@ -31,14 +31,19 @@ export class Auditoria implements OnInit {
   usuario = '';
   accion = '';
   constructor(private readonly auditoria: AuditoriaService) {}
+  /** Carga los registros de actividad al entrar al visor. */
   ngOnInit(): void { this.buscar(); }
+  /** Convierte los filtros de fecha y consulta el log con los criterios ingresados. */
   buscar(): void {
     this.fechaDesde = convertirFecha(this.fechaDesdeInput) ?? '';
     this.fechaHasta = convertirFecha(this.fechaHastaInput) ?? '';
     this.cargando.set(true);
     this.auditoria.listar({ desde: this.fechaDesde || undefined, hasta: this.fechaHasta ? `${this.fechaHasta}T23:59:59` : undefined, usuario: this.usuario || undefined, accion: this.accion || undefined }).then((datos) => { this.registros.set(datos); this.pagina.set(1); }, () => this.error.set('No se pudo cargar el log de actividad.')).finally(() => this.cargando.set(false));
   }
+  /** Cambia la página de registros dentro de los límites disponibles. */
   irA(pagina: number): void { this.pagina.set(limitarPagina(pagina, this.totalPaginas())); }
+  /** Da formato a la fecha que se ingresa como límite inicial o final del filtro. */
   formatearFecha(campo: 'desde' | 'hasta', event: Event): void { const value = formatearFecha((event.target as HTMLInputElement).value); if (campo === 'desde') this.fechaDesdeInput = value; else this.fechaHastaInput = value; }
+  /** Limpia todos los filtros y vuelve a consultar el log sin restricciones. */
   limpiar(): void { this.fechaDesde = ''; this.fechaHasta = ''; this.fechaDesdeInput = ''; this.fechaHastaInput = ''; this.usuario = ''; this.accion = ''; this.buscar(); }
 }

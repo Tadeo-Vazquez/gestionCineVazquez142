@@ -52,6 +52,7 @@ export class OrdenService {
 
 	// Busca la venta asociada a un QR escaneado y valida que el token coincida
 	// con el de la orden (evita aceptar un QR falso con solo el ID adivinado).
+	/** Consulta la venta por orden y, si se proporciona, verifica también el token QR. */
 	async obtenerVentaParaValidar(ordenId: string, token?: string): Promise<VentaParaValidar | null> {
 		const { data, error } = await this.supabase
 			.from('ventas')
@@ -72,6 +73,7 @@ export class OrdenService {
 
 	// Marca la venta como usada solo si todavía no lo estaba. Esto evita validar
 	// dos veces una entrada o entregar dos veces un pedido independiente de Candy Bar.
+	/** Marca una venta como utilizada solo si todavía no fue confirmada. */
 	async marcarVentaUsada(ordenId: string): Promise<boolean> {
 		const { data, error } = await this.supabase
 			.from('ventas')
@@ -85,6 +87,7 @@ export class OrdenService {
 		return Boolean(data);
 	}
 
+	/** Reutiliza una orden pendiente de esta sesión o crea una nueva para la función indicada. */
 	async obtenerOCrearPendiente(funcionId: string, montoTotal: number, userId: string | null): Promise<OrdenRegistro> {
 		// Se reutiliza la orden guardada en sessionStorage para evitar duplicarla
 		// si el usuario recarga checkout durante la misma función.
@@ -111,6 +114,7 @@ export class OrdenService {
 		return orden;
 	}
 
+	/** Cambia la orden a confirmada y elimina de la sesión la referencia pendiente. */
 	async confirmar(ordenId: string, montoTotal: number): Promise<void> {
 		// La orden pasa de pendiente a confirmada solo después de confirmar las butacas.
 		const { data, error } = await this.supabase
@@ -125,6 +129,7 @@ export class OrdenService {
 		sessionStorage.removeItem(this.clave);
 	}
 
+	/** Registra los datos de la venta asociados a una orden, evitando duplicados por reintento. */
 	async registrarVenta(venta: RegistroVenta): Promise<void> {
 		// La venta reúne entradas, Candy Bar, comprador y método de pago para reportes.
 		// upsert evita duplicarla si el proceso se reintenta con la misma orden.
@@ -150,6 +155,7 @@ export class OrdenService {
 
 	// Compra independiente de Candy Bar (sin entradas ni función asociada): crea la
 	// orden ya confirmada y su venta en un solo paso.
+	/** Crea una orden confirmada de Candy Bar y registra sus productos como venta. */
 	async registrarVentaCandy(
 		userId: string,
 		productos: ProductoCompra[],
@@ -199,6 +205,7 @@ export class OrdenService {
 	}
 
 	// Lee la orden pendiente guardada en esta pestaña (si existe) para reutilizarla.
+	/** Recupera la orden pendiente de la sesión; devuelve null si no existe o no se puede parsear. */
 	private obtenerDeSesion(): OrdenPendienteSesion | null {
 		const guardada = sessionStorage.getItem(this.clave);
 		if (!guardada) return null;

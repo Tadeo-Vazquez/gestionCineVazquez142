@@ -13,5 +13,6 @@ import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal
 export class PerfilHome implements OnInit {
   readonly perfil = inject(PerfilService);
 
+  /** Carga los datos del perfil al iniciar la pantalla principal. */
   ngOnInit(): void { void this.perfil.cargar(); }
 }

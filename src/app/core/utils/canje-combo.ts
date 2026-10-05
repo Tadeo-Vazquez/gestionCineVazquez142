@@ -2,8 +2,11 @@ import { CandyCombo } from '../models/candy.interface';
 import { ProductoCompra } from '../models/compra.interface';
 import { EquivalenciaPuntos } from '../services/puntos-config';
 
-// Representa el combo canjeado dentro de la compra: tiene precio cero porque
-// su costo se descuenta del saldo de puntos, y conserva el id para identificar el canje.
+/**
+ * Convierte un combo canjeado en un producto compatible con el modelo de compra.
+ * Se asigna precio cero porque el costo se cubre con puntos y se conservan las referencias
+ * del combo y de la equivalencia para registrar correctamente el canje.
+ */
 export function crearProductoComboCanje(combo: CandyCombo, equivalencia: EquivalenciaPuntos): ProductoCompra {
 	return {
 		id: `canje-combo-${equivalencia.id}`,

@@ -6,6 +6,7 @@ import { Supabase } from './supabase';
 export class AccesoRapidoService {
 	private readonly supabase = inject(Supabase).client;
 
+	/** Obtiene los accesos rápidos ordenados según su fecha de creación. */
 	async listar(): Promise<AccesoRapido[]> {
 		const { data, error } = await this.supabase
 			.from('accesos_rapidos')
@@ -16,6 +17,7 @@ export class AccesoRapidoService {
 		return (data ?? []) as AccesoRapido[];
 	}
 
+	/** Actualiza el estado activo de un acceso rápido. */
 	async alternarActivo(id: string, activo: boolean): Promise<void> {
 		const { error } = await this.supabase
 			.from('accesos_rapidos')

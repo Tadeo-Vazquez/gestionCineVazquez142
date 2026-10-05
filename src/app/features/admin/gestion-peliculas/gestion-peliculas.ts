@@ -69,16 +69,19 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     private readonly auditoria: AuditoriaService,
   ) {}
 
+  /** Carga el listado, los géneros disponibles y el ranking inicial de ventas. */
   ngOnInit(): void {
     this.cargar();
     this.peliculaService.obtenerGeneros().then((generos) => this.generosDisponibles.set(generos));
     this.peliculaService.obtenerRankingVentas().then((ranking) => this.rankingVentas.set(ranking.slice(0, 3)));
   }
 
+  /** Libera la URL temporal de la vista previa al destruir el componente. */
   ngOnDestroy(): void {
     this.limpiarPosterPreview();
   }
 
+  /** Actualiza el listado de películas y vuelve a la primera página. */
   cargar(): void {
     this.cargando.set(true);
 		this.pagina.set(1);
@@ -88,10 +91,12 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     ).finally(() => this.cargando.set(false));
   }
 
+  /** Cambia a la página solicitada del listado. */
   irA(pagina: number): void {
     this.pagina.set(limitarPagina(pagina, this.totalPaginas()));
   }
 
+  /** Cambia de vista, reinicia el formulario y limpia mensajes anteriores. */
   mostrarVista(vista: VistaPeliculas): void {
     this.vista.set(vista);
     this.reiniciarFormulario();
@@ -99,23 +104,28 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     this.error.set('');
   }
 
+  /** Regresa al menú y descarta los cambios no guardados del formulario. */
   volverAlMenu(): void {
     this.vista.set('menu');
     this.reiniciarFormulario();
   }
 
+  /** Retrocede una página del listado de películas. */
   paginaAnterior(): void {
     this.irA(this.pagina() - 1);
   }
 
+  /** Avanza una página del listado de películas. */
   paginaSiguiente(): void {
     this.irA(this.pagina() + 1);
   }
 
+  /** Indica si la película identificada está marcada como destacada. */
   estaDestacada(peliculaId: string): boolean {
     return this.peliculas().find((pelicula) => pelicula.id === peliculaId)?.destacada ?? false;
   }
 
+  /** Actualiza el estado destacado de la película y registra la acción en auditoría. */
   async alternarDestacada(peliculaId: string, destacada: boolean): Promise<void> {
     this.actualizandoDestacada.set(peliculaId);
     this.error.set('');
@@ -137,6 +147,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     }
   }
 
+  /** Copia los datos de una película al formulario de edición y carga sus géneros. */
   editar(pelicula: Pelicula): void {
     this.vista.set('crear');
     this.editandoId = pelicula.id;
@@ -162,10 +173,12 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  /** Cancela la edición y vuelve a los valores iniciales del formulario. */
   cancelar(): void {
     this.reiniciarFormulario();
   }
 
+  /** Restablece datos, póster, géneros y estado de arrastre del formulario. */
   private reiniciarFormulario(): void {
     this.editandoId = null;
     this.formulario = { ...this.formularioInicial };
@@ -175,6 +188,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     this.isDragging = false;
   }
 
+  /** Toma el archivo seleccionado en el campo de carga para validarlo y previsualizarlo. */
   seleccionarPoster(evento: Event): void {
     const input = evento.target as HTMLInputElement;
     const archivo = input.files?.[0];
@@ -182,16 +196,19 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     this.procesarPoster(archivo, input);
   }
 
+  /** Evita la apertura del archivo durante el arrastre y activa el estilo de zona receptora. */
   onDragOver(evento: DragEvent): void {
     evento.preventDefault();
     this.isDragging = true;
   }
 
+  /** Desactiva el estilo de arrastre cuando el archivo sale de la zona receptora. */
   onDragLeave(evento: DragEvent): void {
     evento.preventDefault();
     this.isDragging = false;
   }
 
+  /** Recibe el archivo soltado y lo envía al mismo proceso de validación del selector. */
   onDrop(evento: DragEvent): void {
     evento.preventDefault();
     this.isDragging = false;
@@ -219,6 +236,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     this.posterPreviewUrl = URL.createObjectURL(archivo);
   }
 
+  /** Revoca la URL temporal del póster para liberar memoria del navegador. */
   private limpiarPosterPreview(): void {
     if (this.posterPreviewUrl.startsWith('blob:')) {
       URL.revokeObjectURL(this.posterPreviewUrl);
@@ -226,6 +244,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     this.posterPreviewUrl = '';
   }
 
+  /** Agrega o quita un género de la lista de géneros seleccionados. */
   alternarGenero(id: string, marcado: boolean): void {
     this.generosSeleccionados = marcado
       ? [...this.generosSeleccionados, id]
@@ -279,6 +298,7 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     }
   }
 
+  /** Comprueba los campos obligatorios y las reglas del formulario antes de guardar. */
   private validarFormulario(): string | null {
     if (!this.formulario.titulo.trim()) return 'El título es obligatorio.';
     if (!this.formulario.sinopsis.trim()) return 'La sinopsis es obligatoria.';
@@ -298,18 +318,21 @@ export class GestionPeliculas implements OnInit, OnDestroy {
     return null;
   }
 
+  /** Abre la confirmación de eliminación de la película elegida. */
   eliminar(pelicula: Pelicula): void {
     this.peliculaPendiente = pelicula;
     this.peliculaPendienteNombre.set(pelicula.titulo);
     this.confirmandoEliminacion.set(true);
   }
 
+  /** Descarta la película pendiente y cierra el diálogo de eliminación. */
   cancelarEliminacion(): void {
     this.peliculaPendiente = null;
     this.peliculaPendienteNombre.set('');
     this.confirmandoEliminacion.set(false);
   }
 
+  /** Elimina la película, registra la acción y actualiza el listado. */
   async confirmarEliminacion(): Promise<void> {
     const pelicula = this.peliculaPendiente;
     this.cancelarEliminacion();
@@ -325,4 +348,3 @@ export class GestionPeliculas implements OnInit, OnDestroy {
   }
 
 }
-

@@ -5,6 +5,7 @@ import { Compra as CompraModel, DatosComprador, ProductoCompra } from '../models
 export class CompraService {
 	private readonly clave = 'gestion-cine-compra-confirmada';
 
+	/** Guarda el comprobante de compra actual en la sesión del navegador. */
 	guardar(compra: CompraModel): void {
 		sessionStorage.setItem(this.clave, JSON.stringify(compra));
 	}
@@ -15,6 +16,7 @@ export class CompraService {
 		metodoPago: CompraModel['metodoPago'],
 		identificadores?: { id: string; qr: string },
 	): CompraModel {
+		// Si no se recibió una orden del servidor, genera identificadores locales para el comprobante.
 		const compra: CompraModel = {
 			id: identificadores?.id ?? crypto.randomUUID(),
 			qr: identificadores?.qr ?? crypto.randomUUID(),
@@ -31,6 +33,7 @@ export class CompraService {
 		return compra;
 	}
 
+	/** Recupera y parsea el comprobante guardado; devuelve null si falta o no es JSON válido. */
 	obtener(): CompraModel | null {
 		const compra = sessionStorage.getItem(this.clave);
 		if (!compra) return null;
@@ -42,6 +45,7 @@ export class CompraService {
 		}
 	}
 
+	/** Elimina de la sesión el comprobante de compra guardado. */
 	limpiar(): void {
 		sessionStorage.removeItem(this.clave);
 	}

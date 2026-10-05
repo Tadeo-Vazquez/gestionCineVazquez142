@@ -13,5 +13,6 @@ import { ConfirmModal } from '../../../shared/modals/confirm-modal/confirm-modal
 export class Puntos implements OnInit {
   readonly perfil = inject(PerfilService);
 
+  /** Carga los datos del perfil al iniciar la vista de puntos. */
   ngOnInit(): void { void this.perfil.cargar(); }
 }

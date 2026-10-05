@@ -10,10 +10,12 @@ export class CarruselService {
 	readonly indice = signal(0);
 	readonly progreso = signal(0);
 
+	/** Devuelve la película correspondiente al índice activo del carrusel. */
 	peliculaActual(): Pelicula | undefined {
 		return this.peliculas()[this.indice()];
 	}
 
+	/** Reemplaza las películas visibles, reinicia el carrusel y comienza la rotación automática. */
 	configurar(peliculas: Pelicula[]): void {
 		this.detener();
 		this.peliculas.set(peliculas.slice(0, 3));
@@ -22,6 +24,7 @@ export class CarruselService {
 		this.iniciar();
 	}
 
+	/** Avanza a la película siguiente de forma circular y reinicia el progreso. */
 	siguiente(): void {
 		const total = this.peliculas().length;
 		if (total > 1) {
@@ -30,6 +33,7 @@ export class CarruselService {
 		}
 	}
 
+	/** Retrocede a la película anterior de forma circular y reinicia el progreso. */
 	anterior(): void {
 		const total = this.peliculas().length;
 		if (total > 1) {
@@ -38,6 +42,7 @@ export class CarruselService {
 		}
 	}
 
+	/** Selecciona un índice válido del carrusel y reinicia su progreso. */
 	irA(indice: number): void {
 		if (indice >= 0 && indice < this.peliculas().length) {
 			this.indice.set(indice);
@@ -45,6 +50,7 @@ export class CarruselService {
 		}
 	}
 
+	/** Detiene el temporizador de avance automático si está activo. */
 	detener(): void {
 		if (this.intervaloCarrusel) {
 			clearInterval(this.intervaloCarrusel);
@@ -52,6 +58,7 @@ export class CarruselService {
 		}
 	}
 
+	/** Inicia el avance automático y actualiza el indicador de progreso periódicamente. */
 	private iniciar(): void {
 		if (this.peliculas().length < 2) {
 			return;

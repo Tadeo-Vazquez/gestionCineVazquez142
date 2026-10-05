@@ -30,7 +30,7 @@ export class Login {
   private clickCount = 0;
   private clickTimer: any;
 
-  // "Easter egg": hacer 5 clics seguidos (en menos de 1.5s entre cada uno) sobre
+  // Permite hacer 5 clics seguidos (en menos de 1.5s entre cada uno) sobre
   // un elemento del login activa/desactiva el modo admin, que exige rol admin/empleado.
   onAdminTrigger() {
     console.log('click');

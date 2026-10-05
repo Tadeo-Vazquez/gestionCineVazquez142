@@ -83,6 +83,7 @@ export class Supabase {
 		window.addEventListener('pagehide', liberar, { once: true });
 	}
 
+	/** Devuelve la instancia única del cliente Supabase configurada por el servicio. */
 	getClient(): SupabaseClient {
 		return this.client;
 	}

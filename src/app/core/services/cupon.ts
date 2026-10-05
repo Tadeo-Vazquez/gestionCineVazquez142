@@ -64,6 +64,7 @@ export class Cupon {
 		if (error) throw new Error(error.message);
 	}
 
+	/** Crea un cupón e inicializa su contador de usos en cero. */
 	async crear(datos: CuponDraft): Promise<CuponModel> {
 		const { data, error } = await this.supabase
 			.from('cupones')
@@ -75,6 +76,7 @@ export class Cupon {
 		return data as CuponModel;
 	}
 
+	/** Actualiza los campos indicados del cupón y devuelve el registro resultante. */
 	async actualizar(id: string, datos: Partial<CuponDraft>): Promise<CuponModel> {
 		const { data, error } = await this.supabase
 			.from('cupones')
@@ -87,11 +89,13 @@ export class Cupon {
 		return data as CuponModel;
 	}
 
+	/** Cambia el estado activo del cupón para habilitarlo o dejar de ofrecerlo. */
 	async alternarActivo(id: string, activo: boolean): Promise<void> {
 		const { error } = await this.supabase.from('cupones').update({ activo }).eq('id', id);
 		if (error) throw new Error(error.message);
 	}
 
+	/** Elimina el cupón identificado. */
 	async eliminar(id: string): Promise<void> {
 		const { error } = await this.supabase.from('cupones').delete().eq('id', id);
 		if (error) throw new Error(error.message);

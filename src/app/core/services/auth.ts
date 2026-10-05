@@ -23,6 +23,7 @@ export class Auth {
         // Al crear el servicio se recupera la sesión persistida y se escucha cualquier cambio.
         this.initAuthSession();
     }
+    /** Inicializa los signals de usuario y sesión desde Supabase y escucha cambios posteriores. */
     initAuthSession() {
         // Primera lectura: permite reconstruir el estado después de recargar la página.
         this.supabase.auth.getSession().then(({ data : { session }}) => {
@@ -36,22 +37,26 @@ export class Auth {
         });
     }
 
+    /** Inicia sesión con email y contraseña usando el proveedor de autenticación. */
     async signIn(email: string, password: string) {
         // Supabase verifica las credenciales y devuelve la sesión o el error.
         return this.supabase.auth.signInWithPassword({ email, password });
          
     }
 
+    /** Registra una cuenta nueva y asocia los datos del perfil como metadata del usuario. */
     async signUp(email: string, password: string, perfil: DatosPerfil) {
         // El perfil viaja como metadata asociada al usuario recién creado.
         const response = await this.supabase.auth.signUp({ email, password , options: { data: { perfil } } });
         return response;
     }
 
+    /** Cierra la sesión actual en Supabase. */
     async signOut() {
         return this.supabase.auth.signOut();
     }
 
+    /** Obtiene el usuario autenticado desde Supabase; devuelve null si no hay sesión válida. */
     async getUser() {
         // Consulta al proveedor para confirmar el usuario actual, sin confiar solo en el signal local.
         const { data, error } = await this.supabase.auth.getUser();
@@ -59,6 +64,7 @@ export class Auth {
         return data.user;
     }
 
+    /** Comprueba si el usuario tiene uno de los roles permitidos, usando metadata o el perfil. */
     async hasRole(roles: string[]): Promise<boolean> {
         const user = await this.getUser();
         if (!user) return false;

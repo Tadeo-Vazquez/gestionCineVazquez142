@@ -1,29 +1,69 @@
 <div class="modal-backdrop" (click)="cancelar.emit()">
-	<section class="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title" (click)="$event.stopPropagation()">
-		<header class="modal-header">
-			<div>
-				<p class="eyebrow">Tu opinión</p>
-				<h2 id="review-title">Calificar película</h2>
-				<p class="movie-title">{{ tituloPelicula() }}</p>
-			</div>
-			<button class="close-button" type="button" aria-label="Cerrar" (click)="cancelar.emit()">×</button>
-		</header>
+  <section
+    class="review-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="review-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <div>
+        <p class="eyebrow">Tu opinión</p>
+        <h2 id="review-title">Calificar película</h2>
+        <p class="movie-title">{{ tituloPelicula() }}</p>
+      </div>
+      <button class="close-button" type="button" aria-label="Cerrar" (click)="cancelar.emit()">
+        ×
+      </button>
+    </header>
 
-		<fieldset class="rating-picker" [disabled]="guardando()">
-			<legend>Tu calificación</legend>
-			<div class="stars" role="group" aria-label="Calificación de una a cinco estrellas">
-				@for (estrella of [1, 2, 3, 4, 5]; track estrella) {
-					<button type="button" [class.selected]="calificacion() >= estrella" [attr.aria-pressed]="calificacion() === estrella" [attr.aria-label]="estrella + (estrella === 1 ? ' estrella' : ' estrellas')" (click)="elegirCalificacion(estrella)">★</button>
-				}
-			</div>
-		</fieldset>
+    <fieldset class="rating-picker" [disabled]="guardando()">
+      <legend>Tu calificación</legend>
+      <div class="stars" role="group" aria-label="Calificación de una a cinco estrellas">
+        @for (estrella of [1, 2, 3, 4, 5]; track estrella) {
+          <button
+            type="button"
+            [class.selected]="calificacion() >= estrella"
+            [attr.aria-pressed]="calificacion() === estrella"
+            [attr.aria-label]="estrella + (estrella === 1 ? ' estrella' : ' estrellas')"
+            (click)="elegirCalificacion(estrella)"
+          >
+            ★
+          </button>
+        }
+      </div>
+    </fieldset>
 
-		<label class="comment-field" for="review-comment">Comentario <span>Opcional</span></label>
-		<textarea id="review-comment" rows="4" maxlength="1000" [value]="comentario()" [disabled]="guardando()" (input)="comentario.set($any($event.target).value)" placeholder="¿Qué te pareció la película?"></textarea>
-		@if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
-		<footer class="modal-actions">
-			<button type="button" class="secondary-button" [disabled]="guardando()" (click)="cancelar.emit()">Cancelar</button>
-			<button type="button" class="save-button" [disabled]="calificacion() < 1 || guardando()" (click)="enviar()">{{ guardando() ? 'Guardando...' : 'Guardar reseña' }}</button>
-		</footer>
-	</section>
+    <label class="comment-field" for="review-comment">Comentario <span>Opcional</span></label>
+    <textarea
+      id="review-comment"
+      rows="4"
+      maxlength="1000"
+      [value]="comentario()"
+      [disabled]="guardando()"
+      (input)="comentario.set($any($event.target).value)"
+      placeholder="¿Qué te pareció la película?"
+    ></textarea>
+    @if (error()) {
+      <p class="error-message" role="alert">{{ error() }}</p>
+    }
+    <footer class="modal-actions">
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="guardando()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="save-button"
+        [disabled]="calificacion() < 1 || guardando()"
+        (click)="enviar()"
+      >
+        {{ guardando() ? 'Guardando...' : 'Guardar reseña' }}
+      </button>
+    </footer>
+  </section>
 </div>

@@ -5,6 +5,7 @@ import { Supabase } from './supabase';
 export class AlertaPeliculaService {
   private readonly supabase = inject(Supabase).client;
 
+  /** Devuelve los IDs de películas a las que el usuario ya está suscrito. */
   async listarSuscripciones(usuarioId: string, peliculaIds: string[]): Promise<string[]> {
     if (!peliculaIds.length) return [];
 
@@ -18,6 +19,7 @@ export class AlertaPeliculaService {
     return (data ?? []).map((alerta) => alerta.pelicula_id as string);
   }
 
+  /** Crea una suscripción del usuario a las notificaciones de una película. */
   async suscribirse(usuarioId: string, peliculaId: string): Promise<void> {
     const { error } = await this.supabase
       .from('alertas_peliculas')
@@ -26,6 +28,7 @@ export class AlertaPeliculaService {
     if (error) throw new Error(error.message);
   }
 
+  /** Elimina la suscripción del usuario a las notificaciones de una película. */
   async cancelar(usuarioId: string, peliculaId: string): Promise<void> {
     const { error } = await this.supabase
       .from('alertas_peliculas')

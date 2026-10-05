@@ -34,6 +34,7 @@ export class Auditoria {
 		if (error) console.error('No se pudo registrar la auditoría:', error.message);
 	}
 
+	/** Consulta hasta 300 registros recientes y aplica los filtros opcionales indicados. */
 	async listar(filtro: FiltroAuditoria = {}): Promise<LogActividad[]> {
 		let query = this.supabase
 			.from('log_actividad')

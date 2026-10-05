@@ -27,25 +27,78 @@ export class GestionSalas implements OnInit {
 
   constructor(private readonly salaService: SalaService) {}
 
-  ngOnInit(): void { this.cargar(); }
-  mostrarVista(vista: 'menu' | 'crear' | 'ver'): void { this.vista.set(vista); }
-  volverAlMenu(): void { this.vista.set('menu'); }
-  abrirMapa(): void { this.mapaAmpliado.set(true); }
-  cerrarMapa(): void { this.mapaAmpliado.set(false); }
-  cargar(): void { this.cargando.set(true); this.salaService.listar().then((datos) => this.salas.set(datos), () => this.error.set('No se pudieron cargar las salas.')).finally(() => this.cargando.set(false)); }
-
-  guardar(): void {
-    this.error.set('');
-    this.salaService.crear(this.formulario).then(() => { this.mensaje.set('Sala creada con 19 filas y 518 butacas.'); this.formulario = { nombre: '', activa: true }; this.cargar(); }, (e: Error) => this.error.set(e.message));
+  /** Carga el listado de salas al abrir el módulo. */
+  ngOnInit(): void {
+    this.cargar();
+  }
+  /** Cambia entre el menú, la creación y el listado de salas. */
+  mostrarVista(vista: 'menu' | 'crear' | 'ver'): void {
+    this.vista.set(vista);
+  }
+  /** Regresa al menú de administración de salas. */
+  volverAlMenu(): void {
+    this.vista.set('menu');
+  }
+  /** Amplía el mapa de asientos para facilitar su consulta. */
+  abrirMapa(): void {
+    this.mapaAmpliado.set(true);
+  }
+  /** Cierra la vista ampliada del mapa de asientos. */
+  cerrarMapa(): void {
+    this.mapaAmpliado.set(false);
+  }
+  /** Obtiene las salas del servicio y actualiza el estado de carga y los errores. */
+  cargar(): void {
+    this.cargando.set(true);
+    this.salaService
+      .listar()
+      .then(
+        (datos) => this.salas.set(datos),
+        () => this.error.set('No se pudieron cargar las salas.'),
+      )
+      .finally(() => this.cargando.set(false));
   }
 
-  toggle(sala: Sala): void { this.salaService.actualizar(sala.id, { activa: !sala.activa }).then(() => this.cargar(), () => this.error.set('No se pudo actualizar el estado.')); }
-  eliminar(sala: Sala): void { this.salaPendiente = sala; this.salaPendienteNombre.set(sala.nombre); this.confirmandoEliminacion.set(true); }
-  cancelarEliminacion(): void { this.salaPendiente = null; this.salaPendienteNombre.set(''); this.confirmandoEliminacion.set(false); }
+  /** Crea una sala con los datos del formulario y actualiza el listado tras el éxito. */
+  guardar(): void {
+    this.error.set('');
+    this.salaService.crear(this.formulario).then(
+      () => {
+        this.mensaje.set('Sala creada con 19 filas y 518 butacas.');
+        this.formulario = { nombre: '', activa: true };
+        this.cargar();
+      },
+      (e: Error) => this.error.set(e.message),
+    );
+  }
+
+  /** Activa o desactiva la sala y vuelve a cargar el listado. */
+  toggle(sala: Sala): void {
+    this.salaService.actualizar(sala.id, { activa: !sala.activa }).then(
+      () => this.cargar(),
+      () => this.error.set('No se pudo actualizar el estado.'),
+    );
+  }
+  /** Abre la confirmación de eliminación para la sala seleccionada. */
+  eliminar(sala: Sala): void {
+    this.salaPendiente = sala;
+    this.salaPendienteNombre.set(sala.nombre);
+    this.confirmandoEliminacion.set(true);
+  }
+  /** Cancela la eliminación pendiente y cierra el diálogo. */
+  cancelarEliminacion(): void {
+    this.salaPendiente = null;
+    this.salaPendienteNombre.set('');
+    this.confirmandoEliminacion.set(false);
+  }
+  /** Elimina la sala confirmada y actualiza el listado. */
   confirmarEliminacion(): void {
     const sala = this.salaPendiente;
     this.cancelarEliminacion();
     if (!sala) return;
-    this.salaService.eliminar(sala.id).then(() => this.cargar(), () => this.error.set('No se pudo eliminar la sala.'));
+    this.salaService.eliminar(sala.id).then(
+      () => this.cargar(),
+      () => this.error.set('No se pudo eliminar la sala.'),
+    );
   }
 }

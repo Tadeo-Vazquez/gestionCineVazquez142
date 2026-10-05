@@ -25,6 +25,7 @@ export class PerfilService {
   private readonly auth = inject(Auth);
   private cargaId = 0;
 
+  /** Consulta y devuelve el saldo de puntos del usuario, o cero si aún no tiene perfil. */
   async obtenerPuntos(userId: string): Promise<number> {
     const { data: perfil, error } = await this.supabase
       .from('perfiles')
@@ -36,6 +37,7 @@ export class PerfilService {
     return Number(perfil?.puntos ?? 0);
   }
 
+  /** Consulta y devuelve el saldo de crédito disponible del usuario. */
   async obtenerSaldoCredito(userId: string): Promise<number> {
     const { data: perfil, error } = await this.supabase
       .from('perfiles')
@@ -47,6 +49,10 @@ export class PerfilService {
     return Number(perfil?.saldo_credito ?? 0);
   }
 
+  /**
+   * Revalida los saldos, descuenta puntos y crédito usados y suma puntos según
+   * el importe pagado. Crea o actualiza el perfil y sincroniza los signals locales.
+   */
   async procesarPuntosCompra(
     userId: string,
     montoPagado: number,
@@ -107,6 +113,7 @@ export class PerfilService {
     return { sumados: puntosASumar, total };
   }
 
+  /** Acredita los puntos correspondientes al monto y devuelve el resultado de la operación. */
   async sumarPuntos(userId: string, monto: number): Promise<{ sumados: number; total: number }> {
     const puntosASumar = Math.floor(monto);
     if (puntosASumar <= 0) return { sumados: 0, total: 0 };
@@ -132,6 +139,11 @@ export class PerfilService {
     return { sumados: puntosASumar, total };
   }
 
+  /**
+   * Carga los datos del usuario autenticado, sus puntos, historial de películas,
+   * canjes y movimientos de crédito. Un identificador de carga evita que una
+   * respuesta antigua sobrescriba los datos de una carga más reciente.
+   */
   async cargar(): Promise<void> {
     const cargaId = ++this.cargaId;
     this.cargando.set(true);
@@ -181,6 +193,7 @@ export class PerfilService {
     }
   }
 
+  /** Combina ventas con películas, funciones y reseñas para construir el historial visto. */
   private async cargarPeliculasVistas(
     ventas: Array<Record<string, unknown>>,
     userId: string,
@@ -237,6 +250,7 @@ export class PerfilService {
     );
   }
 
+  /** Guarda o actualiza la reseña del usuario y actualiza el historial local de películas. */
   async guardarResena(peliculaId: string, calificacion: number, comentario: string): Promise<void> {
     const user = await this.auth.getUser();
     if (!user) throw new Error('Iniciá sesión para calificar una película.');
@@ -260,6 +274,7 @@ export class PerfilService {
       : vista));
   }
 
+  /** Solicita el reembolso antes de la función y registra el monto devuelto como crédito. */
   async solicitarDevolucion(ordenId: string): Promise<number> {
     const { data, error } = await this.supabase.rpc('devolver_venta_antes_funcion', {
       p_orden_id: ordenId,
@@ -279,6 +294,7 @@ export class PerfilService {
     return monto;
   }
 
+  /** Consulta el historial de canjes y adapta sus campos al modelo usado por el perfil. */
   private async cargarCanjes(userId: string): Promise<void> {
     const { data } = await this.supabase
       .from('canjes')
@@ -295,6 +311,7 @@ export class PerfilService {
     );
   }
 
+  /** Carga en paralelo los movimientos y el saldo actual de crédito del usuario. */
   private async cargarCredito(userId: string): Promise<void> {
     const [{ data: movimientos, error }, { data: perfil, error: perfilError }] = await Promise.all([
       this.supabase
@@ -321,11 +338,13 @@ export class PerfilService {
     this.saldoCredito.set(Number(perfil.saldo_credito ?? 0));
   }
 
+  /** Indica si un movimiento de crédito representa un débito por uso o canje. */
   esDebitoCredito(movimiento: MovimientoCredito): boolean {
     const detalle = `${movimiento.tipo_operacion ?? ''} ${movimiento.descripcion}`.toLowerCase();
     return detalle.includes('uso') || detalle.includes('canje') || detalle.includes('debito') || detalle.includes('débito');
   }
 
+  /** Registra un movimiento de crédito con el monto redondeado a dos decimales. */
   private async registrarMovimientoCredito(userId: string, descripcion: string, monto: number): Promise<void> {
     const { error } = await this.supabase.from('creditos').insert({
       user_id: userId,

@@ -10,7 +10,10 @@ export interface HorarioSala {
 	fecha_hora_fin: string;
 }
 
-/** Una sala queda libre solo si mantiene 30 minutos entre ambos horarios. */
+/**
+ * Verifica que la sala no tenga horarios que se solapen con el intervalo solicitado.
+ * Además del tiempo de función, exige la pausa técnica configurada entre proyecciones.
+ */
 export function tieneDisponibilidadSala(
 	salaId: number,
 	inicio: Date,
@@ -18,6 +21,7 @@ export function tieneDisponibilidadSala(
 	horarios: readonly HorarioSala[],
 ): boolean {
 	const margenMs = PAUSA_TECNICA_MINUTOS * 60_000;
+	// Todos los horarios existentes de esa sala deben quedar antes o después del nuevo intervalo con margen.
 	return horarios
 		.filter((horario) => horario.sala_id === salaId)
 		.every((horario) => {
@@ -27,7 +31,11 @@ export function tieneDisponibilidadSala(
 		});
 }
 
-/** Devuelve la primera sala libre; si se indica un ID, limita la búsqueda a esa sala. */
+/**
+ * Busca la primera sala que puede alojar el horario solicitado.
+ * Si se especifica una sala preferida, solo considera esa sala; si ninguna está libre,
+ * devuelve undefined.
+ */
 export function seleccionarSalaDisponible<T extends SalaAsignable>(
 	salas: readonly T[],
 	inicio: Date,

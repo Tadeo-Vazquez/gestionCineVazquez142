@@ -56,6 +56,7 @@ export class Reporte {
 		return [...porDia.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
 	}
 
+	/** Genera un PDF con los valores diarios del período y un resumen de los totales. */
 	exportarPdf(reportes: ReporteDiario[], desde: string, hasta: string): void {
 		const pdf = new jsPDF();
 		let y = 20;
@@ -95,6 +96,7 @@ export class Reporte {
 		pdf.save(`reporte-${desde}-a-${hasta}.pdf`);
 	}
 
+	/** Crea y descarga un archivo Excel con las filas del reporte diario. */
 	exportarExcel(reportes: ReporteDiario[], desde: string, hasta: string): void {
 		const filas = reportes.map((fila) => ({
 			Fecha: fila.fecha,
@@ -110,6 +112,7 @@ export class Reporte {
 		XLSX.writeFile(libro, `reporte-${desde}-a-${hasta}.xlsx`);
 	}
 
+	/** Suma las entradas vendidas y los importes de todas las filas del reporte. */
 	private totalizar(reportes: ReporteDiario[]) {
 		return reportes.reduce((total, fila) => ({
 			entradasVendidas: total.entradasVendidas + fila.entradasVendidas,

@@ -40,6 +40,7 @@ export class Funcion {
 	private readonly peliculaService = inject(Pelicula);
 
 	// Las funciones se ordenan cronológicamente para mostrarlas en la selección de horario.
+	/** Lista las funciones de una película ordenadas desde el horario más próximo. */
 	async listarPorPelicula(peliculaId: string): Promise<FuncionModel[]> {
 		const { data, error } = await this.supabase.client
 			.from('funciones')
@@ -51,6 +52,7 @@ export class Funcion {
 		return (data ?? []) as FuncionModel[];
 	}
 
+	/** Obtiene una función por ID para consultar datos como sala y precio. */
 	async obtenerPorId(funcionId: string): Promise<FuncionModel> {
 		// Se usa al pasar de horario a butacas para conocer sala y precio base.
 		const { data, error } = await this.supabase.client
@@ -64,6 +66,7 @@ export class Funcion {
 	}
 
 	// Listado enriquecido para el panel de administración, con nombre de película y sala.
+	/** Lista las funciones del panel administrativo incluyendo los nombres de película y sala. */
 	async listarTodas(): Promise<FuncionAdmin[]> {
 		const { data, error } = await this.supabase.client
 			.from('funciones')
@@ -78,6 +81,7 @@ export class Funcion {
 		})) as FuncionAdmin[];
 	}
 
+	/** Asigna una sala si hace falta, valida la pausa técnica e inserta una función. */
 	async crear(datos: FuncionDraft): Promise<FuncionModel> {
 		// sala_id null significa "automática": elegir una sala activa antes de guardar.
 		const datosAsignados = datos.sala_id === null
@@ -95,6 +99,7 @@ export class Funcion {
 		return data as FuncionModel;
 	}
 
+	/** Valida la disponibilidad de la sala y actualiza los datos de la función indicada. */
 	async actualizar(id: string, datos: FuncionDraft): Promise<FuncionModel> {
 		await this.validarPausaTecnica(datos.sala_id, datos.fecha_hora_inicio, datos.fecha_hora_fin, id);
 
@@ -109,12 +114,14 @@ export class Funcion {
 		return data as FuncionModel;
 	}
 
+	/** Elimina la función indicada. */
 	async eliminar(id: string): Promise<void> {
 		const { error } = await this.supabase.client.from('funciones').delete().eq('id', id);
 		if (error) throw new Error(error.message);
 	}
 
 	// Verifica que exista una pausa técnica mínima de 30 minutos entre funciones de la misma sala.
+	/** Rechaza horarios que se solapen o no respeten la pausa técnica mínima en la sala. */
 	async validarPausaTecnica(
 		salaId: number | null,
 		inicio: string,
@@ -150,6 +157,7 @@ export class Funcion {
 	}
 
 	// Valida el patrón completo en memoria antes de insertarlo; un solo conflicto cancela todo el lote.
+	/** Genera las fechas del patrón, asigna salas disponibles y crea las funciones si no hay conflictos. */
 	async crearDesdePatron(patron: PatronAsignacion): Promise<ResultadoAsignacion> {
 		const pelicula = await this.peliculaService.obtenerPorId(patron.pelicula_id).catch(() => null);
 
@@ -211,6 +219,7 @@ export class Funcion {
 
 	// Cuando el admin no elige sala, se busca automáticamente la primera sala activa
 	// que esté libre en ese horario (respetando la pausa técnica).
+	/** Selecciona automáticamente una sala activa disponible para el intervalo recibido. */
 	private async asignarSalaAutomatica(datos: FuncionDraft): Promise<FuncionDraft> {
 		const salas = await this.obtenerSalasActivas();
 		if (!salas.length) throw new Error('No se pudo crear la función: no hay salas activas para asignar.');
@@ -224,6 +233,7 @@ export class Funcion {
 		return { ...datos, sala_id: sala.id };
 	}
 
+	/** Lista las salas activas que pueden asignarse a funciones. */
 	private async obtenerSalasActivas(): Promise<SalaDisponible[]> {
 		const { data, error } = await this.supabase.client
 			.from('salas')
@@ -235,6 +245,7 @@ export class Funcion {
 		return (data ?? []) as SalaDisponible[];
 	}
 
+	/** Consulta los intervalos ya programados para las salas indicadas. */
 	private async obtenerHorariosSalas(salaIds: number[]): Promise<HorarioSala[]> {
 		const { data, error } = await this.supabase.client
 			.from('funciones')
@@ -247,6 +258,7 @@ export class Funcion {
 
 	// Recorre día por día entre 'desde' y 'hasta', quedando solo con los días de la
 	// semana incluidos en diasSemana (0=domingo ... 6=sábado).
+	/** Genera las fechas del rango cuyos días de semana están seleccionados. */
 	private generarFechas(desde: string, hasta: string, diasSemana: number[]): Date[] {
 		const fechas: Date[] = [];
 		const actual = new Date(`${desde}T00:00:00`);

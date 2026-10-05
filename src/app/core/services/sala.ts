@@ -19,6 +19,7 @@ const CAPACIDAD_COLUMNAS_ADAPTADA = [2, 10, 2];
 export class Sala {
 	private readonly supabase = inject(Supabase).client;
 
+	/** Lista las salas con su capacidad, usando el conteo de butacas como respaldo. */
 	async listar(): Promise<SalaConCapacidad[]> {
 		// capacidad_total es el dato oficial de la sala; el conteo de butacas queda
 		// como respaldo para detectar salas antiguas o datos incompletos.
@@ -34,6 +35,7 @@ export class Sala {
 		})) as SalaConCapacidad[];
 	}
 
+	/** Obtiene las butacas de una sala ordenadas para construir su mapa visual. */
 	async obtenerLayout(salaId: number): Promise<Butaca[]> {
 		const { data, error } = await this.supabase
 			.from('butacas')
@@ -47,6 +49,7 @@ export class Sala {
 		return (data ?? []) as Butaca[];
 	}
 
+	/** Crea una sala y genera las butacas de su distribución fija. */
 	async crear(datos: SalaDraft): Promise<SalaModel> {
 		// La sala se inserta primero para obtener su id. Ese id relaciona las 518
 		// butacas generadas después con la sala correcta.
@@ -66,6 +69,7 @@ export class Sala {
 		return sala;
 	}
 
+	/** Actualiza los datos de una sala existente y devuelve el registro actualizado. */
 	async actualizar(id: number, datos: Partial<SalaDraft>): Promise<SalaModel> {
 		const { data, error } = await this.supabase
 			.from('salas')
@@ -78,6 +82,7 @@ export class Sala {
 		return data as SalaModel;
 	}
 
+	/** Elimina primero las butacas asociadas y luego el registro de la sala. */
 	async eliminar(id: number): Promise<void> {
 		// Se eliminan primero las butacas para no dejar registros huérfanos.
 		const { error: butacasError } = await this.supabase.from('butacas').delete().eq('sala_id', id);
@@ -87,6 +92,7 @@ export class Sala {
 		if (error) throw new Error(error.message);
 	}
 
+	/** Genera todos los asientos según las filas estándar, adaptadas y VIP definidas. */
 	private generarButacas(salaId: number): Omit<Butaca, 'id'>[] {
 		const butacas: Omit<Butaca, 'id'>[] = [];
 
@@ -113,18 +119,22 @@ export class Sala {
 		return butacas;
 	}
 
+	/** Devuelve las letras de las filas estándar del diseño de sala. */
 	get filasEstandar(): string[] {
 		return FILAS_ESTANDAR;
 	}
 
+	/** Devuelve la fila almacenada para representar la sección adaptada J-K. */
 	get filaAdaptada(): string {
 		return FILA_ADAPTADA;
 	}
 
+	/** Devuelve las letras de las filas VIP del diseño de sala. */
 	get filasVip(): string[] {
 		return FILAS_VIP;
 	}
 
+	/** Calcula la capacidad total sumando asientos estándar, adaptados y VIP. */
 	get capacidadTotal(): number {
 		const capacidadPorFila = CAPACIDAD_COLUMNAS.reduce((total, valor) => total + valor, 0);
 		const capacidadAdaptada = CAPACIDAD_COLUMNAS_ADAPTADA.reduce((total, valor) => total + valor, 0);

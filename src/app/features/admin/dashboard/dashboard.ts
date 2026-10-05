@@ -44,29 +44,35 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     private readonly reporteService: ReporteService,
   ) {}
 
+  /** Carga indicadores, rankings y accesos rápidos cuando se abre el panel. */
   ngOnInit(): void {
     this.cargar();
   }
 
+  /** Inicializa los gráficos cuando el template ya tiene disponibles sus canvas. */
   ngAfterViewInit(): void {
     void this.inicializarGraficos();
   }
 
+  /** Libera los gráficos al salir para evitar mantener recursos de Chart.js. */
   ngOnDestroy(): void {
     this.destruido = true;
     this.peliculasChart?.destroy();
     this.candyChart?.destroy();
   }
 
+  /** Actualiza el rango de análisis y vuelve a solicitar los datos del dashboard. */
   cambiarRango(rango: Rango): void {
     this.rango.set(rango);
     this.cargar();
   }
 
+  /** Muestra u oculta las opciones de edición de accesos rápidos. */
   alternarEditorAccesos(): void {
     this.editarAccesos.update((abierto) => !abierto);
   }
 
+  /** Cambia el estado de un acceso rápido y sincroniza el resultado en la vista. */
   alternarAcceso(acceso: AccesoRapido): void {
     const activo = !acceso.activo;
     this.actualizandoAcceso.set(acceso.id);
@@ -79,6 +85,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
       .finally(() => this.actualizandoAcceso.set(''));
   }
 
+  /** Consulta en paralelo los rankings, indicadores del día y accesos rápidos. */
   private cargar(): void {
     this.cargando.set(true);
     const desde = this.calcularDesde();
@@ -150,6 +157,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** Calcula la fecha inicial según el rango semanal o mensual seleccionado. */
   private calcularDesde(): string {
     // Se envía una fecha ISO para que Supabase filtre ventas de la última semana
     // o del último mes sin duplicar la lógica en cada consulta.

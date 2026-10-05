@@ -1,26 +1,136 @@
-.profile-page { max-width: 78rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 5vw, 4rem) 5rem; color: #f5f2eb; }
-.profile-header { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
-.eyebrow { margin: 0 0 .45rem; color: #37cdfb; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); }
-.profile-header > div > p:last-child { color: #cbd4d4; }
-.profile-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
-.profile-nav a { padding: .65rem .8rem; border-bottom: 2px solid transparent; color: #b8eefa; font-weight: 700; text-decoration: none; }
-.profile-nav a.active, .profile-nav a:hover { border-color: #37cdfb; color: #37cdfb; }
-.points-hero { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 1.25rem; padding: 2rem; border: 1px solid #37cdfb; border-radius: .5rem; background: linear-gradient(135deg, #10252d, #071b35); }
-.points-hero > div { display: flex; align-items: baseline; gap: .6rem; }
-.stat-label { color: #9fb0b4; }
-.points-hero strong { color: #b8eefa; font-size: clamp(2.5rem, 7vw, 5rem); }
-.points-unit { color: #37cdfb; font-weight: 800; }
-.points-hero p { max-width: 22rem; margin: 0; color: #cbd4d4; }
-.content-card { padding: 1.35rem; border: 1px solid #294c5a; border-radius: .5rem; background: #10252d; }
-.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
-h2 { margin: 0; font-size: 1.25rem; }
-.section-heading span, .movement small, .status { color: #9fb0b4; }
-.movement-list { display: grid; gap: .8rem; }
-.movement { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem; border-bottom: 1px solid #294c5a; }
-.movement div { display: grid; gap: .3rem; }
-.redeemed { color: #f5c078; }
-.empty-state { padding: 2rem 1rem; border: 1px dashed #57727c; text-align: center; }
-.empty-state p { margin-bottom: 0; color: #9fb0b4; }
-.status-error { color: #ffb3a7; }
-@media (max-width: 820px) { .profile-header, .points-hero { align-items: start; flex-direction: column; } }
+.profile-page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1rem, 5vw, 4rem) 5rem;
+  color: #f5f2eb;
+}
+.profile-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: #37cdfb;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+}
+.profile-header > div > p:last-child {
+  color: #cbd4d4;
+}
+.profile-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.profile-nav a {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 2px solid transparent;
+  color: #b8eefa;
+  font-weight: 700;
+  text-decoration: none;
+}
+.profile-nav a.active,
+.profile-nav a:hover {
+  border-color: #37cdfb;
+  color: #37cdfb;
+}
+.points-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.25rem;
+  padding: 2rem;
+  border: 1px solid #37cdfb;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #10252d, #071b35);
+}
+.points-hero > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.stat-label {
+  color: #9fb0b4;
+}
+.points-hero strong {
+  color: #b8eefa;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+}
+.points-unit {
+  color: #37cdfb;
+  font-weight: 800;
+}
+.points-hero p {
+  max-width: 22rem;
+  margin: 0;
+  color: #cbd4d4;
+}
+.content-card {
+  padding: 1.35rem;
+  border: 1px solid #294c5a;
+  border-radius: 0.5rem;
+  background: #10252d;
+}
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.section-heading span,
+.movement small,
+.status {
+  color: #9fb0b4;
+}
+.movement-list {
+  display: grid;
+  gap: 0.8rem;
+}
+.movement {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #294c5a;
+}
+.movement div {
+  display: grid;
+  gap: 0.3rem;
+}
+.redeemed {
+  color: #f5c078;
+}
+.empty-state {
+  padding: 2rem 1rem;
+  border: 1px dashed #57727c;
+  text-align: center;
+}
+.empty-state p {
+  margin-bottom: 0;
+  color: #9fb0b4;
+}
+.status-error {
+  color: #ffb3a7;
+}
+@media (max-width: 820px) {
+  .profile-header,
+  .points-hero {
+    align-items: start;
+    flex-direction: column;
+  }
+}

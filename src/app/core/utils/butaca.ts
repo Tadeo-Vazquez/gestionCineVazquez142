@@ -21,6 +21,7 @@ export function esButacaAdaptada(butaca: Pick<Butaca, 'fila' | 'tipo'>): boolean
   return ['J', 'K'].includes(butaca.fila) || butaca.tipo?.toLowerCase() === 'adaptada';
 }
 
+/** Agrega la marca VIP al nombre del asiento cuando corresponde. */
 export function formatearNombreButaca(nombre: string, vip: boolean): string {
   return vip ? `${nombre} (VIP)` : nombre;
 }

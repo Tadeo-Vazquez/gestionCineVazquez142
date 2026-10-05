@@ -8,6 +8,7 @@ export class Pelicula {
 	private readonly supabase = inject(Supabase);
 
 	// Consulta películas visibles y permite filtrar por estado para reutilizar la misma operación.
+	/** Lista películas con filtros opcionales y agrega los géneros asociados a cada una. */
 	async listar(estado?: EstadoPelicula, soloVisibles = true): Promise<PeliculaModel[]> {
 		let query = this.supabase.client
 			.from('peliculas')
@@ -28,6 +29,7 @@ export class Pelicula {
 		return this.agregarGeneros(peliculas);
 	}
 
+	/** Enriquece cada película con sus géneros usando consultas agrupadas para toda la lista. */
 	private async agregarGeneros(peliculas: PeliculaModel[]): Promise<PeliculaModel[]> {
 		if (!peliculas.length) return peliculas;
 
@@ -59,6 +61,7 @@ export class Pelicula {
 		}));
 	}
 
+	/** Obtiene una película visible por ID junto con sus géneros relacionados. */
 	async obtenerPorId(id: string): Promise<PeliculaModel> {
 		// Primero se obtiene la película y luego sus géneros relacionados.
 		const { data, error } = await this.supabase.client
@@ -93,6 +96,7 @@ export class Pelicula {
 		return { ...data, generos } as PeliculaModel;
 	}
 
+	/** Lista las reseñas de una película desde las más recientes. */
 	async listarResenas(peliculaId: string): Promise<Resena[]> {
 		const { data, error } = await this.supabase.client
 			.from('reviews')
@@ -104,6 +108,7 @@ export class Pelicula {
 		return (data ?? []) as Resena[];
 	}
 
+	/** Inserta una película y devuelve el registro creado para actualizar la pantalla. */
 	async crear(datos: PeliculaDraft): Promise<PeliculaModel> {
 		// Inserta una película y devuelve el registro creado para actualizar la pantalla.
 		const { data, error } = await this.supabase.client
@@ -116,6 +121,7 @@ export class Pelicula {
 		return data as PeliculaModel;
 	}
 
+	/** Sube el póster al almacenamiento y devuelve su URL pública. */
 	async subirPoster(archivo: File): Promise<string> {
 		const extension = archivo.name.split('.').pop()?.toLowerCase() || 'jpg';
 		const ruta = `posters/${crypto.randomUUID()}.${extension}`;
@@ -127,6 +133,7 @@ export class Pelicula {
 		return this.supabase.client.storage.from('peliculas_imagenes').getPublicUrl(ruta).data.publicUrl;
 	}
 
+	/** Actualiza solo la película indicada y devuelve su nuevo estado. */
 	async actualizar(id: string, datos: PeliculaDraft): Promise<PeliculaModel> {
 		// Actualiza solo la película indicada y devuelve su nuevo estado.
 		const { data, error } = await this.supabase.client
@@ -140,6 +147,7 @@ export class Pelicula {
 		return data as PeliculaModel;
 	}
 
+	/** Cambia si la película se marca como destacada en la portada. */
 	async actualizarDestacada(id: string, destacada: boolean): Promise<void> {
 		const { error } = await this.supabase.client
 			.from('peliculas')

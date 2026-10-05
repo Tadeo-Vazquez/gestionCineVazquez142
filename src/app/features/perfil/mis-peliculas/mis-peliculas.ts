@@ -33,33 +33,40 @@ export class MisPeliculas implements OnInit {
   readonly solicitandoDevolucion = signal(false);
   readonly errorDevolucion = signal('');
 
+  /** Carga los datos del perfil y las películas vistas al iniciar la página. */
   ngOnInit(): void { void this.perfil.cargar(); }
 
+  /** Cambia la página visible, limitando el valor al rango disponible. */
   irA(pagina: number): void { this.pagina.set(limitarPagina(pagina, this.totalPaginas())); }
 
+  /** Indica si la función ya ocurrió y la entrada no fue reembolsada, por lo que se puede reseñar. */
   puedeCalificar(vista: PeliculaVista): boolean {
     if (!vista.fechaFuncion || vista.reembolsada) return false;
     const inicioFuncion = Date.parse(vista.fechaFuncion);
     return Number.isFinite(inicioFuncion) && inicioFuncion <= Date.now();
   }
 
+  /** Indica si la función aún no ocurrió y la entrada cumple las condiciones para pedir devolución. */
   puedeSolicitarDevolucion(vista: PeliculaVista): boolean {
     if (!vista.fechaFuncion || vista.usada || vista.reembolsada || vista.montoDevolucion <= 0) return false;
     const inicioFuncion = Date.parse(vista.fechaFuncion);
     return Number.isFinite(inicioFuncion) && inicioFuncion > Date.now();
   }
 
+  /** Abre el diálogo para solicitar una devolución y limpia cualquier error anterior. */
   abrirSolicitudDevolucion(vista: PeliculaVista): void {
     this.errorDevolucion.set('');
     this.peliculaParaDevolver.set(vista);
   }
 
+  /** Cierra el diálogo de devolución, excepto mientras la solicitud está en curso. */
   cancelarSolicitudDevolucion(): void {
     if (this.solicitandoDevolucion()) return;
     this.peliculaParaDevolver.set(null);
     this.errorDevolucion.set('');
   }
 
+  /** Solicita la devolución de la orden seleccionada y gestiona el estado y los errores del proceso. */
   async confirmarDevolucion(): Promise<void> {
     const vista = this.peliculaParaDevolver();
     if (!vista || this.solicitandoDevolucion()) return;
@@ -76,17 +83,20 @@ export class MisPeliculas implements OnInit {
     }
   }
 
+  /** Abre el formulario de reseña para la película seleccionada y limpia errores anteriores. */
   abrirCalificacion(vista: PeliculaVista): void {
     this.errorResena.set('');
     this.peliculaParaCalificar.set(vista);
   }
 
+  /** Cierra el formulario de reseña, excepto mientras se está guardando. */
   cerrarCalificacion(): void {
     if (this.guardandoResena()) return;
     this.peliculaParaCalificar.set(null);
     this.errorResena.set('');
   }
 
+  /** Guarda la calificación y el comentario de la película seleccionada, gestionando el resultado. */
   async guardarCalificacion(datos: DatosResena): Promise<void> {
     const vista = this.peliculaParaCalificar();
     if (!vista) return;

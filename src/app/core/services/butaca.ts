@@ -13,6 +13,7 @@ export class ButacaService {
 	private readonly sessionId = this.obtenerSessionId();
 	private canal: RealtimeChannel | null = null;
 
+	/** Lista las butacas de la sala en el orden usado para presentar el mapa. */
 	async listarPorSala(salaId: number): Promise<Butaca[]> {
 		// El mapa se construye con las butacas de la sala de la función elegida.
 		const { data, error } = await this.supabase
@@ -27,6 +28,7 @@ export class ButacaService {
 		return (data ?? []) as Butaca[];
 	}
 
+	/** Obtiene los bloqueos de asientos de una función que todavía no vencieron. */
 	async listarBloqueosVigentes(funcionId: string): Promise<ButacaOcupada[]> {
 		// Solo se consideran bloqueos cuyo vencimiento todavía no pasó.
 		const { data, error } = await this.supabase
@@ -39,6 +41,7 @@ export class ButacaService {
 		return (data ?? []) as ButacaOcupada[];
 	}
 
+	/** Devuelve los nombres de las butacas vendidas y no reembolsadas para una función. */
 	async listarButacasVendidas(funcionId: string): Promise<string[]> {
 		const { data, error } = await this.supabase
 			.from('ventas')
@@ -50,6 +53,7 @@ export class ButacaService {
 		return (data ?? []).flatMap((venta) => venta.butacas ?? []);
 	}
 
+	/** Limpia un bloqueo vencido y crea uno temporal asociado a esta sesión. */
 	async bloquear(funcionId: string, butacaId: number, userId: string | null): Promise<ButacaOcupada> {
 		// Primero se limpian bloqueos vencidos de esa función y butaca; después se crea
 		// uno nuevo asociado a la sesión actual para confirmarlo más adelante.
@@ -78,6 +82,7 @@ export class ButacaService {
 		return data as ButacaOcupada;
 	}
 
+	/** Elimina el bloqueo indicado y verifica que se haya encontrado para liberar. */
 	async liberar(bloqueoId: string): Promise<void> {
 		// Al quitar el registro, la butaca vuelve a estar disponible para otros usuarios.
 		const { data, error } = await this.supabase
@@ -92,6 +97,7 @@ export class ButacaService {
 		}
 	}
 
+	/** Confirma mediante RPC los bloqueos de esta sesión como parte de la compra. */
 	async confirmarCompra(funcionId: string, butacaIds: number[]): Promise<void> {
 		// La RPC valida en Supabase que los asientos sigan perteneciendo a esta sesión
 		// y convierte los bloqueos temporales en una reserva definitiva.
@@ -104,6 +110,7 @@ export class ButacaService {
 		if (error) throw new Error(`No se pudieron confirmar permanentemente las butacas: ${error.message}`);
 	}
 
+	/** Escucha cambios en los bloqueos de la función y notifica los registros relevantes. */
 	suscribir(funcionId: string, alCambiar: (cambio: ButacaOcupada, evento: string) => void): RealtimeChannel {
 		// Realtime informa altas, cambios y bajas de bloqueos hechos desde otras pestañas.
 		this.canal = this.supabase
@@ -128,12 +135,14 @@ export class ButacaService {
 		return this.canal;
 	}
 
+	/** Cierra el canal de Realtime activo y libera la referencia local. */
 	destruirSuscripcion(): void {
 		// Se cierra el canal al abandonar la pantalla para evitar listeners innecesarios.
 		if (this.canal) void this.supabase.removeChannel(this.canal);
 		this.canal = null;
 	}
 
+	/** Recupera o genera el identificador persistente de esta sesión de selección de asientos. */
 	obtenerSessionId(): string {
 		const clave = 'gestion-cine-seat-session';
 		const existente = sessionStorage.getItem(clave);
@@ -147,6 +156,7 @@ export class ButacaService {
 
 	// Identifica si el bloqueo pertenece a esta pestaña/sesión (para mostrarlo como
 	// "seleccionado por mí" en vez de "ocupado por otro usuario").
+	/** Indica si el bloqueo fue creado por la sesión actual. */
 	esMiBloqueo(bloqueo: ButacaOcupada): boolean {
 		return bloqueo.session_id === this.sessionId;
 	}

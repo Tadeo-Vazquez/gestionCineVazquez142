@@ -45,6 +45,7 @@ export class NotificacionService {
     if (error) throw new Error(error.message);
   }
 
+  /** Elimina una notificación perteneciente al usuario indicado. */
   async eliminar(usuarioId: string, notificacionId: string): Promise<void> {
     const { error } = await this.supabase
       .from('notificaciones')

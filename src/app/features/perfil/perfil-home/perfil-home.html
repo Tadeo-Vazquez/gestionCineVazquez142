@@ -1,12 +1,59 @@
 <app-confirm-modal [visible]="perfil.cargando()" message="Cargando tu perfil..." />
 <main class="profile-page">
-	@if (perfil.error()) { <p class="status status-error" role="alert">{{ perfil.error() }}</p> }
-	@else if (perfil.datos(); as datos) {
-		<header class="profile-header"><div><p class="eyebrow">Mi cuenta</p><h1>{{ datos.nombre }} {{ datos.apellido }}</h1><p>{{ perfil.email() }}</p></div><nav class="profile-nav"><a class="active" routerLink="/perfil">Perfil</a><a routerLink="/perfil/mis-peliculas">Mis películas</a><a routerLink="/perfil/puntos">Puntos</a><a routerLink="/perfil/credito">Crédito</a></nav></header>
-		<section class="profile-grid" aria-label="Datos personales">
-			<article class="profile-card profile-card-wide"><div class="section-heading"><h2>Datos personales</h2><span>Información de tu cuenta</span></div><div class="data-grid"><div><span>Email</span><strong>{{ perfil.email() || 'No informado' }}</strong></div><div><span>Nombre y apellido</span><strong>{{ datos.nombre }} {{ datos.apellido }}</strong></div><div><span>Fecha de nacimiento</span><strong>{{ datos.fecha_nacimiento || 'No informado' }}</strong></div><div><span>Tipo de sangre</span><strong>{{ datos.tipo_sangre || 'No informado' }}</strong></div><div><span>Color de ojos</span><strong>{{ datos.color_ojos || 'No informado' }}</strong></div><div><span>Vacaciones por año</span><strong>{{ datos.dias_vacaciones }} días</strong></div></div></article>
-			<article class="profile-card stat-card"><span class="stat-label">Puntos acumulados</span><strong>{{ perfil.puntos() }}</strong><p>1 punto por cada $1 gastado.</p><a routerLink="/perfil/puntos">Ver historial de puntos</a></article>
-			<article class="profile-card stat-card"><span class="stat-label">Saldo a favor</span><strong>{{ perfil.saldoCredito() | number: '1.0-2' }} $</strong><p>Podés combinarlo con otro medio de pago.</p><a routerLink="/perfil/credito">Ver crédito disponible</a></article>
-		</section>
-	}
+  @if (perfil.error()) {
+    <p class="status status-error" role="alert">{{ perfil.error() }}</p>
+  } @else if (perfil.datos(); as datos) {
+    <header class="profile-header">
+      <div>
+        <p class="eyebrow">Mi cuenta</p>
+        <h1>{{ datos.nombre }} {{ datos.apellido }}</h1>
+        <p>{{ perfil.email() }}</p>
+      </div>
+      <nav class="profile-nav">
+        <a class="active" routerLink="/perfil">Perfil</a
+        ><a routerLink="/perfil/mis-peliculas">Mis películas</a
+        ><a routerLink="/perfil/puntos">Puntos</a><a routerLink="/perfil/credito">Crédito</a>
+      </nav>
+    </header>
+    <section class="profile-grid" aria-label="Datos personales">
+      <article class="profile-card profile-card-wide">
+        <div class="section-heading">
+          <h2>Datos personales</h2>
+          <span>Información de tu cuenta</span>
+        </div>
+        <div class="data-grid">
+          <div>
+            <span>Email</span><strong>{{ perfil.email() || 'No informado' }}</strong>
+          </div>
+          <div>
+            <span>Nombre y apellido</span><strong>{{ datos.nombre }} {{ datos.apellido }}</strong>
+          </div>
+          <div>
+            <span>Fecha de nacimiento</span
+            ><strong>{{ datos.fecha_nacimiento || 'No informado' }}</strong>
+          </div>
+          <div>
+            <span>Tipo de sangre</span><strong>{{ datos.tipo_sangre || 'No informado' }}</strong>
+          </div>
+          <div>
+            <span>Color de ojos</span><strong>{{ datos.color_ojos || 'No informado' }}</strong>
+          </div>
+          <div>
+            <span>Vacaciones por año</span><strong>{{ datos.dias_vacaciones }} días</strong>
+          </div>
+        </div>
+      </article>
+      <article class="profile-card stat-card">
+        <span class="stat-label">Puntos acumulados</span><strong>{{ perfil.puntos() }}</strong>
+        <p>1 punto por cada $1 gastado.</p>
+        <a routerLink="/perfil/puntos">Ver historial de puntos</a>
+      </article>
+      <article class="profile-card stat-card">
+        <span class="stat-label">Saldo a favor</span
+        ><strong>{{ perfil.saldoCredito() | number: '1.0-2' }} $</strong>
+        <p>Podés combinarlo con otro medio de pago.</p>
+        <a routerLink="/perfil/credito">Ver crédito disponible</a>
+      </article>
+    </section>
+  }
 </main>
