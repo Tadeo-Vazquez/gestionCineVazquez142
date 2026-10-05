@@ -1,8 +1,5 @@
 # DETALLES PARA CORRECCION 
-## Acceso oculto para admin : click 5 veces sobre "cineverse" ubicado luego de "Bienvenido a" en el formulario de login.
-## ToDo:
-### Funcionalidad de reembolsar entrada , obtener saldo a favor y posibilidad de usarlo para reducir el precio
-### Funcionalidad de canjear cupones de bienvenida y para +50 por descuentos 
+## Acceso oculto para admin y empleado: click 5 veces sobre "cineverse" ubicado luego de "Bienvenido a" en el formulario de login.
 
 # 🎬 Sistema Web de Gestión y Venta de Entradas para Cine (Programación IV - 2026 C2)
 
